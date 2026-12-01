@@ -1,0 +1,9 @@
+extern int g_gtos_root_transition_timer;
+extern int g_gtos_root_returning_flag;
+
+int root_screen_enter(void)
+{
+    *(char *)&g_gtos_root_transition_timer = 0x18;
+    *(char *)&g_gtos_root_returning_flag = 0;
+    return 0;
+}

@@ -1,0 +1,6783 @@
+{
+  "categories": [
+    {
+      "id": "game",
+      "measures": {
+        "complete_code": 13696,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 103,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 13696,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 113,
+        "matched_functions_percent": 100.0,
+        "total_code": 13696,
+        "total_data": 0,
+        "total_functions": 113,
+        "total_units": 103
+      },
+      "name": "Game"
+    },
+    {
+      "id": "sdk",
+      "measures": {
+        "complete_code": 44608,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 53,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 44608,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 277,
+        "matched_functions_percent": 100.0,
+        "total_code": 44608,
+        "total_data": 0,
+        "total_functions": 277,
+        "total_units": 53
+      },
+      "name": "SDK"
+    }
+  ],
+  "measures": {
+    "complete_code": 58304,
+    "complete_code_percent": 100.0,
+    "complete_data": 107148,
+    "complete_data_percent": 100.0,
+    "complete_units": 156,
+    "fuzzy_match_percent": 100.0,
+    "matched_code": 58304,
+    "matched_code_percent": 100.0,
+    "matched_data": 107148,
+    "matched_data_percent": 100.0,
+    "matched_functions": 390,
+    "matched_functions_percent": 100.0,
+    "total_code": 58304,
+    "total_data": 107148,
+    "total_functions": 390,
+    "total_units": 156
+  },
+  "units": [
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "_start",
+          "size": 76
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "_crt_return",
+          "size": 64
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "src/start.c::_crt_start",
+          "size": 200
+        }
+      ],
+      "measures": {
+        "complete_code": 340,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 340,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 3,
+        "matched_functions_percent": 100.0,
+        "total_code": 340,
+        "total_data": 0,
+        "total_functions": 3,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/start.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "init_gold_silver_entries",
+          "size": 152
+        }
+      ],
+      "measures": {
+        "complete_code": 152,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 152,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 152,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/gold_silver_entries.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "init_default_records",
+          "size": 172
+        }
+      ],
+      "measures": {
+        "complete_code": 172,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 172,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 172,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/default_records.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "init_gtos_state_tables",
+          "size": 68
+        }
+      ],
+      "measures": {
+        "complete_code": 68,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 68,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 68,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/init_state_tables.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "main",
+          "size": 324
+        }
+      ],
+      "measures": {
+        "complete_code": 324,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 324,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 324,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/main.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "src/BOOT/active_pad_reset.c::active_pad_reset",
+          "size": 52
+        }
+      ],
+      "measures": {
+        "complete_code": 52,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 52,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 52,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/active_pad_reset.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "active_pad_find",
+          "size": 164
+        }
+      ],
+      "measures": {
+        "complete_code": 164,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 164,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 164,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/active_pad_find.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "src/BOOT/active_pad_poll.c::active_pad_poll",
+          "size": 128
+        }
+      ],
+      "measures": {
+        "complete_code": 128,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 128,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 128,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/active_pad_poll.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "src/BOOT/active_pad_id.c::active_pad_id",
+          "size": 16
+        }
+      ],
+      "measures": {
+        "complete_code": 16,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 16,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 16,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/active_pad_id.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "load_gtzip_tim",
+          "size": 96
+        }
+      ],
+      "measures": {
+        "complete_code": 96,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 96,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 96,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/load_gtzip_tim.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "add_fullscreen_fill",
+          "size": 40
+        }
+      ],
+      "measures": {
+        "complete_code": 40,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 40,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 40,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/fullscreen_fill.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "draw_splash_tiles",
+          "size": 404
+        }
+      ],
+      "measures": {
+        "complete_code": 404,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 404,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 404,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/splash_tiles.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "splash_fill_black",
+          "size": 40
+        }
+      ],
+      "measures": {
+        "complete_code": 40,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 40,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 40,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/splash_fill_black.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "draw_splash_page0",
+          "size": 52
+        }
+      ],
+      "measures": {
+        "complete_code": 52,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 52,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 52,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/splash_page0.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "draw_splash_page1",
+          "size": 52
+        }
+      ],
+      "measures": {
+        "complete_code": 52,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 52,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 52,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/splash_page1.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "splash_crossfade",
+          "size": 156
+        }
+      ],
+      "measures": {
+        "complete_code": 156,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 156,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 156,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/splash_crossfade.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "splash_draw",
+          "size": 132
+        }
+      ],
+      "measures": {
+        "complete_code": 132,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 132,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 132,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/splash_draw.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "splash_update",
+          "size": 120
+        }
+      ],
+      "measures": {
+        "complete_code": 120,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 120,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 120,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/splash_update.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "splash_is_done",
+          "size": 68
+        }
+      ],
+      "measures": {
+        "complete_code": 68,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 68,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 68,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/splash_is_done.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "splash_vsync",
+          "size": 32
+        }
+      ],
+      "measures": {
+        "complete_code": 32,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 32,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 32,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/splash_vsync.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "show_region_screen",
+          "size": 208
+        }
+      ],
+      "measures": {
+        "complete_code": 208,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 208,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 208,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/region_screen.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "show_boot_splash",
+          "size": 324
+        }
+      ],
+      "measures": {
+        "complete_code": 324,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 324,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 324,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/splash.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "init_shuffle",
+          "size": 40
+        }
+      ],
+      "measures": {
+        "complete_code": 40,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 40,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 40,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/shuffle.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "init_pad_bindings",
+          "size": 236
+        }
+      ],
+      "measures": {
+        "complete_code": 236,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 236,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 236,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/pad_bindings.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "cd_load_start",
+          "size": 48
+        }
+      ],
+      "measures": {
+        "complete_code": 48,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 48,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 48,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/cd_load_start.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "cd_load_poll",
+          "size": 276
+        }
+      ],
+      "measures": {
+        "complete_code": 276,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 276,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 276,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/cd_load_poll.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "store_gtos_state",
+          "size": 200
+        }
+      ],
+      "measures": {
+        "complete_code": 200,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 200,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 200,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/store_state.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "exec_image",
+          "size": 132
+        }
+      ],
+      "measures": {
+        "complete_code": 132,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 132,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 132,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/exec_image.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "start_program",
+          "size": 84
+        }
+      ],
+      "measures": {
+        "complete_code": 84,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 84,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 84,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/start_program.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "gtzip_unpack",
+          "size": 92
+        }
+      ],
+      "measures": {
+        "complete_code": 92,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 92,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 92,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/gtzip.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "load_tim",
+          "size": 200
+        }
+      ],
+      "measures": {
+        "complete_code": 200,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 200,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 200,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/load_tim.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "add_fill_quad",
+          "size": 160
+        }
+      ],
+      "measures": {
+        "complete_code": 160,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 160,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 160,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/fill_quad.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "add_sprt",
+          "size": 80
+        }
+      ],
+      "measures": {
+        "complete_code": 80,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 80,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 80,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/add_sprt.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "add_dr_tpage",
+          "size": 68
+        }
+      ],
+      "measures": {
+        "complete_code": 68,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 68,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 68,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/add_dr_tpage.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "disp_set_mode",
+          "size": 536
+        }
+      ],
+      "measures": {
+        "complete_code": 536,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 536,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 536,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/disp_mode.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "disp_set_mask",
+          "size": 40
+        }
+      ],
+      "measures": {
+        "complete_code": 40,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 40,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 40,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/disp_set_mask.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "disp_apply_envs",
+          "size": 40
+        }
+      ],
+      "measures": {
+        "complete_code": 40,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 40,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 40,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/disp_apply_envs.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "ot_init",
+          "size": 40
+        }
+      ],
+      "measures": {
+        "complete_code": 40,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 40,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 40,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/ot_init.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "prim_buf_init",
+          "size": 32
+        }
+      ],
+      "measures": {
+        "complete_code": 32,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 32,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 32,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/prim_buf_init.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "disp_set_vsync",
+          "size": 16
+        }
+      ],
+      "measures": {
+        "complete_code": 16,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 16,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 16,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/disp_vsync.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "disp_set_bg_color",
+          "size": 76
+        }
+      ],
+      "measures": {
+        "complete_code": 76,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 76,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 76,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/disp_bg_color.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "boot_ot_insert",
+          "size": 200
+        }
+      ],
+      "measures": {
+        "complete_code": 200,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 200,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 200,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/ot_insert.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "frame_loop_noop",
+          "size": 8
+        }
+      ],
+      "measures": {
+        "complete_code": 8,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 8,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 8,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/frame_loop_noop.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "frame_loop_vsync_cb",
+          "size": 80
+        }
+      ],
+      "measures": {
+        "complete_code": 80,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 80,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 80,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/frame_loop_vsync_cb.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "boot_frame_loop_run",
+          "size": 568
+        }
+      ],
+      "measures": {
+        "complete_code": 568,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 568,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 568,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/frame_loop.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "fill_random_order",
+          "size": 168
+        }
+      ],
+      "measures": {
+        "complete_code": 168,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 168,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 168,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/random_order.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "cd_file_query_gtend",
+          "size": 372
+        }
+      ],
+      "measures": {
+        "complete_code": 372,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 372,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 372,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/cd_file_query.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "cd_set_sector_handler",
+          "size": 40
+        }
+      ],
+      "measures": {
+        "complete_code": 40,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 40,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 40,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/cd_sector_handler.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "cd_read_start",
+          "size": 48
+        }
+      ],
+      "measures": {
+        "complete_code": 48,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 48,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 48,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/cd_read_start.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "cd_is_idle",
+          "size": 16
+        }
+      ],
+      "measures": {
+        "complete_code": 16,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 16,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 16,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/cd_is_idle.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "gtzip_decompress",
+          "size": 244
+        }
+      ],
+      "measures": {
+        "complete_code": 244,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 244,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 244,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/gtzip_decompress.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "load_tim_block",
+          "size": 152
+        }
+      ],
+      "measures": {
+        "complete_code": 152,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 152,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 152,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/load_tim_block.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "disp_put_disp_env",
+          "size": 84
+        }
+      ],
+      "measures": {
+        "complete_code": 84,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 84,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 84,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/disp_put_disp_env.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "disp_put_draw_env",
+          "size": 92
+        }
+      ],
+      "measures": {
+        "complete_code": 92,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 92,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 92,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/disp_put_draw_env.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "ot_pool_init",
+          "size": 32
+        }
+      ],
+      "measures": {
+        "complete_code": 32,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 32,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 32,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/ot_pool_init.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "ot_clear_disp",
+          "size": 156
+        }
+      ],
+      "measures": {
+        "complete_code": 156,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 156,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 156,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/ot_clear_disp.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "ot_pool_layout",
+          "size": 80
+        }
+      ],
+      "measures": {
+        "complete_code": 80,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 80,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 80,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/ot_pool_layout.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "disp_reset_graph",
+          "size": 40
+        }
+      ],
+      "measures": {
+        "complete_code": 40,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 40,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 40,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/disp_reset_graph.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "disp_begin_frame",
+          "size": 44
+        }
+      ],
+      "measures": {
+        "complete_code": 44,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 44,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 44,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/disp_begin_frame.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "disp_swap_buffers",
+          "size": 136
+        }
+      ],
+      "measures": {
+        "complete_code": 136,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 136,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 136,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/disp_swap.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "disp_draw_ot",
+          "size": 64
+        }
+      ],
+      "measures": {
+        "complete_code": 64,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 64,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 64,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/disp_draw_ot.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "timer_seed_west",
+          "size": 56
+        }
+      ],
+      "measures": {
+        "complete_code": 56,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 56,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 56,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/timer_seed.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "lcg_next",
+          "size": 28
+        }
+      ],
+      "measures": {
+        "complete_code": 28,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 28,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 28,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/lcg_next.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "src/BOOT/cd_toc.c::cd_toc_sync_cb",
+          "size": 488
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "cd_toc_step_boot",
+          "size": 268
+        }
+      ],
+      "measures": {
+        "complete_code": 756,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 756,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 2,
+        "matched_functions_percent": 100.0,
+        "total_code": 756,
+        "total_data": 0,
+        "total_functions": 2,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/cd_toc.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "src/BOOT/iso_dir.c::iso_dir_sector_cb",
+          "size": 436
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "iso_dir_reset",
+          "size": 36
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "iso_dir_start",
+          "size": 72
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "iso_dir_cache_lookup",
+          "size": 140
+        }
+      ],
+      "measures": {
+        "complete_code": 684,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 684,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 4,
+        "matched_functions_percent": 100.0,
+        "total_code": 684,
+        "total_data": 0,
+        "total_functions": 4,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/iso_dir.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "iso_dir_find_entry",
+          "size": 292
+        }
+      ],
+      "measures": {
+        "complete_code": 292,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 292,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 292,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/iso_dir_find.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "cd_set_idle",
+          "size": 56
+        }
+      ],
+      "measures": {
+        "complete_code": 56,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 56,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 56,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/cd_set_idle.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "cd_pause",
+          "size": 44
+        }
+      ],
+      "measures": {
+        "complete_code": 44,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 44,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 44,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/cd_pause.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "cd_handle_error_boot",
+          "size": 96
+        }
+      ],
+      "measures": {
+        "complete_code": 96,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 96,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 96,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/cd_handle_error.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "cd_seek_sector_boot",
+          "size": 72
+        }
+      ],
+      "measures": {
+        "complete_code": 72,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 72,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 72,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/cd_seek_sector.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "cd_pause_to_stop_boot",
+          "size": 44
+        }
+      ],
+      "measures": {
+        "complete_code": 44,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 44,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 44,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/cd_pause_to_stop.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "cd_pause_to_seek_boot",
+          "size": 44
+        }
+      ],
+      "measures": {
+        "complete_code": 44,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 44,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 44,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/cd_pause_to_seek.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "cd_read_sync_cb_boot",
+          "size": 348
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "cd_read_ready_cb_boot",
+          "size": 204
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "cd_read_sector_default_boot",
+          "size": 124
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "cd_state_can_read_boot",
+          "size": 32
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "cd_read_lba",
+          "size": 180
+        }
+      ],
+      "measures": {
+        "complete_code": 888,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 888,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 5,
+        "matched_functions_percent": 100.0,
+        "total_code": 888,
+        "total_data": 0,
+        "total_functions": 5,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/cd_read.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "src/BOOT/cd_read_stop.c::cd_read_stop",
+          "size": 104
+        }
+      ],
+      "measures": {
+        "complete_code": 104,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 104,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 104,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/cd_read_stop.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "cd_set_read_buf",
+          "size": 40
+        }
+      ],
+      "measures": {
+        "complete_code": 40,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 40,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 40,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/cd_set_read_buf.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "ot_pool_clear",
+          "size": 124
+        }
+      ],
+      "measures": {
+        "complete_code": 124,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 124,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 124,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/ot_pool_clear.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "disp_reset_prim_buf",
+          "size": 64
+        }
+      ],
+      "measures": {
+        "complete_code": 64,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 64,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 64,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/disp_reset_prim_buf.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "disp_wait_vsync",
+          "size": 76
+        }
+      ],
+      "measures": {
+        "complete_code": 76,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 76,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 76,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/disp_wait_vsync.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "ot_pool_draw",
+          "size": 40
+        }
+      ],
+      "measures": {
+        "complete_code": 40,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 40,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 40,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/ot_pool_draw.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "cd_reset_disc_state",
+          "size": 72
+        }
+      ],
+      "measures": {
+        "complete_code": 72,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 72,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 72,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/cd_reset_disc_state.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "bcd_to_uint",
+          "size": 48
+        }
+      ],
+      "measures": {
+        "complete_code": 48,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 48,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 48,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/bcd_to_uint.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "uint_to_bcd",
+          "size": 108
+        }
+      ],
+      "measures": {
+        "complete_code": 108,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 108,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 108,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/uint_to_bcd.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "cd_issue_cmd",
+          "size": 48
+        }
+      ],
+      "measures": {
+        "complete_code": 48,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 48,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 48,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/cd_issue_cmd.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "cd_idle_sync_cb",
+          "size": 68
+        }
+      ],
+      "measures": {
+        "complete_code": 68,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 68,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 68,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/cd_idle_sync_cb.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "prim_buf_reset",
+          "size": 60
+        }
+      ],
+      "measures": {
+        "complete_code": 60,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 60,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 60,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/prim_buf_reset.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "ot_pool_tail",
+          "size": 40
+        }
+      ],
+      "measures": {
+        "complete_code": 40,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 40,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 40,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/ot_pool_tail.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "pad_init_direct",
+          "size": 68
+        }
+      ],
+      "measures": {
+        "complete_code": 68,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 68,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 68,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/pad_init.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "vsync_init",
+          "size": 104
+        }
+      ],
+      "measures": {
+        "complete_code": 104,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 104,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 104,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/vsync_init.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "pad_port_settled",
+          "size": 100
+        }
+      ],
+      "measures": {
+        "complete_code": 100,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 100,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 100,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/pad_port_settled.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "pad_shutdown",
+          "size": 100
+        }
+      ],
+      "measures": {
+        "complete_code": 100,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 100,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 100,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/pad_shutdown.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "vsync_shutdown",
+          "size": 64
+        }
+      ],
+      "measures": {
+        "complete_code": 64,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 64,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 64,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/vsync_shutdown.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "pad_state_reset",
+          "size": 96
+        }
+      ],
+      "measures": {
+        "complete_code": 96,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 96,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 96,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/pad_state_reset.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "pad_get_packet",
+          "size": 64
+        }
+      ],
+      "measures": {
+        "complete_code": 64,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 64,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 64,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/pad_get_packet.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "pad_decode_packet",
+          "size": 304
+        }
+      ],
+      "measures": {
+        "complete_code": 304,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 304,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 304,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/pad_decode_packet.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "vsync_dispatch",
+          "size": 116
+        }
+      ],
+      "measures": {
+        "complete_code": 116,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 116,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 116,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/vsync_dispatch.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "state_checksum",
+          "size": 136
+        }
+      ],
+      "measures": {
+        "complete_code": 136,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 136,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 136,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/state_checksum.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "spu_set_transfer_addr",
+          "size": 24
+        }
+      ],
+      "measures": {
+        "complete_code": 24,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 24,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 24,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/spu_transfer_addr.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "spu_set_transfer_mode",
+          "size": 40
+        }
+      ],
+      "measures": {
+        "complete_code": 40,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 40,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 40,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/spu_transfer_mode.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "vsync_add_hook",
+          "size": 140
+        }
+      ],
+      "measures": {
+        "complete_code": 140,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 140,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 140,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/vsync_add_hook.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "vsync_remove_hook",
+          "size": 80
+        }
+      ],
+      "measures": {
+        "complete_code": 80,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 80,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 80,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/vsync_remove_hook.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "pad_buttons_clear",
+          "size": 20
+        }
+      ],
+      "measures": {
+        "complete_code": 20,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 20,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 20,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/pad_buttons_clear.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "pad_buttons_update",
+          "size": 52
+        }
+      ],
+      "measures": {
+        "complete_code": 52,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 52,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 52,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/pad_buttons_update.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "pad_repeat_step",
+          "size": 76
+        }
+      ],
+      "measures": {
+        "complete_code": 76,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 76,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 76,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "game"
+        ]
+      },
+      "name": "src/BOOT/pad_repeat_step.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "PadInitDirect",
+          "size": 352
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "clearInfo",
+          "size": 104
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "nextPort",
+          "size": 244
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "clearCommand",
+          "size": 16
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "getTxByte",
+          "size": 188
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "limitCurrent",
+          "size": 636
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "padToPort",
+          "size": 56
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "portToPad",
+          "size": 32
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "LIBPAD:PADPORTD alignment_fill (BOOT_EU:80013BDC)",
+          "size": 4
+        }
+      ],
+      "measures": {
+        "complete_code": 1632,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 1632,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 8,
+        "matched_functions_percent": 100.0,
+        "total_code": 1632,
+        "total_data": 0,
+        "total_functions": 8,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "sdk"
+        ]
+      },
+      "name": "src/lib/libpad/padportd.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "PadChkVsync",
+          "size": 32
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "PadStartCom",
+          "size": 32
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "PadStopCom",
+          "size": 32
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "PadChkMtap",
+          "size": 76
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "PadGetState",
+          "size": 192
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "PadInfoMode",
+          "size": 248
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "PadInfoAct",
+          "size": 212
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "PadInfoComb",
+          "size": 168
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "PadSetActAlign",
+          "size": 56
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "PadSetMainMode",
+          "size": 72
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "PadSetAct",
+          "size": 72
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "LIBPAD:PADENTRY alignment_fill (BOOT_EU:80014088)",
+          "size": 8
+        }
+      ],
+      "measures": {
+        "complete_code": 1200,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 1200,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 11,
+        "matched_functions_percent": 100.0,
+        "total_code": 1200,
+        "total_data": 0,
+        "total_functions": 11,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "sdk"
+        ]
+      },
+      "name": "src/lib/libpad/padentry.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "PadEnableCom",
+          "size": 280
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "_padSetVsyncParam",
+          "size": 44
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "testVsync",
+          "size": 104
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "pollPadsOnVsync",
+          "size": 364
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "_padChkVsync",
+          "size": 20
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "_padStartCom",
+          "size": 204
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "_padStopCom",
+          "size": 68
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "_padInitSioMode",
+          "size": 532
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "advanceSioTransfer",
+          "size": 200
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "_padSioRW",
+          "size": 472
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "_padSioRW2",
+          "size": 564
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "_padClrIntSio0",
+          "size": 144
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "_padWaitRXready",
+          "size": 40
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "LIBPAD:PADMAIN alignment_fill (BOOT_EU:80014C6C)",
+          "size": 4
+        }
+      ],
+      "measures": {
+        "complete_code": 3040,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 3040,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 13,
+        "matched_functions_percent": 100.0,
+        "total_code": 3040,
+        "total_data": 0,
+        "total_functions": 13,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "sdk"
+        ]
+      },
+      "name": "src/lib/libpad/padmain.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "_padInitDirSeq",
+          "size": 52
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "sendAuto",
+          "size": 212
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "recvAuto",
+          "size": 612
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "_dirFailAuto",
+          "size": 220
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "checkEngaged",
+          "size": 44
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "LIBPAD:PADSEQD alignment_fill (BOOT_EU:800150E4)",
+          "size": 12
+        }
+      ],
+      "measures": {
+        "complete_code": 1152,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 1152,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 5,
+        "matched_functions_percent": 100.0,
+        "total_code": 1152,
+        "total_data": 0,
+        "total_functions": 5,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "sdk"
+        ]
+      },
+      "name": "src/lib/libpad/padseqd.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "_padSetAct",
+          "size": 12
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "_padSetCmd",
+          "size": 16
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "_padSendAtLoadInfo",
+          "size": 132
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "_padRecvAtLoadInfo",
+          "size": 332
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "_padGetActSize",
+          "size": 56
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "_padLoadActInfo",
+          "size": 212
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "sendActInfo",
+          "size": 168
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "recvActInfo",
+          "size": 628
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "_padSetActAlign",
+          "size": 104
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "sendActAlign",
+          "size": 28
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "recvActAlign",
+          "size": 200
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "_padSetMainMode",
+          "size": 152
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "sendMainMode",
+          "size": 84
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "recvMainMode",
+          "size": 96
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "_padCmdParaMode",
+          "size": 32
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "cmdInfo",
+          "size": 20
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "cmdModeId",
+          "size": 32
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "cmdActInfo",
+          "size": 32
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "cmdCombInfo",
+          "size": 32
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "cmdCombNext",
+          "size": 20
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "LIBPAD:PADCMD alignment_fill (BOOT_EU:80015A44)",
+          "size": 12
+        }
+      ],
+      "measures": {
+        "complete_code": 2400,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 2400,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 20,
+        "matched_functions_percent": 100.0,
+        "total_code": 2400,
+        "total_data": 0,
+        "total_functions": 20,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "sdk"
+        ]
+      },
+      "name": "src/lib/libpad/padcmd.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "setRC2wait",
+          "size": 32
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "chkRC2wait",
+          "size": 160
+        }
+      ],
+      "measures": {
+        "complete_code": 192,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 192,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 2,
+        "matched_functions_percent": 100.0,
+        "total_code": 192,
+        "total_data": 0,
+        "total_functions": 2,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "sdk"
+        ]
+      },
+      "name": "src/lib/libpad/waitrc2.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "padIntCase0",
+          "size": 64
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "padIntCase1",
+          "size": 216
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "padIntCase2",
+          "size": 192
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "padIntCase3",
+          "size": 140
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "padIntCase4",
+          "size": 892
+        }
+      ],
+      "measures": {
+        "complete_code": 1504,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 1504,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 5,
+        "matched_functions_percent": 100.0,
+        "total_code": 1504,
+        "total_data": 0,
+        "total_functions": 5,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "sdk"
+        ]
+      },
+      "name": "src/lib/libpad/padif.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "crt_exit",
+          "size": 48
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "__do_global_dtors",
+          "size": 88
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "__do_global_ctors",
+          "size": 156
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "__main",
+          "size": 56
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "library code at BOOT_EU:800160F0 alignment_fill (BOOT_EU:8001624C)",
+          "size": 4
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "crt_runtime_init",
+          "size": 48
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "crt_strcpy",
+          "size": 140
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "crt_memset",
+          "size": 164
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "crt_memcpy",
+          "size": 60
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "heap_alloc",
+          "size": 176
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "path_is_separator",
+          "size": 40
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "path_resolve",
+          "size": 464
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "crt_strrchr",
+          "size": 188
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "crt_strlcpy",
+          "size": 92
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "strcmp",
+          "size": 272
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "_crt_exit",
+          "size": 16
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "heap_init_region",
+          "size": 128
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "heap_init",
+          "size": 96
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "crt_env_init",
+          "size": 28
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "crt_init_hook_noop",
+          "size": 8
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "heap_split_block",
+          "size": 132
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "crt_getcwd_default",
+          "size": 32
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "crt_strlen",
+          "size": 128
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "crt_getcwd",
+          "size": 156
+        }
+      ],
+      "measures": {
+        "complete_code": 2720,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 2720,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 23,
+        "matched_functions_percent": 100.0,
+        "total_code": 2720,
+        "total_data": 0,
+        "total_functions": 23,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "sdk"
+        ]
+      },
+      "name": "src/crt/exit.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "CdInit",
+          "size": 132
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "def_cbsync",
+          "size": 40
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "def_cbready",
+          "size": 40
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "def_cbread",
+          "size": 40
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "LIBCD:EVENT alignment_fill (BOOT_EU:80016C8C)",
+          "size": 4
+        }
+      ],
+      "measures": {
+        "complete_code": 256,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 256,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 4,
+        "matched_functions_percent": 100.0,
+        "total_code": 256,
+        "total_data": 0,
+        "total_functions": 4,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "sdk"
+        ]
+      },
+      "name": "src/lib/cd/event.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "CdStatus",
+          "size": 16
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "CdMode",
+          "size": 16
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "CdLastCom",
+          "size": 16
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "CdLastPos",
+          "size": 12
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "CdReset",
+          "size": 108
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "CdFlush",
+          "size": 32
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "CdSetDebug",
+          "size": 20
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "CdComstr",
+          "size": 52
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "CdIntstr",
+          "size": 52
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "CdSync",
+          "size": 32
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "CdReady",
+          "size": 32
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "CdSyncCallback",
+          "size": 20
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "CdReadyCallback",
+          "size": 20
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "CdControl",
+          "size": 316
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "CdControlF",
+          "size": 308
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "CdControlB",
+          "size": 332
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "CdMix",
+          "size": 32
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "CdGetSector",
+          "size": 32
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "CdGetSector2",
+          "size": 32
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "CdDataCallback",
+          "size": 36
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "CdDataSync",
+          "size": 32
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "CdIntToPos",
+          "size": 260
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "CdPosToInt",
+          "size": 128
+        }
+      ],
+      "measures": {
+        "complete_code": 1936,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 1936,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 23,
+        "matched_functions_percent": 100.0,
+        "total_code": 1936,
+        "total_data": 0,
+        "total_functions": 23,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "sdk"
+        ]
+      },
+      "name": "src/lib/cd/sys.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "cb_read",
+          "size": 608
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "cb_data",
+          "size": 204
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "cd_read_retry",
+          "size": 496
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "CdReadBreak",
+          "size": 148
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "CdRead",
+          "size": 256
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "CdReadSync",
+          "size": 200
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "CdReadCallback",
+          "size": 20
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "CdReadMode",
+          "size": 24
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "LIBCD:CDREAD alignment_fill (BOOT_EU:80017BC4)",
+          "size": 12
+        }
+      ],
+      "measures": {
+        "complete_code": 1968,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 1968,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 8,
+        "matched_functions_percent": 100.0,
+        "total_code": 1968,
+        "total_data": 0,
+        "total_functions": 8,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "sdk"
+        ]
+      },
+      "name": "src/lib/cd/cdread.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "getintr",
+          "size": 1372
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "CD_sync",
+          "size": 640
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "CD_ready",
+          "size": 712
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "CD_cw",
+          "size": 1036
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "CD_vol",
+          "size": 136
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "CD_flush",
+          "size": 212
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "CD_initvol",
+          "size": 240
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "CD_initintr",
+          "size": 76
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "CD_init",
+          "size": 480
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "CD_datasync",
+          "size": 360
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "CD_getsector",
+          "size": 256
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "CD_getsector2",
+          "size": 236
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "CD_set_test_parmnum",
+          "size": 12
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "callback",
+          "size": 216
+        }
+      ],
+      "measures": {
+        "complete_code": 5984,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 5984,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 14,
+        "matched_functions_percent": 100.0,
+        "total_code": 5984,
+        "total_data": 0,
+        "total_functions": 14,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "sdk"
+        ]
+      },
+      "name": "src/lib/cd/bios.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "SpuInit",
+          "size": 32
+        }
+      ],
+      "measures": {
+        "complete_code": 32,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 32,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 32,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "sdk"
+        ]
+      },
+      "name": "src/lib/spu/s_i.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "SpuQuit",
+          "size": 116
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "LIBSPU:S_Q alignment_fill (BOOT_EU:800193C4)",
+          "size": 12
+        }
+      ],
+      "measures": {
+        "complete_code": 128,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 128,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 128,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "sdk"
+        ]
+      },
+      "name": "src/lib/spu/s_q.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "SpuWrite",
+          "size": 92
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "LIBSPU:S_W alignment_fill (BOOT_EU:8001942C)",
+          "size": 4
+        }
+      ],
+      "measures": {
+        "complete_code": 96,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 96,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 96,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "sdk"
+        ]
+      },
+      "name": "src/lib/spu/s_w.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "SpuIsTransferCompleted",
+          "size": 164
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "LIBSPU:S_ITC alignment_fill (BOOT_EU:800194D4)",
+          "size": 12
+        }
+      ],
+      "measures": {
+        "complete_code": 176,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 176,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 176,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "sdk"
+        ]
+      },
+      "name": "src/lib/spu/s_itc.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "_spu_init",
+          "size": 640
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "_spu_writeByIO",
+          "size": 448
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "_spu_FiDMA",
+          "size": 188
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "_spu_Fr_",
+          "size": 168
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "_spu_t",
+          "size": 640
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "_spu_Fw",
+          "size": 132
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "_spu_Fr",
+          "size": 100
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "_spu_FsetRXX",
+          "size": 68
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "_spu_FsetRXXa",
+          "size": 164
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "_spu_FgetRXXa",
+          "size": 60
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "_spu_FsetPCR",
+          "size": 88
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "_spu_FsetDelayW",
+          "size": 40
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "_spu_FsetDelayR",
+          "size": 40
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "_spu_Fw1ts",
+          "size": 92
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "LIBSPU:SPU alignment_fill (BOOT_EU:8001A014)",
+          "size": 12
+        }
+      ],
+      "measures": {
+        "complete_code": 2880,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 2880,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 14,
+        "matched_functions_percent": 100.0,
+        "total_code": 2880,
+        "total_data": 0,
+        "total_functions": 14,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "sdk"
+        ]
+      },
+      "name": "src/lib/spu/spu.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "_SpuInit",
+          "size": 232
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "SpuStart",
+          "size": 112
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "LIBSPU:S_INI alignment_fill (BOOT_EU:8001A178)",
+          "size": 8
+        }
+      ],
+      "measures": {
+        "complete_code": 352,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 352,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 2,
+        "matched_functions_percent": 100.0,
+        "total_code": 352,
+        "total_data": 0,
+        "total_functions": 2,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "sdk"
+        ]
+      },
+      "name": "src/lib/spu/s_ini.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "_SpuDataCallback",
+          "size": 36
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "LIBSPU:S_DCB alignment_fill (BOOT_EU:8001A1A4)",
+          "size": 12
+        }
+      ],
+      "measures": {
+        "complete_code": 48,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 48,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 48,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "sdk"
+        ]
+      },
+      "name": "src/lib/spu/s_dcb.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "ResetGraph",
+          "size": 372
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "SetGraphDebug",
+          "size": 92
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "SetGraphQueue",
+          "size": 164
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "GetGraphDebug",
+          "size": 16
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "DrawSyncCallback",
+          "size": 96
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "SetDispMask",
+          "size": 152
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "DrawSync",
+          "size": 104
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "checkRECT",
+          "size": 284
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "ClearImage",
+          "size": 144
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "ClearImage2",
+          "size": 152
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "LoadImage",
+          "size": 96
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "StoreImage",
+          "size": 96
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "MoveImage",
+          "size": 184
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "ClearOTag",
+          "size": 200
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "ClearOTagR",
+          "size": 172
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "DrawPrim",
+          "size": 92
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "DrawOTag",
+          "size": 112
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "PutDrawEnv",
+          "size": 192
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "DrawOTagEnv",
+          "size": 216
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "GetDrawEnv",
+          "size": 52
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "PutDispEnv",
+          "size": 1076
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "GetDispEnv",
+          "size": 52
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "GetODE",
+          "size": 48
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "SetTexWindow",
+          "size": 56
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "SetDrawArea",
+          "size": 128
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "SetDrawOffset",
+          "size": 64
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "SetPriority",
+          "size": 40
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "SetDrawStp",
+          "size": 40
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "SetDrawMode",
+          "size": 84
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "SetDrawEnv",
+          "size": 504
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "SetDrawEnv2",
+          "size": 624
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "get_mode",
+          "size": 32
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "get_cs",
+          "size": 152
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "get_ce",
+          "size": 152
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "get_ofs",
+          "size": 28
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "get_tw",
+          "size": 128
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "_status",
+          "size": 24
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "_otc",
+          "size": 224
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "_clr",
+          "size": 560
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "_dws",
+          "size": 572
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "_drs",
+          "size": 640
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "_ctl",
+          "size": 36
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "_getctl",
+          "size": 20
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "_cwb",
+          "size": 64
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "_cwc",
+          "size": 72
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "_param",
+          "size": 48
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "_addque",
+          "size": 36
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "_addque2",
+          "size": 688
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "_exeque",
+          "size": 608
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "_reset",
+          "size": 336
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "_sync",
+          "size": 316
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "set_alarm",
+          "size": 52
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "get_alarm",
+          "size": 324
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "_version",
+          "size": 160
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "LoadImage2",
+          "size": 236
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "StoreImage2",
+          "size": 236
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "MoveImage2",
+          "size": 324
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "DrawOTag2",
+          "size": 252
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "_restore_que",
+          "size": 40
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "memset",
+          "size": 36
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "library code at BOOT_EU:8001A1B0 alignment_fill (BOOT_EU:8001D0F4)",
+          "size": 12
+        }
+      ],
+      "measures": {
+        "complete_code": 12112,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 12112,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 60,
+        "matched_functions_percent": 100.0,
+        "total_code": 12112,
+        "total_data": 0,
+        "total_functions": 60,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "sdk"
+        ]
+      },
+      "name": "src/lib/gpu/sys.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "LoadTPage",
+          "size": 232
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "LoadClut",
+          "size": 100
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "LoadClut2",
+          "size": 100
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "SetDefDrawEnv",
+          "size": 180
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "SetDefDispEnv",
+          "size": 60
+        }
+      ],
+      "measures": {
+        "complete_code": 672,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 672,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 5,
+        "matched_functions_percent": 100.0,
+        "total_code": 672,
+        "total_data": 0,
+        "total_functions": 5,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "sdk"
+        ]
+      },
+      "name": "src/lib/gpu/ext.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "GetTPage",
+          "size": 60
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "LIBGPU:P00 alignment_fill (BOOT_EU:8001D3DC)",
+          "size": 4
+        }
+      ],
+      "measures": {
+        "complete_code": 64,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 64,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 64,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "sdk"
+        ]
+      },
+      "name": "src/lib/gpu/p00.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "GetClut",
+          "size": 24
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "LIBGPU:P01 alignment_fill (BOOT_EU:8001D3F8)",
+          "size": 8
+        }
+      ],
+      "measures": {
+        "complete_code": 32,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 32,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 32,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "sdk"
+        ]
+      },
+      "name": "src/lib/gpu/p01.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "LIBGTE:MSC00 data_in_code (BOOT_EU:8001D400)",
+          "size": 8
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "InitGeom",
+          "size": 128
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "LIBGTE:MSC00 alignment_fill (BOOT_EU:8001D488)",
+          "size": 8
+        }
+      ],
+      "measures": {
+        "complete_code": 144,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 144,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 144,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "sdk"
+        ]
+      },
+      "name": "src/lib/gte/msc00.s"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "_patch_gte",
+          "size": 172
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "LIBGTE:PATCHGTE data_in_code (BOOT_EU:8001D53C)",
+          "size": 24
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "LIBGTE:PATCHGTE data_in_code (BOOT_EU:8001D554)",
+          "size": 24
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "LIBGTE:PATCHGTE alignment_fill (BOOT_EU:8001D56C)",
+          "size": 4
+        }
+      ],
+      "measures": {
+        "complete_code": 224,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 224,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 224,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "sdk"
+        ]
+      },
+      "name": "src/lib/gte/patchgte.s"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "ResetCallback",
+          "size": 48
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "InterruptCallback",
+          "size": 48
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "DMACallback",
+          "size": 48
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "VSyncCallback",
+          "size": 52
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "VSyncCallbacks",
+          "size": 48
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "StopCallback",
+          "size": 48
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "RestartCallback",
+          "size": 48
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "CheckCallback",
+          "size": 16
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "GetIntrMask",
+          "size": 24
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "SetIntrMask",
+          "size": 24
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "startIntr",
+          "size": 216
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "trapIntr",
+          "size": 464
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "setIntr",
+          "size": 328
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "stopIntr",
+          "size": 160
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "restartIntr",
+          "size": 120
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "memclr",
+          "size": 36
+        }
+      ],
+      "measures": {
+        "complete_code": 1728,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 1728,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 16,
+        "matched_functions_percent": 100.0,
+        "total_code": 1728,
+        "total_data": 0,
+        "total_functions": 16,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "sdk"
+        ]
+      },
+      "name": "src/lib/etc/intr.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "VSync",
+          "size": 376
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "v_wait",
+          "size": 152
+        }
+      ],
+      "measures": {
+        "complete_code": 528,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 528,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 2,
+        "matched_functions_percent": 100.0,
+        "total_code": 528,
+        "total_data": 0,
+        "total_functions": 2,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "sdk"
+        ]
+      },
+      "name": "src/lib/etc/vsync.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "SetVideoMode",
+          "size": 20
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "GetVideoMode",
+          "size": 16
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "LIBETC:VMODE alignment_fill (BOOT_EU:8001DE64)",
+          "size": 12
+        }
+      ],
+      "measures": {
+        "complete_code": 48,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 48,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 2,
+        "matched_functions_percent": 100.0,
+        "total_code": 48,
+        "total_data": 0,
+        "total_functions": 2,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "sdk"
+        ]
+      },
+      "name": "src/lib/etc/vmode.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "startIntrVSync",
+          "size": 88
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "trapIntrVSync",
+          "size": 108
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "setIntrVSync",
+          "size": 44
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "memclr",
+          "size": 36
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "LIBETC:INTR_VB alignment_fill (BOOT_EU:8001DF84)",
+          "size": 12
+        }
+      ],
+      "measures": {
+        "complete_code": 288,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 288,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 4,
+        "matched_functions_percent": 100.0,
+        "total_code": 288,
+        "total_data": 0,
+        "total_functions": 4,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "sdk"
+        ]
+      },
+      "name": "src/lib/etc/intr_vb.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "startIntrDMA",
+          "size": 76
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "trapIntrDMA",
+          "size": 384
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "setIntrDMA",
+          "size": 172
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "memclr",
+          "size": 36
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "LIBETC:INTR_DMA alignment_fill (BOOT_EU:8001E22C)",
+          "size": 4
+        }
+      ],
+      "measures": {
+        "complete_code": 672,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 672,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 4,
+        "matched_functions_percent": 100.0,
+        "total_code": 672,
+        "total_data": 0,
+        "total_functions": 4,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "sdk"
+        ]
+      },
+      "name": "src/lib/etc/intr_dma.c"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "EnterCriticalSection",
+          "size": 16
+        }
+      ],
+      "measures": {
+        "complete_code": 16,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 16,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 16,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "sdk"
+        ]
+      },
+      "name": "src/lib/api/a36.s"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "FlushCache",
+          "size": 12
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "LIBAPI:C68 alignment_fill (BOOT_EU:8001E24C)",
+          "size": 4
+        }
+      ],
+      "measures": {
+        "complete_code": 16,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 16,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 16,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "sdk"
+        ]
+      },
+      "name": "src/lib/api/c68.s"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "ExitCriticalSection",
+          "size": 16
+        }
+      ],
+      "measures": {
+        "complete_code": 16,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 16,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 16,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "sdk"
+        ]
+      },
+      "name": "src/lib/api/a37.s"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "SysDeqIntRP",
+          "size": 12
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "LIBAPI:L03 alignment_fill (BOOT_EU:8001E26C)",
+          "size": 4
+        }
+      ],
+      "measures": {
+        "complete_code": 16,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 16,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 16,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "sdk"
+        ]
+      },
+      "name": "src/lib/api/l03.s"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "SysEnqIntRP",
+          "size": 12
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "LIBAPI:L02 alignment_fill (BOOT_EU:8001E27C)",
+          "size": 4
+        }
+      ],
+      "measures": {
+        "complete_code": 16,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 16,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 16,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "sdk"
+        ]
+      },
+      "name": "src/lib/api/l02.s"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "ChangeClearRCnt",
+          "size": 12
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "LIBAPI:L10 alignment_fill (BOOT_EU:8001E28C)",
+          "size": 4
+        }
+      ],
+      "measures": {
+        "complete_code": 16,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 16,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 16,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "sdk"
+        ]
+      },
+      "name": "src/lib/api/l10.s"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "DeliverEvent",
+          "size": 12
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "LIBAPI:A07 alignment_fill (BOOT_EU:8001E29C)",
+          "size": 4
+        }
+      ],
+      "measures": {
+        "complete_code": 16,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 16,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 16,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "sdk"
+        ]
+      },
+      "name": "src/lib/api/a07.s"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "CloseEvent",
+          "size": 12
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "LIBAPI:A09 alignment_fill (BOOT_EU:8001E2AC)",
+          "size": 4
+        }
+      ],
+      "measures": {
+        "complete_code": 16,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 16,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 16,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "sdk"
+        ]
+      },
+      "name": "src/lib/api/a09.s"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "DisableEvent",
+          "size": 12
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "LIBAPI:A13 alignment_fill (BOOT_EU:8001E2BC)",
+          "size": 4
+        }
+      ],
+      "measures": {
+        "complete_code": 16,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 16,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 16,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "sdk"
+        ]
+      },
+      "name": "src/lib/api/a13.s"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "TestEvent",
+          "size": 12
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "LIBAPI:A11 alignment_fill (BOOT_EU:8001E2CC)",
+          "size": 4
+        }
+      ],
+      "measures": {
+        "complete_code": 16,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 16,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 16,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "sdk"
+        ]
+      },
+      "name": "src/lib/api/a11.s"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "OpenEvent",
+          "size": 12
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "LIBAPI:A08 alignment_fill (BOOT_EU:8001E2DC)",
+          "size": 4
+        }
+      ],
+      "measures": {
+        "complete_code": 16,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 16,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 16,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "sdk"
+        ]
+      },
+      "name": "src/lib/api/a08.s"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "EnableEvent",
+          "size": 12
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "LIBAPI:A12 alignment_fill (BOOT_EU:8001E2EC)",
+          "size": 4
+        }
+      ],
+      "measures": {
+        "complete_code": 16,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 16,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 16,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "sdk"
+        ]
+      },
+      "name": "src/lib/api/a12.s"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "GPU_cw",
+          "size": 12
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "LIBAPI:C73 alignment_fill (BOOT_EU:8001E2FC)",
+          "size": 4
+        }
+      ],
+      "measures": {
+        "complete_code": 16,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 16,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 16,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "sdk"
+        ]
+      },
+      "name": "src/lib/api/c73.s"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "HookEntryInt",
+          "size": 12
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "LIBAPI:A25 alignment_fill (BOOT_EU:8001E30C)",
+          "size": 4
+        }
+      ],
+      "measures": {
+        "complete_code": 16,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 16,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 16,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "sdk"
+        ]
+      },
+      "name": "src/lib/api/a25.s"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "LIBAPI:C114 data_in_code (BOOT_EU:8001E310)",
+          "size": 8
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "_96_remove",
+          "size": 12
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "LIBAPI:C114 alignment_fill (BOOT_EU:8001E324)",
+          "size": 12
+        }
+      ],
+      "measures": {
+        "complete_code": 32,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 32,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 32,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "sdk"
+        ]
+      },
+      "name": "src/lib/api/c114.s"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "ReturnFromException",
+          "size": 12
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "LIBAPI:A23 alignment_fill (BOOT_EU:8001E33C)",
+          "size": 4
+        }
+      ],
+      "measures": {
+        "complete_code": 16,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 16,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 16,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "sdk"
+        ]
+      },
+      "name": "src/lib/api/a23.s"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "ChangeClearPAD",
+          "size": 12
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "LIBAPI:A91 alignment_fill (BOOT_EU:8001E34C)",
+          "size": 4
+        }
+      ],
+      "measures": {
+        "complete_code": 16,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 16,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 16,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "sdk"
+        ]
+      },
+      "name": "src/lib/api/a91.s"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "ResetEntryInt",
+          "size": 12
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "LIBAPI:A24 alignment_fill (BOOT_EU:8001E35C)",
+          "size": 4
+        }
+      ],
+      "measures": {
+        "complete_code": 16,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 16,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 16,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "sdk"
+        ]
+      },
+      "name": "src/lib/api/a24.s"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "printf",
+          "size": 12
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "LIBC:C63 alignment_fill (BOOT_EU:8001E36C)",
+          "size": 4
+        }
+      ],
+      "measures": {
+        "complete_code": 16,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 16,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 16,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "sdk"
+        ]
+      },
+      "name": "src/lib/c2/c63.s"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "strncmp",
+          "size": 12
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "LIBC:C24 alignment_fill (BOOT_EU:8001E37C)",
+          "size": 4
+        }
+      ],
+      "measures": {
+        "complete_code": 16,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 16,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 16,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "sdk"
+        ]
+      },
+      "name": "src/lib/c2/c24.s"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "bzero",
+          "size": 12
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "LIBC:C40 alignment_fill (BOOT_EU:8001E38C)",
+          "size": 4
+        }
+      ],
+      "measures": {
+        "complete_code": 16,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 16,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 16,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "sdk"
+        ]
+      },
+      "name": "src/lib/c2/c40.s"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "LIBC:A63 data_in_code (BOOT_EU:8001E390)",
+          "size": 8
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "puts",
+          "size": 12
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "LIBC:A63 alignment_fill (BOOT_EU:8001E3A4)",
+          "size": 12
+        }
+      ],
+      "measures": {
+        "complete_code": 32,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 32,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 32,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "sdk"
+        ]
+      },
+      "name": "src/lib/c2/a63.s"
+    },
+    {
+      "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "setjmp",
+          "size": 12
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "LIBC:C19 alignment_fill (BOOT_EU:8001E3BC)",
+          "size": 4
+        }
+      ],
+      "measures": {
+        "complete_code": 16,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 16,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 16,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "progress_categories": [
+          "sdk"
+        ]
+      },
+      "name": "src/lib/c2/c19.s"
+    }
+  ],
+  "version": 2
+}

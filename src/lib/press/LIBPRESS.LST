@@ -1,0 +1,4 @@
+; LIBPRESS: its modules written in source, in the order its archive holds them; the archive supplies the rest.
+libpress.obj
+vlc_c.obj
+table.obj

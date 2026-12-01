@@ -1,0 +1,14 @@
+; LIBCARD: its modules written in source, in the order its archive holds them; the archive supplies the rest.
+c112.obj
+c171.obj
+c172.obj
+a74.obj
+a75.obj
+a76.obj
+a78.obj
+a79.obj
+a80.obj
+card.obj
+patch.obj
+init.obj
+end.obj

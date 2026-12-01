@@ -1,0 +1,11 @@
+; LIBC: its modules written in source, in the order its archive holds them; the archive supplies the rest.
+a63.obj
+c19.obj
+c23.obj
+c24.obj
+c36.obj
+c38.obj
+c39.obj
+c40.obj
+c42.obj
+c63.obj

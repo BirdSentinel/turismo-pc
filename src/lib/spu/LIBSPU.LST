@@ -1,0 +1,11 @@
+; LIBSPU: its modules written in source, in the order its archive holds them; the archive supplies the rest.
+spu.obj
+s_dcb.obj
+s_ini.obj
+s_i.obj
+s_q.obj
+s_m.obj
+s_r.obj
+s_w.obj
+s_itc.obj
+s_rmp0.obj

@@ -1,0 +1,66 @@
+# The libraries the executables link, in the order their command file names them, then the kit's other
+# files. A member list names the library's modules written in source, in that list's order (the order
+# the linker breaks a tie between two definitions by). The kit file is the library as Sony shipped it,
+# by its SHA-256: a library built from its members departs from it only where the original's did, and
+# lists its commons as the kit's does (plain, as Sony's 3.6 archives and PSYLIB 1.04; marked by a
+# leading zero byte, as PSYLIB 2.x and Sony's 3.7 LIBGPU). Two links take each library, and both give
+# the executables' SHA-256 in builds.tsv: "source link" says how a link from this tree's library
+# source takes it, the link by which that source was checked, and "build.sh takes" what this tree's
+# build.sh puts in its own link. Where every module the executables take from a library is written in
+# source, the kit file adds nothing and a link may leave it unread. A row naming a release is another
+# release's archive of its library, which neither link reads: each module the executables link is the
+# member of the kit's file or of such an archive that its bytes equal.
+build	library	member list	kit file	kit sha256	commons listed	source link	release	build.sh takes	defines
+japan	LIBCARD	src/lib/card/LIBCARD.LST	LIBCARD.LIB	346ab99e8ee3d8edfed1fc87f23723419fdf5f97f9b07a651ba8ac49b182e033	ar	the kit file, each module of its member list built from source in place of the file's module of that name	3.7-unix	the kit file as shipped	-
+japan	LIBCD	src/lib/cd/LIBCD.LST	LIBCD.LIB	bf610269cc0492230d596815a312d6d4f3583cf19909816610ea2c01515a2490	ar	the kit file, each module of its member list built from source in place of the file's module of that name	3.7-unix	the kit file as shipped	-
+japan	LIBSPU	src/lib/spu/LIBSPU.LST	LIBSPU.LIB	e5d0cbaf1de8b21850a1952ec5f8506617c64ff9552a09deee48567981fd9dbb	marked	the kit file, each module of its member list built from source in place of the file's module of that name	4.2	the kit file as shipped	-
+japan	LIBGPU	src/lib/gpu/LIBGPU.LST	LIBGPU.LIB	fa3bcaa78424be2b736be440f9ac26f5aa7dfc5344e7c0087ae5f5ff5c6a6eff	marked	the kit file, each module of its member list built from source in place of the file's module of that name	4.2	the kit file as shipped	-
+japan	LIBGTE	src/lib/gte/LIBGTE.LST	LIBGTE.LIB	9b7f5910c475a5af1ef03e4a2cd2daa4f241955f0c8ad961841530c9f518e461	marked	the kit file, each module of its member list built from source in place of the file's module of that name	3.7	the kit file as shipped	-
+japan	LIBETC	src/lib/etc/LIBETC.LST	LIBETC.LIB	dd7cee27a9482003c7349a5fd2fdf43521878711b358c950ba6175621434521e	ar	the kit file, each module of its member list built from source in place of the file's module of that name	3.7-unix	the kit file as shipped	-
+japan	LIBAPI	src/lib/api/LIBAPI.LST	LIBAPI.LIB	1b4bd32150318374aac66b3e4f91b86e446d80d1e96faa2314c2a8740da8b177	marked	the kit file, each module of its member list built from source in place of the file's module of that name	4.1	the kit file as shipped	-
+japan	LIBC	src/lib/c2/LIBC.LST	LIBC.LIB	e6d55abe3c18e9d8ff370de441c84f33ecf5561d0295c80cab2f9b35a69e50b6	plain	the kit file, each module of its member list built from source in place of the file's module of that name	3.7	the kit file as shipped	-
+japan	LIBPRESS	src/lib/press/LIBPRESS.LST	LIBPRESS.LIB	cf06c00d2d3ac4819de7bdf799489da940b56e8bdcfbad273b41aa559be54ff8	ar	the kit file, each module of its member list built from source in place of the file's module of that name	3.7-unix	the kit file as shipped	-
+japan	LIBPAD	-	LIBPAD.LIB	eb41454b3678fdeee1065ff2c892882cdeadd1d04c9d8ad0c7a7c8ba41012fc4	-	not linked	-	-	-
+usa	LIBCARD	src/lib/card/LIBCARD.LST	LIBCARD.LIB	586bfe57469f7ee4c6e797e5354f7476c5b8064ad4c55d06efeb94b3d9b917a8	plain	the kit file, each module of its member list built from source in place of the file's module of that name	4.2	the kit file as shipped	-
+usa	LIBCD	src/lib/cd/LIBCD.LST	LIBCD.LIB	0d0c3383803020424fc3e93117dca78394f2ec7e64df9612dc0c98e681cfe19c	marked	the kit file, each module of its member list built from source in place of the file's module of that name	4.2	the kit file as shipped	-
+usa	LIBSPU	src/lib/spu/LIBSPU.LST	LIBSPU.LIB	e5d0cbaf1de8b21850a1952ec5f8506617c64ff9552a09deee48567981fd9dbb	marked	the kit file, each module of its member list built from source in place of the file's module of that name	4.2	the kit file as shipped	-
+usa	LIBGPU	src/lib/gpu/LIBGPU.LST	LIBGPU.LIB	fa3bcaa78424be2b736be440f9ac26f5aa7dfc5344e7c0087ae5f5ff5c6a6eff	marked	the kit file, each module of its member list built from source in place of the file's module of that name	4.2	the kit file as shipped	-
+usa	LIBGTE	src/lib/gte/LIBGTE.LST	LIBGTE.LIB	b5e381e3eb8c5367ae527783e1cdb277eed39fc3bde8ee0a6f7fbcdd0500e53b	marked	the kit file, each module of its member list built from source in place of the file's module of that name	4.2	the kit file as shipped	-
+usa	LIBETC	src/lib/etc/LIBETC.LST	LIBETC.LIB	20831ac772600989a7b8449529743bfb96dcffc0d15a7c43ce4071b97c8670b1	marked	the kit file, each module of its member list built from source in place of the file's module of that name	4.2	the kit file as shipped	-
+usa	LIBAPI	src/lib/api/LIBAPI.LST	LIBAPI.LIB	88294cd8eb6f0b623e8847628e375250411da5b36d67bca178b0d274d76928c5	marked	the kit file, each module of its member list built from source in place of the file's module of that name	4.2	the kit file as shipped	-
+usa	LIBC	src/lib/c2/LIBC.LST	LIBC.LIB	3bd3df2540c680f3d77c60d0776be4823b6cc5900b86f738cac3356db76d99ee	plain	the kit file, each module of its member list built from source in place of the file's module of that name	4.2	the kit file as shipped	-
+usa	LIBPRESS	src/lib/press/LIBPRESS.LST	LIBPRESS.LIB	318ecc3ce69cebdc934434335f7ad77f1763999b00270b8c1ea9f1f7dec792b4	plain	the kit file, each module of its member list built from source in place of the file's module of that name	4.2	the kit file as shipped	-
+usa	LIBPAD	-	LIBPAD.LIB	eb41454b3678fdeee1065ff2c892882cdeadd1d04c9d8ad0c7a7c8ba41012fc4	-	not linked	-	-	-
+europe	LIBCARD	src/lib/card/LIBCARD.LST	LIBCARD.LIB	586bfe57469f7ee4c6e797e5354f7476c5b8064ad4c55d06efeb94b3d9b917a8	plain	the kit file, each module of its member list built from source in place of the file's module of that name	4.2	the kit file as shipped	-
+europe	LIBCD	src/lib/cd/LIBCD.LST	LIBCD.LIB	0d0c3383803020424fc3e93117dca78394f2ec7e64df9612dc0c98e681cfe19c	marked	the kit file, each module of its member list built from source in place of the file's module of that name	4.2	the kit file as shipped	-
+europe	LIBSPU	src/lib/spu/LIBSPU.LST	LIBSPU.LIB	e5d0cbaf1de8b21850a1952ec5f8506617c64ff9552a09deee48567981fd9dbb	marked	the kit file, each module of its member list built from source in place of the file's module of that name	4.2	the kit file as shipped	-
+europe	LIBGPU	src/lib/gpu/LIBGPU.LST	LIBGPU.LIB	fa3bcaa78424be2b736be440f9ac26f5aa7dfc5344e7c0087ae5f5ff5c6a6eff	marked	the kit file, each module of its member list built from source in place of the file's module of that name	4.2	the kit file as shipped	-
+europe	LIBGTE	src/lib/gte/LIBGTE.LST	LIBGTE.LIB	b5e381e3eb8c5367ae527783e1cdb277eed39fc3bde8ee0a6f7fbcdd0500e53b	marked	the kit file, each module of its member list built from source in place of the file's module of that name	4.2	the kit file as shipped	-
+europe	LIBETC	src/lib/etc/LIBETC.LST	LIBETC.LIB	20831ac772600989a7b8449529743bfb96dcffc0d15a7c43ce4071b97c8670b1	marked	the kit file, each module of its member list built from source in place of the file's module of that name	4.2	the kit file as shipped	-
+europe	LIBAPI	src/lib/api/LIBAPI.LST	LIBAPI.LIB	88294cd8eb6f0b623e8847628e375250411da5b36d67bca178b0d274d76928c5	marked	the kit file, each module of its member list built from source in place of the file's module of that name	4.2	the kit file as shipped	-
+europe	LIBC	src/lib/c2/LIBC.LST	LIBC.LIB	3bd3df2540c680f3d77c60d0776be4823b6cc5900b86f738cac3356db76d99ee	plain	the kit file, each module of its member list built from source in place of the file's module of that name	4.2	the kit file as shipped	-
+europe	LIBPRESS	src/lib/press/LIBPRESS.LST	LIBPRESS.LIB	318ecc3ce69cebdc934434335f7ad77f1763999b00270b8c1ea9f1f7dec792b4	plain	the kit file, each module of its member list built from source in place of the file's module of that name	4.2	the kit file as shipped	-
+europe	LIBPAD	-	LIBPAD.LIB	eb41454b3678fdeee1065ff2c892882cdeadd1d04c9d8ad0c7a7c8ba41012fc4	-	not linked	-	-	-
+-	LIBCD	-	LIBCD.LIB	bf610269cc0492230d596815a312d6d4f3583cf19909816610ea2c01515a2490	ar	not linked: another release, for comparison	3.7-unix	-	SDK_RELEASE=370
+-	LIBCARD	-	LIBCARD.LIB	346ab99e8ee3d8edfed1fc87f23723419fdf5f97f9b07a651ba8ac49b182e033	ar	not linked: another release, for comparison	3.7-unix	-	SDK_RELEASE=370
+-	LIBETC	-	LIBETC.LIB	dd7cee27a9482003c7349a5fd2fdf43521878711b358c950ba6175621434521e	ar	not linked: another release, for comparison	3.7-unix	-	SDK_RELEASE=370
+-	LIBPRESS	-	LIBPRESS.LIB	cf06c00d2d3ac4819de7bdf799489da940b56e8bdcfbad273b41aa559be54ff8	ar	not linked: another release, for comparison	3.7-unix	-	SDK_RELEASE=370
+-	LIBAPI	-	LIBAPI.LIB	1b4bd32150318374aac66b3e4f91b86e446d80d1e96faa2314c2a8740da8b177	marked	not linked: another release, for comparison	4.1	-	SDK_RELEASE=410
+-	LIBETC	-	LIBETC.LIB	3c67b304e75bc0d492901a7127858ea326638328cfdc1ca19c03210bb0c77708	marked	not linked: another release, for comparison	4.1	-	SDK_RELEASE=410
+-	LIBC	-	LIBC.LIB	e6d55abe3c18e9d8ff370de441c84f33ecf5561d0295c80cab2f9b35a69e50b6	plain	not linked: another release, for comparison	3.7	-	SDK_RELEASE=370
+-	LIBCARD	-	LIBCARD.LIB	dace96947f3f60f33e7bd21a39b88443c47ee54d343d5278ae336030cbae59ba	plain	not linked: another release, for comparison	3.7	-	SDK_RELEASE=370
+-	LIBCD	-	LIBCD.LIB	cb6536a6497b86d2785ec5bc670ecd6c5b79c34e5600125c5364627ad031a00e	marked	not linked: another release, for comparison	3.7	-	SDK_RELEASE=370
+-	LIBGTE	-	LIBGTE.LIB	9b7f5910c475a5af1ef03e4a2cd2daa4f241955f0c8ad961841530c9f518e461	marked	not linked: another release, for comparison	3.7	-	SDK_RELEASE=370
+-	LIBPRESS	-	LIBPRESS.LIB	534a339ab9130f04a29ef93c6a4889b8b459f322e957da84aacb1c20f4460570	plain	not linked: another release, for comparison	3.7	-	SDK_RELEASE=370
+-	LIBSND	-	LIBSND.LIB	b3d8794a9bdad6af423032bbaeded4d32a919b9141cae264ed4506af60ea521b	marked	not linked: another release, for comparison	3.7	-	SDK_RELEASE=370
+-	LIBAPI	-	LIBAPI.LIB	88294cd8eb6f0b623e8847628e375250411da5b36d67bca178b0d274d76928c5	marked	not linked: another release, for comparison	4.2	-	SDK_RELEASE=420
+-	LIBC	-	LIBC.LIB	3bd3df2540c680f3d77c60d0776be4823b6cc5900b86f738cac3356db76d99ee	plain	not linked: another release, for comparison	4.2	-	SDK_RELEASE=420
+-	LIBCARD	-	LIBCARD.LIB	586bfe57469f7ee4c6e797e5354f7476c5b8064ad4c55d06efeb94b3d9b917a8	plain	not linked: another release, for comparison	4.2	-	SDK_RELEASE=420
+-	LIBCD	-	LIBCD.LIB	0d0c3383803020424fc3e93117dca78394f2ec7e64df9612dc0c98e681cfe19c	marked	not linked: another release, for comparison	4.2	-	SDK_RELEASE=420
+-	LIBETC	-	LIBETC.LIB	20831ac772600989a7b8449529743bfb96dcffc0d15a7c43ce4071b97c8670b1	marked	not linked: another release, for comparison	4.2	-	SDK_RELEASE=420
+-	LIBGPU	-	LIBGPU.LIB	fa3bcaa78424be2b736be440f9ac26f5aa7dfc5344e7c0087ae5f5ff5c6a6eff	marked	not linked: another release, for comparison	4.2	-	SDK_RELEASE=420
+-	LIBGTE	-	LIBGTE.LIB	b5e381e3eb8c5367ae527783e1cdb277eed39fc3bde8ee0a6f7fbcdd0500e53b	marked	not linked: another release, for comparison	4.2	-	SDK_RELEASE=420
+-	LIBPAD	-	LIBPAD.LIB	91b29e9cfa082b0d4981d7cd15935e9096cb4442a09358a367bc05e29f066369	marked	not linked: another release, for comparison	4.2	-	SDK_RELEASE=420
+-	LIBPRESS	-	LIBPRESS.LIB	318ecc3ce69cebdc934434335f7ad77f1763999b00270b8c1ea9f1f7dec792b4	plain	not linked: another release, for comparison	4.2	-	SDK_RELEASE=420
+-	LIBSPU	-	LIBSPU.LIB	e5d0cbaf1de8b21850a1952ec5f8506617c64ff9552a09deee48567981fd9dbb	marked	not linked: another release, for comparison	4.2	-	SDK_RELEASE=420
+-	LIBPAD	-	LIBPAD.LIB	eb41454b3678fdeee1065ff2c892882cdeadd1d04c9d8ad0c7a7c8ba41012fc4	marked	not linked: another release, for comparison	4.2-patches	-	SDK_RELEASE=421

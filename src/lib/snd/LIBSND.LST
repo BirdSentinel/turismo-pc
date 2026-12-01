@@ -1,0 +1,2 @@
+; LIBSND: its modules written in source, in the order its archive holds them; the archive supplies the rest.
+vm/vm_vib.obj

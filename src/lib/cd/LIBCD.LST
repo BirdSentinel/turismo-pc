@@ -1,0 +1,8 @@
+; LIBCD: its modules written in source, in the order its archive holds them; the archive supplies the rest.
+cdrom.obj
+event.obj
+sys.obj
+bios.obj
+cdread.obj
+c_002.obj
+c_008.obj

@@ -1,0 +1,6 @@
+; LIBETC: its modules written in source, in the order its archive holds them; the archive supplies the rest.
+vsync.obj
+intr.obj
+intr_vb.obj
+intr_dma.obj
+vmode.obj

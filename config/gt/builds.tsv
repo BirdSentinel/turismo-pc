@@ -1,0 +1,20 @@
+# The executables this tree builds: each from its command file for the linker, the names in which are
+# object and library files of the sources under the directory given, with the tree's shared headers in
+# the directory given, every unit compiled with the define given (where one is; a space stands between
+# two), the commons laid out in the declared storage order, and the SHA-256 the built executable has.
+program	executable	build	command file	objects in	headers in	define	storage order	linker	sha256
+BOOT	SCPS_100.45	japan	config/gt/BOOT.LNK	src	include	-	-	ld.exe 2.9.1	f55df9ca94c8d1e14fe1e32d6c0cb2cc3f7c71309992a66e682a717489c57ea5
+GTOS	GTOS.EXE	japan	config/gt/GTOS.LNK	src	include	-	-	ld.exe 2.9.1	c1ce5959a3538910addaf49fd1ab283c4e1b5b6489021ac12f0d4c2463a904fb
+GTMENU	GTMENU.EXE	japan	config/gt/GTMENU.LNK	src	include	-	-	ld.exe 2.9.1	95845a088cfdee00691b4b311a3ba6ad4a2b4cca7139293c9af4e32ef7f9c505
+GTMAIN	GTMAIN.EXE	japan	config/gt/GTMAIN.LNK	src	include	-	-	ld.exe 2.9.1	8a7f3a90fa13d1afb4a040d5fdb3c2e49dfb54a507189e17b2f0f6e0d4800c8c
+GTEND	GTEND.EXE	japan	config/gt/GTEND.LNK	src	include	-	-	ld.exe 2.9.1	50a50f66f0e0759cfb20d9b08c05af3463013117b70bca225d8655e9467aa6be
+BOOT_US	SCUS_941.94	usa	config/gt/BOOT.LNK	src	include	VERSION_US	-	ld.exe 2.9.1	8e6da08572a4d24eb9b030bf5e086c54d38a0ec2bf7fad0e5dbf1b3eeaf2a416
+GTOS_US	GTOS.EXE	usa	config/gt/GTOS_US.LNK	src	include	VERSION_US	-	ld.exe 2.9.1	0dad20d8091002d532b3ea645dfcad4f6da5cd6105cc49cca1fba17a923bcbe1
+GTMENU_US	GTMENU.EXE	usa	config/gt/GTMENU_US.LNK	src	include	VERSION_US	-	ld.exe 2.9.1	f6be1c68f1d59b93d2f8e53e067585e857c8d3a2a2d03fe604ebad270c5be2ee
+GTMAIN_US	GTMAIN.EXE	usa	config/gt/GTMAIN_US.LNK	src	include	VERSION_US	-	ld.exe 2.9.1	ee33d00e13422ef3daed201d2e17e9e635e71b3181827932841b696da4b3e535
+GTEND_US	GTEND.EXE	usa	config/gt/GTEND_US.LNK	src	include	VERSION_US	-	ld.exe 2.9.1	8f92fb7c17ace4e3024f9abdd5a1b72dd7da22a47f98206c18a777494351e3df
+BOOT_EU	SCES_009.84	europe	config/gt/BOOT_EU.LNK	src	include	VERSION_EU	-	ld.exe 2.9.1	1a901301c1fdd136834d2844d978c363f14f17d6f3e090c1b1595c76c666f1ed
+GTOS_EU	GTOS.EXE	europe	config/gt/GTOS_US.LNK	src	include	VERSION_EU	-	ld.exe 2.9.1	47b1424db54e552dc0a669b8b2f58825c2ce2c13cef537e6ae88a84d25cec085
+GTMENU_EU	GTMENU.EXE	europe	config/gt/GTMENU_US.LNK	src	include	VERSION_EU	-	ld.exe 2.9.1	6d3e773655eb5912098ef18b5aa0622f33a025ebd0e5a654fd31d011c1cf9406
+GTMAIN_EU	GTMAIN.EXE	europe	config/gt/GTMAIN_US.LNK	src	include	VERSION_EU	-	ld.exe 2.9.1	ca964e95a1dda8e4f8826919b572da28c0d76078a333d378d3c5a646ab29267e
+GTEND_EU	GTEND.EXE	europe	config/gt/GTEND_US.LNK	src	include	VERSION_EU	-	ld.exe 2.9.1	e53b289eb1e413bcb886f9eaafc40ab8b3a939dca1bc0d9c0db8a4c2e80506f6

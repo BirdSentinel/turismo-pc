@@ -1,0 +1,989 @@
+# How each part of the tree is compiled and assembled: the compiler and its options, the assembler,
+# whether the assembler follows each divide by a variable with its zero and overflow checks (without
+# them it is given -0), and whether it is given -P. A part is the programs' own code, a library (every
+# module its member list names) or one module of a library, which then departs from its library.
+part	compiler	options	assembler	divide checks	-P	defines
+programs	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
+library LIBCARD [3.7-unix]	newsos-cc-2.11 (unreleased)	-O2 -G0	-	yes	yes	-
+library LIBCD	gcc-2.7.2-sony-lib-4x (unreleased)	-O2 -G0 -fsigned-char -mmips-as -mhard-float	unix-mips-as-reorder (unreleased)	yes	yes	-
+library LIBCD [3.7-unix]	gcc-2.6.0-sony-news (unreleased)	-O2 -G0 -fsigned-char -mmips-as -mhard-float	newsos-as-2.11 (unreleased)	yes	yes	-
+library LIBETC [3.7-unix]	gcc-2.6.0-sony-news (unreleased)	-O2 -G0 -fsigned-char -mmips-as -mhard-float	newsos-as-2.11 (unreleased)	yes	yes	-
+library LIBGPU	gcc-2.7.2-sony-lib-4x (unreleased)	-O2 -G0 -fno-builtin -fsigned-char -mmips-as -mhard-float	unix-mips-as-reorder (unreleased)	yes	yes	-
+library LIBGPU [3.7-unix]	gcc-2.6.0-sony-news (unreleased)	-O2 -G0 -fno-builtin -fsigned-char -mmips-as -mhard-float	newsos-as-2.11 (unreleased)	yes	yes	-
+library LIBPAD	gcc-2.7.2-sony-lib-4x (unreleased)	-O2 -G0 -fsigned-char -mmips-as -mhard-float	unix-mips-as-reorder (unreleased)	yes	yes	-
+library LIBPRESS [3.7-unix]	gcc-2.6.0-sony-news (unreleased)	-O2 -G0 -fsigned-char -mmips-as -mhard-float	newsos-as-2.11 (unreleased)	yes	yes	-
+library LIBSPU	gcc-2.7.2-sony-lib-4x (unreleased)	-O2 -G0 -fsigned-char -mmips-as -mhard-float	unix-mips-as-reorder (unreleased)	yes	yes	-
+library LIBAPI	gcc-2.7.2-sony-lib-4x (unreleased)	-O2 -G0 -fsigned-char -mmips-as	unix-mips-as-reorder (unreleased)	yes	yes	-
+library LIBC	gcc-2.7.2-sony-lib-4x (unreleased)	-O2 -G0 -fsigned-char -mmips-as	unix-mips-as-reorder (unreleased)	yes	yes	-
+library LIBCARD	gcc-2.7.2-sony-lib-4x (unreleased)	-O2 -G0 -fsigned-char -mmips-as	unix-mips-as-reorder (unreleased)	yes	yes	-
+library LIBETC	gcc-2.7.2-sony-lib-4x (unreleased)	-O2 -G0 -fsigned-char -mmips-as	unix-mips-as-reorder (unreleased)	yes	yes	-
+library LIBGTE	gcc-2.7.2-sony-lib-4x (unreleased)	-O2 -G0 -fsigned-char -mmips-as	unix-mips-as-reorder (unreleased)	yes	yes	-
+library LIBPRESS	gcc-2.7.2-sony-lib-4x (unreleased)	-O2 -G0 -fsigned-char -mmips-as	unix-mips-as-reorder (unreleased)	yes	yes	-
+module LIBETC:INTR_DMA [3.7-unix]	gcc-2.6.0-sony-news (unreleased)	-O2 -G0 -fsigned-char -mmips-as -mhard-float	newsos-as-2.11 (unreleased)	yes	yes	SDK_RELEASE=410
+unit src/crt/libgcc2.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -fsigned-char	aspsx-2.67-win32 (unreleased)	yes	yes	-
+unit src/lib/gpu/ext.c	gcc-2.7.2-sony-lib-4x (unreleased)	-O2 -G0 -fno-builtin -fsigned-char -mmips-as -mhard-float	unix-mips-as-reorder (unreleased)	yes	yes	-
+unit src/lib/gpu/ktrans.c	gcc-2.7.2-sony-lib-4x (unreleased)	-O2 -G0 -fno-builtin -fsigned-char -mmips-as -mhard-float	unix-mips-as-reorder (unreleased)	yes	yes	-
+unit src/lib/gpu/p00.c	gcc-2.7.2-sony-lib-4x (unreleased)	-O2 -G0 -fno-builtin -fsigned-char -mmips-as -mhard-float	unix-mips-as-reorder (unreleased)	yes	yes	-
+unit src/lib/gpu/p01.c	gcc-2.7.2-sony-lib-4x (unreleased)	-O2 -G0 -fno-builtin -fsigned-char -mmips-as -mhard-float	unix-mips-as-reorder (unreleased)	yes	yes	-
+unit src/lib/gpu/sys.c	gcc-2.7.2-sony-lib-4x (unreleased)	-O2 -G0 -fno-builtin -fsigned-char -mmips-as -mhard-float	unix-mips-as-reorder (unreleased)	yes	yes	-
+unit src/lib/gpu/ext_37.c	gcc-2.6.0-sony-news (unreleased)	-O2 -G0 -fno-builtin -fsigned-char -mmips-as -mhard-float	newsos-as-2.11 (unreleased)	yes	yes	-
+unit src/lib/gpu/prim_37.c	gcc-2.6.0-sony-news (unreleased)	-O2 -G0 -fno-builtin -fsigned-char -mmips-as -mhard-float	newsos-as-2.11 (unreleased)	yes	yes	-
+unit src/lib/gpu/sys_37.c	gcc-2.6.0-sony-news (unreleased)	-O2 -G0 -fno-builtin -fsigned-char -mmips-as -mhard-float	newsos-as-2.11 (unreleased)	yes	yes	-
+unit src/lib/libpad/padcmd.c	gcc-2.7.2-sony-lib-4x (unreleased)	-O2 -G0 -fsigned-char -mmips-as -mhard-float	unix-mips-as-reorder (unreleased)	yes	yes	-
+unit src/lib/libpad/padentry.c	gcc-2.7.2-sony-lib-4x (unreleased)	-O2 -G0 -fsigned-char -mmips-as -mhard-float	unix-mips-as-reorder (unreleased)	yes	yes	-
+unit src/lib/libpad/padif.c	gcc-2.7.2-sony-lib-4x (unreleased)	-O2 -G0 -fsigned-char -mmips-as -mhard-float	unix-mips-as-reorder (unreleased)	yes	yes	-
+unit src/lib/libpad/padmain.c	gcc-2.7.2-sony-lib-4x (unreleased)	-O2 -G0 -fsigned-char -mmips-as -mhard-float	unix-mips-as-reorder (unreleased)	yes	yes	-
+unit src/lib/libpad/padportd.c	gcc-2.7.2-sony-lib-4x (unreleased)	-O2 -G0 -fsigned-char -mmips-as -mhard-float	unix-mips-as-reorder (unreleased)	yes	yes	-
+unit src/lib/libpad/padseqd.c	gcc-2.7.2-sony-lib-4x (unreleased)	-O2 -G0 -fsigned-char -mmips-as -mhard-float	unix-mips-as-reorder (unreleased)	yes	yes	-
+unit src/lib/libpad/waitrc2.c	gcc-2.7.2-sony-lib-4x (unreleased)	-O2 -G0 -fsigned-char -mmips-as -mhard-float	unix-mips-as-reorder (unreleased)	yes	yes	-
+unit src/BOOT/gold_silver_entries.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/BOOT/default_records.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/BOOT/splash_tiles.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/BOOT/splash_page0.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/BOOT/splash_page1.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/BOOT/cd_load_poll.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/BOOT/store_state.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/BOOT/disp_mode.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/BOOT/disp_bg_color.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/BOOT/cd_file_query.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/BOOT/load_tim_block.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/BOOT/ot_clear_disp.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/BOOT/disp_draw_ot.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/BOOT/iso_dir_find.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/BOOT/cd_read.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/BOOT/disp_reset_prim_buf.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/BOOT/disp_wait_vsync.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/BOOT/uint_to_bcd.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/BOOT/disp_put_disp_env.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/BOOT/disp_put_draw_env.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/BOOT/pad_state_reset.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/BOOT/pad_decode_packet.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/BOOT/state_checksum.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/BOOT/random_order.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/BOOT/region_screen.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/BOOT/timer_seed.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTEND/ending_movie.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTEND/textured_rect.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTEND/ending_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTEND/mdec_slice_next.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTEND/credits_roll.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTEND/gtos_state_load.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTEND/system_dat_load.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTEND/gtos_state_save.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTEND/movie_poll_status.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTEND/xa_poll_state.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTEND/disp_put_draw_env.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTEND/disp_set_mode.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTEND/ot_layer_add.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTEND/disp_set_bg_color.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTEND/font_putc_mono.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTEND/font_measure_string.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTEND/disp_draw_ot.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTEND/movie_ring_read_sector.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTEND/cd_file_query.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTEND/archive_read_header.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTEND/disp_clear_ot.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTEND/int_to_bcd.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTEND/font_emit_tpage.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTEND/font_render_string.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTEND/disp_reset_prim_buf.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTEND/disp_wait_vsync.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTEND/xa_check_end.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTEND/cd_sync.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTEND/cd_ready.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTEND/dir_find_record.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTEND/cd_lzss_decompress.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTEND/disp_put_disp_env.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTEND/cd_read.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTEND/spu_set_cd_enable.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTEND/player_pad_reset.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTEND/player_pad_decode.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTEND/spu_set_transfer_mode.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTEND/gtos_state_checksum.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTEND/pad_scan_ports.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTEND/movie.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/course_block_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/course_block_draw_clipped.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/scene_mesh_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/scene_mesh_draw_clipped.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/gtmain_exec_next.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/sky_draw_mesh.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/sky_model_init.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/8001C494.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/camera_path_spline.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/zoom_camera.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/camera_chase_intro.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/camera_car_angle.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/camera_replay_angle.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/camera_driver.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/race_camera.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/camera_leading_view.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_spec_lookup.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/arcade_player_car_load.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/garage_player_car_load.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/opponent_car_specs.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/race_car_specs.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/garage_add_car.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_group_find.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/ptr_list_length.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/opponent_lineup_gen.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/race_params_load.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/opponent_grid_shift.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/player_race_entry.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/opponent_race_entries.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_front_overhang.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_grid_place.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/input_recording_finish.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/championship_points_log.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/championship_points_clear.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/player_rank_promote.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/race_cars_update.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/race_standings_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_rank_find.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/race_car_models_load.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_palette_tint.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_tinted_palettes.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/race_prize_award.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/speed_test_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/speed_test_record.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/course_grid_pos.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/camera_event_find.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/course_header_fixup.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/course_block_mesh_fixup.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/course_blocks_fixup.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/course_models_fixup.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/course_model_meshes_bind.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/course_meshes_fixup.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/surface_polygon_find.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/surface_height_interp.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/time_attack_result.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/session_init.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/string_list_index.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/arcade_session.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/gt_mode_session.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/player_pad_clear.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/player_pad_map.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/player_pads_update.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/glyph_cache_init.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/description_panel.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/license_examination_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/license_title.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/replay_header_init.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/rear_view_mirror_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/race_viewport_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/race_loop.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/meter.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/replay_buffer_save.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/pause_menu_update.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/input_stream_record.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/lap_times.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/lap_result.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/gtmain_selection.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/race_timers_update.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/smoke_particles_update.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/course_mesh_pool_relocate.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/center_text_entries.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/split_hud.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/tex_table_find.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/tim_upload_clut.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/play_race_sfx.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_audio_update.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/setup_value_to_level.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/tune_file_input.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_build_tire_curves.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/8004E25C.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_set_transmission_mode.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_physics_init.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_tires.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_wheels.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/pedal_levels.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/ai_lerp_by_speed.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/80052E7C.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/800530F4.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_at_line_endpoint.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/course_line_pick.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/800541D4.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/800542C4.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_set_drive_mode.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_update_pit_state.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_apply_abs.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_apply_tcs.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/ai_sample_lookahead.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/ai_drive_race.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_update_ai.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_count_offtrack_wheels.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/80056FA8.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_update_progress.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_drivetrain.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/800596CC.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_wheel_spin.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_update_gearbox.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_apply_collision_force.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_integrate_longitudinal.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_wheel_loads.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/8005BCF8.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_calc_slip_angles.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/update_car_slip_angles.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_cornering_forces.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_calc_lateral_forces.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_integrate_yaw_and_lateral.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_integrate_world_velocity.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/engine_init_turbo_curve.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/engine_torque_curve.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/oval_track_distance.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/8005EBB0.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/probe_wheel_surfaces.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_update_corners.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_copy_corners.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_probe_wall_hits.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/ai_catchup_slowdown.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/race_standings.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/80064B7C.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/80064BFC.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_apply_player_input.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_update_player_controls.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_cache_step_deltas.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_wall_hit_response.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_select_gear.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_proximity.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/spu_read_gtos_state.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/load_system_dat.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/spu_write_gtos_state.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/clip_box_plane_2d.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/archive_read_header.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/camera_build_view_rotation.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_code_by_index.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/db_find_entry_by_name.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/set_part_settings.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/load_carinf_db.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/index_packed_table.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/hex_dump.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/8006BCA0.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/clear_ots.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/font_draw_char.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/font_string_width.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_emit_clut_swap.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/render_shadow_mesh.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/lod_table_square_dists.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/gte_load_matrix_neg_y.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/video_set_mode.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/glyph_cache_set_rect.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/glyph_cache_kanji.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/video_apply_draw_env.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/ot_register.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/xa_check_end.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/xa_sync.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/xa_ready_callback.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/xa_set_track.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/shuffle_next.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/video_set_bg_color.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/tim_upload_block.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/gtmain_set_rot_matrix_neg_y.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/gtmain_matrix_transpose.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/font_emit_tpage.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/model_relocate.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/80070C78.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/cd_file_load.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/cd_read_lz_sync.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/asin_fixed.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/font_render_string.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/font_upload_sheet.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/shuffle_fill_order.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/glyph_cache_lookup.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/prim_buf_select_video.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/cd_check_xa_status.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/video_draw_ot.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/iso_find_dir_entry.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/cd_read_async.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/800796D8.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/800797A4.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/uint_to_bcd.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/video_wait_vsync.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/video_apply_disp_env.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/mc_events.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/mc_close_events.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/player_pad_init.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/player_pad_update.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/edc_checksum.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/mc_driver.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/mc_read_directory.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/spu_set_cd_audio_enable.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/pad_poll_ports.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/mc_find_file.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/heap_init.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/heap_alloc.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/fmt_emit_string.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/fmt_emit_number.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/fmt_emit_decimal.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/fmt_emit_octal.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/fmt_emit_hex.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/path_resolve.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/crt_vsprintf.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/heap_split_block.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/crt_memcmp.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_reset.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_start.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_view.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/glyph_cache_draw_kanji_eu.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/course_blocks_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/sky_flat_textures.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/garage_add_car_west.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/video_ot_last_tag.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/glyph_cache_draw_kanji_us.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/exit_and_save.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/cursor_move.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/cursor_hit_rects.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/cursor_snap_nearest.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/cursor_glide.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/garage_add_car.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/shop_part_list.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/inst_bank_load.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/menu_sfx.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/80012238.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/license_award.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/license_passed.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/save_unpack_ids.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/save_pack_buf.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/car_db_find.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/car_race_filter.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/car_power_curve.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/car_matches_maker.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/trade_list_event.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/trade_garage_car.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/trade_loading.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/trade_check.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/trade_choice_pad.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/trade_move_choice.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/part_install.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/part_name.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/page_table_lookup.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/page_subkind_stub.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/page_maker_stub.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/page_resolve_stub.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/carinfo_overlay.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/carinfo_command.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/carinfo_buy.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/menu_img_open.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/page_hit_rects.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/press_button.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/page_widget_alloc.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/page_widget_type_stub.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/page_widgets_draw_stub.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/page_widget_create_stub.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/draw_text_centered.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/vs_card_error.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/vs_draw_garage.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/vs_draw_cursor.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/vs_screen_update.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/vs_update.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/vs_player_input.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/vs_select.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/vs_course_event.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/vs_screen.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/vs_start.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/scroll_list_draw_car_row.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/scroll_list_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/scroll_list_event.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/scroll_list_create.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/menu_font_draw_char.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/menu_font_draw_amount_char.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/menu_font_select.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/menu_font_set_color.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/menu_font_amount_width.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/find_char_code.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/font_add_tpage.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/font_print_amount.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/vram_copy_interlaced_field.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/pulse_box.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/save_load_move_slot.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/save_load_move_cursor.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/save_load_dispatch_choice.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/save_load_open.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/buy_part.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/unfitted_power.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/draw_shop_part_info.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/compute_car_spec_summary.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/load_car.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/car_preview_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/car_logo_load.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/menu_default_event.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/carinfo_more_event.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/carinfo_more_open_jp.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/car_spec_draw_fitted_parts.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/car_spec_event.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/confirm_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/confirm_command.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/confirm_open.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/special_car_command.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/car_code_command.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/check_special_event_entry.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/check_nationality_event_entry.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/draw_event_trophies.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/80022E30.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/current_car_name.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/page_pulse.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/hifi_overlay.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/resource_name_lookup.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/cursor_history_find.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/init_kanji_vram_cache.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/load_menu_resource_by_name.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/800247F4.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/parse_tag_anchor.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/parse_tag_table.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/append_page_text.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/title_timeout.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/carwash_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/carwash_event.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/race_info_event.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/page_image.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/page_table.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/page_cell.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/link_area_group.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/text_align.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/add_page_link_rect.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/load_mdec_image.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/append_link_area_group.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/append_page_link_rect.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/build_gear_chart.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/init_turbo_boost_curve.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/build_engine_curve.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/cd_dir_find_entry.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/load_system_dat.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/gtmenu_spu_state_load.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/gtmenu_spu_state_save.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/draw_end_screen_strips.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/find_car_db_entry.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/load_carinf_db.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/part_settings_2.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/init_string_table_ptrs.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/cd_open_archive_header.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/disp_draw_ot.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/jis_to_sjis.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/draw_glyph_jp.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/disp_reset_ot.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/gtmenu_ot_insert.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/camera_build_view_rotation.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/draw_car_3d.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/disp_set_video_mode.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/glyph_cache_set_rect.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/upload_tim_block.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/draw_convex_poly_f.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/cd_read_async.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/80034E6C.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/80034F38.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/cd_load.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/disp_set_clear_color.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/get_carcode_entry.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/cd_search_file.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/cd_read_lz_stream.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/disp_wait_vsync.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/car_model_mesh.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/800362C8.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/car_model_relocate.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/gtmenu_matrix_transpose.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/gte_set_rot_mat_neg_y.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/draw_car_wheel.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/prim_buf_select_disp.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/disp_put_disp_env.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/disp_put_draw_env.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/model_square_lod_dists.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/fixed_asin.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/uint_to_bcd.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/mc_events.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/mc_events_close.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/compute_state_checksum.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/mc_driver.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/mc_wait_idle.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/mc_read_blocks.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/mc_write_blocks.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/reset_pad_state.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/pad_update_buttons.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/pad_scan_ports.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/gtmenu_strcasecmp.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/carinfo_event.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/format_car_name.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/logo_draw_eu.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/logo_draw_us.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/draw_glyph_16_us.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/draw_text_centered_west.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/unit_convert_west.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/carinfo_more_open_west.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/draw_glyph_eu.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/draw_glyph_12_us.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/replay_copy_out.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/title_load_graphics.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/title_show_items.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/carcade_prepare_maker_slots.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/machine_init_maker_stats.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/machine_default_color.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/course_select_update.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/negcon_draw_pedal_gauge.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/parts_check.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/spu_state_load.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/system_data_load.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/spu_state_save.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/disp_init_mode.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/disp_set_bg_color.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/ot_pool_insert.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/movie_poll_status.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/arc_load_index.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/cd_find_file.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/cd_read_callbacks.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/8002A9D8.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/glyph_cache_set_rect.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/jis_to_sjis.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/glyph_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/font_mono_putc.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/font_string_width.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/xa_set_track.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/model_relocate.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/model_set_clut.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/model_set_relocate.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/camera_build_view_rotation.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/car_body_render.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/car_wheels_render.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/car_shadow_render.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/set_rot_matrix_neg_y.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/add_tpage.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/set_part_settings.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/disp_clear_ot.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/disp_draw_ot.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/movie_ring_push_sector.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/xa_get_status.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/int_to_bcd.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/car_code_string.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/load_tim_block.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/iso_find_dir_entry.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/glyph_cache_lookup.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/font_state_draw_string.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/xa_check_end.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/xa_stream_sync_cb.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/xa_stream_ready_cb.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/model_lod_square_dists.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/matrix_transpose.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/gte_set_rot_neg_y.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/model_draw_unclipped.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/model_draw_clipped.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/wheel_mesh_render.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/cd_lz77_decompress.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/disp_select_prim_buf.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/disp_wait_vsync.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/fixed_asin.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/disp_put_disp_env.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/disp_put_draw_env.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/fixed_sqrt.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/mc_events_open.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/spu_set_cd_enable.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/mc_events_close.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/player_pad_init.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/player_pad_update.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/calc_edc.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/mc_io.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/mc_io_read_start_standalone.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/8003A120.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/mc_read_dir_frames.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/spu_set_transfer_mode.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/pad_act_poll_all.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/mc_find_dir_entry.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/car_code_string_eu.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/auto_load_update_eu.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/load_tim_block_eu.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/auto_load_update_us.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/load_tim_block_us.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/glyph_draw_west.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/course_block_matrix.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/license_record.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/tex_table_load_tims.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/parts_check.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/draw_rect_outline.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/course_fog_lut.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/carinfo_more_command.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/draw_rect_outline.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/add_rect_outline.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTEND/credits_layout_build.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/qualifying_times_gen.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/race_state_init.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/championship_grid_reorder.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/race_cars_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/course_walls_intersect.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/course_camera_events_fixup.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/course_billboards_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/smoke_particles_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/draw_billboard_polys.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_place.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/race_cars.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/update_car_physics.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/update_car_body_poses.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/course_lines_init.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/race_ctrl_check.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_build_transmission.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/8005A0F8.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_update_tire_wear.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/step_car_dynamics.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_collision_reset.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_collision_clear_car.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_collision_detect.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_collision_separate.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_collisions.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/apply_part_commands.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_assign_asset_slots.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_speed_limit.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/cursor_navigate.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/car_list_used.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/part_list_populate.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/menu_font_draw_text.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/dispatch_race_command.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/selection_bar.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/race_info_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/page_link_hit_test.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/build_transmission_spec.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/compute_dyno_curve.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/apply_part_commands.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/play_opening_movie.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/draw_numeric_text.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/apply_part_commands.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_update_body_pose.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/glyph_rasterize_4bpp.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/BOOT/main.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/BOOT/splash.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/BOOT/prim_buf_init.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/BOOT/ot_insert.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/BOOT/ot_pool_init.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/BOOT/ot_pool_layout.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/BOOT/cd_toc.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/BOOT/ot_pool_clear.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/BOOT/ot_pool_tail.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTEND/main.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTEND/ending.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTEND/credits_draw_text.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTEND/cd_probe.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTEND/ot_pool_setup.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTEND/ot_pool_assign_buffers.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTEND/font_load_atlas.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTEND/ot_pool_ops.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/camera_path_linear.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/split_mode.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/championship_points_save.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/race_standings_sort.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/race_standings_save.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/championship_standings_sort.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/ghost_replay_validate.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/course_surface_grid_fixup.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/arcade_race_result.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/replay_session.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/license_group_info.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/license_passed.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/race_display.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/tachometer_dial_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/pause_menu_setup.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/lap_counter_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/course_map.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/replay_start_captions.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/start_countdown.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/reset_engine_bank_cache.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/tire_temperature_level.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/catchup_boost_level.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/step_race_physics.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/course_line_follow.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/race_ctrl.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/race_ctrl_finish.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_lap_timing.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/physics_tables.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/curve_table_lookup.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/color_code.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/load_car_models.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/ot_clear_pool.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/ot_pool_init.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/ot_pool_rebuild.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/cd_toc_poll.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/ot_last_tag.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/fmt_vformat.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/str_skip_token.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/str_copy_token.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/pause_menu_init_eu.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/championship_points_load.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_controls_decode.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/find_course_sector.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/license_screen_init_west.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/save_state_reset.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/garage_remove_car.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/sound_vsync.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/trade_buy_car.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/carinfo_open_offer.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/carinfo_open_new.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/carinfo_open_garage.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/page_init.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/page_widgets.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/page_widgets_append_stub.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/menu_font_measure_text.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/insert_commas.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/draw_kanji_text.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/save_load_draw_page.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/save_load_state_machine.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/save_load_poll_card.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/upload_kanji_vram.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/load_menu_page.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/setup_racing_mod_preview.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/alloc_primary_ot_buffers.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/alloc_secondary_ot_buffers.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/car_preview_set_viewport.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/rotor_count.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/car_spec_draw_specs.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/license_results.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/resource_name_index.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/init_menu_display.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/init_cursor_rect_list.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/pad_buttons_to_dir9.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/init_menu_config.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/pulse_sprite.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/menu_dispatch_frame.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/background_tim.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/set_background_state.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/draw_background_tiles.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/parse_tag_area.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/parse_tag_hr.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/parse_tag_img.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/parse_tag_tr.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/set_cursor_visibility.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/send_pad_event.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/draw_cursor.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/store_cursor_pos.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/draw_page_image.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/page_box_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/apply_page_tag.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/page_bg_image.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/page_cell_read.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/page_align_x.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/image_wrap.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/load_page_tim_tex.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/draw_page_cached_image.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/draw_page_table_borders.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/measure_text_span.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/eval_engine_curve.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/end_screen.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/find_car_color_by_key.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/find_car_color_code.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/get_car_color_name.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/measure_kerned_string.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/load_packed_tpage_tex.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/prim_buf_init.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/gtmenu_ot_remove.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/load_car_slots.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/gtmenu_ot_reset.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/gtmenu_ot_set_buffers.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/gtmenu_ot_assign_slices.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/cd_toc_check.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/gtmenu_ot_last_tag.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/draw_kanji_text_eu.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/draw_kanji_text_us.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/page_layout.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/save_load_draw_page_west.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/save_load_start_check_west.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/decode_image.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/title_screen_run.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/disc_check.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/ot_pool_init.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/ot_pool_layout.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/font_upload_atlas.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/ot_pool_clear_buf.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/ot_pool_tail.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/fade.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/race_result_headings.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fforce-addr -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/catchup_params_init.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fforce-addr -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/trade_car_info.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fforce-addr -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/load_background_image.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fforce-addr -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/main_west.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fforce-addr -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/start_demo_west.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fforce-addr -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/opponent_car_pick.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/tachometer.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/course_objects_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/update_race_progress.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/build_wheel_surface_queries.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/update_wheel_contacts.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/update_car_suspensions.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_collision_project_corners.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_collision_resolve.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_update_telemetry.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_engine_torque.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/description_text.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/update_wheel_offsets.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/car_list_dealer.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/prepare_shop_part_preview.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/menu_icons.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/draw_page_text.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/draw_page_table.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/cursor_save_bg.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/cursor_restore_bg.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/draw_page_tim_image.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/measure_page_table.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/measure_text_nodes.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_banks.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fsigned-char -G0 -mmips-as -mhard-float -fforce-addr	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/init.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char -fforce-addr -fno-rerun-cse-after-loop	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/player_car_record_save.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char -fforce-addr -fno-rerun-cse-after-loop	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/trophy_models_load.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char -fforce-addr -fno-rerun-cse-after-loop	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/gt_event_record.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char -fforce-addr -fno-rerun-cse-after-loop	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/course_surface_query.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char -fforce-addr -fno-rerun-cse-after-loop	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/license_result_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char -fforce-addr -fno-rerun-cse-after-loop	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/championship_start_caption.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char -fforce-addr -fno-rerun-cse-after-loop	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_engines.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char -fforce-addr -fno-rerun-cse-after-loop	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/license_menu_update.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char -fforce-addr -fno-rerun-cse-after-loop	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/license_menu_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char -fforce-addr -fno-rerun-cse-after-loop	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/trade_state.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char -fforce-addr -fno-rerun-cse-after-loop	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/draw_menu_page.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char -fforce-addr -fno-rerun-cse-after-loop	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/car_preview_current_car.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char -fforce-addr -fno-rerun-cse-after-loop	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/input_init.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char -fforce-addr -fno-rerun-cse-after-loop	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/begin_page_anchor.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char -fforce-addr -fno-rerun-cse-after-loop	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/draw_outlined_glyph.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char -fforce-addr -fno-rerun-cse-after-loop	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/main.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char -fforce-addr -fno-rerun-cse-after-loop	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/championship_session.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/draw_fixed_number_text.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/tune_setting_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/gear_chart_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/dyno_chart_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/setting_slider_list_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_find_peak_slip_angle.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/pause_menu_draw_eu.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/pause_menu_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/draw_page_nodes.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMENU/mdec_vlc_decode.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/draw_car_stat_bars.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/scroll_menu_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/gtmain_scroll_menu_jp.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char -mhard-float	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/result_screen.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char -mhard-float -fforce-addr	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/pit_menu_assets.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char -mhard-float -fforce-addr	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/setting_save_gear_ratios.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char -mhard-float -fforce-addr	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/replay_list_build.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char -mhard-float -fforce-addr	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/gtmain_47158.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char -mhard-float -fforce-addr	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/tune_part_list_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char -mhard-float -fforce-addr	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/machine_select_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char -mhard-float -fforce-addr	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/car_display_render.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char -mhard-float -fforce-addr	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/option_draw_page.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char -mhard-float -fforce-addr	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/mc_screen.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char -mhard-float -fforce-addr	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/pad_bind_actions.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char -mhard-float -fforce-addr	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/negcon_calib_update.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char -mhard-float -fforce-addr	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/setting_load_list.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char -mhard-float -fforce-addr	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/setting_save_list_init.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char -mhard-float -fforce-addr	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/replay_list_build.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char -mhard-float -fforce-addr	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/gtmain_setting_load_list_build.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char -mhard-float -fforce-addr	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/gtmain_setting_save_list_build.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char -mhard-float -fforce-addr	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/replay_list_build_eu.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char -mhard-float -fforce-addr	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/gtmain_car_display.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char -mhard-float -fforce-addr	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/gtmain_memory_card_jp.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char -mhard-float -fforce-addr	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/setting_list_eu.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char -mhard-float -fforce-addr	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/gtos_mc_jp.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char -mhard-float -fforce-addr	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/setting_list_us.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char -mhard-float -fforce-addr	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/US_800203F8.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char -mhard-float -fforce-addr	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTOS/replay_list_build_us.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char -mhard-float -fforce-addr	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTMAIN/player_pads.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char -fno-rerun-cse-after-loop	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/GTEND/sound_driver_init.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTEND/sound_driver_tick.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTEND/sound_driver_quit.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTEND/inst_bank_relocate.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTEND/spu_dma_upload.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTEND/sound_calc_pan_vol.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTEND/sound_calc_pitch.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTEND/voice_play.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTEND/spu_reverb_set_mode.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTEND/spu_reverb_set_enable.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMAIN/engine_sound.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMAIN/8007CFFC.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMAIN/8007D1D8.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMAIN/8007D44C.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMAIN/8007D4B4.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMAIN/8007D520.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMAIN/8007D58C.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMAIN/sound_update.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMAIN/8007D684.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMAIN/seq_trigger_note.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMAIN/seq_step_tracks.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMAIN/seq_update.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMAIN/8007E05C.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMAIN/sound_init.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMAIN/8007E314.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMAIN/seq_driver_init.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMAIN/seq_set_rate.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMAIN/spu_set_reverb_mode.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMAIN/spu_set_reverb_enabled.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMAIN/sound_quit.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMAIN/spu_set_reverb_volume.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMAIN/voice_pan_volume.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMAIN/voice_note_to_pitch.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMAIN/voice_play.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMAIN/spu_upload_samples.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMAIN/inst_bank_relocate.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMAIN/seq_fade.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMAIN/8007EBDC.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMAIN/8007EC40.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMAIN/8007EC7C.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMAIN/seq_play.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMAIN/8007ECE4.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMAIN/8007ED70.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMAIN/8007EDA8.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMAIN/seq_open.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMAIN/8007F0A4.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMENU/spu_driver_init.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMENU/spu_driver_set_rate.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMENU/spu_voice_update.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMENU/spu_driver_vsync_tick.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMENU/gtmenu_seq_note_on.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMENU/gtmenu_seq_play_tracks.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMENU/gtmenu_seq_tick.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMENU/gtmenu_seq_set_master_vol.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMENU/gtmenu_seq_driver_init.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMENU/gtmenu_seq_set_rate.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMENU/spu_set_reverb_preset.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMENU/spu_set_reverb_enable.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMENU/spu_set_reverb_vol.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMENU/spu_driver_quit.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMENU/inst_bank_relocate.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMENU/spu_dma_upload.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMENU/seq_bank_relocate.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMENU/gtmenu_seq_control.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMENU/seq_bank_lookup_track.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMENU/seq_set_track_volume.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMENU/seq_set_track_pan.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMENU/seq_update_channel_state.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMENU/seq_voice_stop.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMENU/seq_voice_set_pitch.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMENU/seq_voice_release.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMENU/seq_voice_kill_all.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMENU/seq_stop.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMENU/spu_pan_volume.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMENU/spu_note_to_pitch.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMENU/gtmenu_voice_play.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTMENU/spu_silence.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTOS/gtos_voice_update.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTOS/seq_note_on.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTOS/seq_play_tracks.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTOS/seq_tick.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTOS/gtos_sound_init.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTOS/seq_sys_init.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTOS/seq_set_rate.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTOS/spu_set_reverb_mode.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTOS/spu_set_reverb_enable.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTOS/spu_set_reverb_depth.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTOS/gtos_sound_quit.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTOS/seq_stop.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTOS/seq_init.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTOS/seq_start.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTOS/seq_bank_relocate.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTOS/inst_bank_relocate.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTOS/pan_volume.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTOS/note_to_spu_pitch.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTOS/gtos_voice_play.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTOS/seq_fade.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTOS/voice_stop_all.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTOS/spu_dma_upload.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+unit src/GTOS/seq_set_master_volume.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+span GTOS:0x8003ACA0-0x8003C8F4	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+span GTMENU:0x8002DCE8-0x8002F968	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+span GTMAIN:0x8007CF48-0x8007F208	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+span GTEND:0x8001673C-0x8001723C	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+span GTOS_US:0x8003BF7C-0x8003DC20	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+span GTMENU_US:0x8002E7FC-0x800304CC	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+span GTMAIN_US:0x8007D708-0x8007F9C8	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+span GTEND_US:0x80016840-0x80017340	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+span GTOS_EU:0x8003C144-0x8003DDE8	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+span GTMENU_EU:0x8002E814-0x800304E4	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+span GTMAIN_EU:0x8007D61C-0x8007F80C	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
+span GTEND_EU:0x8001683C-0x8001733C	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-

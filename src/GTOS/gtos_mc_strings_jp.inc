@@ -1,0 +1,204 @@
+char k_gtos_mc_title_save_replay_jp[] = "Save Replay";
+char k_gtmain_mc_delete_replay_title[] = "Delete Replay";
+char k_gtmain_mc_edit_replay_title[] = "Edit Replay Title";
+char k_gtos_mc_title_load_replay_jp[] = "Load Replay";
+char k_gtos_mc_title_load_ghost_jp[] = "Load Ghost";
+char k_gtos_mc_jp_str_slot1[] = "Slot 1";
+char k_gtos_mc_jp_str_slot2[] = "Slot 2";
+char k_gtos_mc_jp_str_slot_change[] = "Slot change";
+char k_gtos_mc_jp_str_exit[] = "Exit";
+char k_gtos_mc_jp_str_yes[] = "Yes";
+char k_gtos_mc_jp_str_no[] = "No";
+char k_gtos_mc_jp_str_card1[] = "\xa5\xe1\xa5\xe2\xa5\xea\xa1\xbc\xa5\xab\xa1\xbc\xa5\xc9\xa3\xb1";
+char k_gtos_mc_jp_str_card2[] = "\xa5\xe1\xa5\xe2\xa5\xea\xa1\xbc\xa5\xab\xa1\xbc\xa5\xc9\xa3\xb2";
+char k_gtos_mc_jp_str_select_slot_prompt[28] = {
+    165, 185, 165, 237, 165, 195, 165, 200, 164, 242, 193, 170, 194, 242, 164, 183, 164, 198, 178,
+    188, 164, 181, 164, 164, 161, 163, 0, 0,
+};
+char k_gtos_mc_jp_str_mc_slot1[28] = {
+    0xa5, 0xe1, 0xa5, 0xe2, 0xa5, 0xea, 0xa1, 0xbc, 0xa5, 0xab, 0xa1, 0xbc, 0xa5, 0xc9, 0xa5, 0xb9,
+    0xa5, 0xed, 0xa5, 0xc3, 0xa5, 0xc8, 0xa3, 0xb1, 0x00, 0x00, 0x00, 0x00,
+};
+char k_gtos_mc_jp_str_mc_slot2[28] = {
+    0xa5, 0xe1, 0xa5, 0xe2, 0xa5, 0xea, 0xa1, 0xbc, 0xa5, 0xab, 0xa1, 0xbc, 0xa5, 0xc9, 0xa5, 0xb9,
+    0xa5, 0xed, 0xa5, 0xc3, 0xa5, 0xc8, 0xa3, 0xb2, 0x00, 0x00, 0x00, 0x00,
+};
+char k_gtos_mc_jp_str_select_other_slot[20] = {
+    0xc2, 0xbe, 0xa4, 0xce, 0xa5, 0xb9, 0xa5, 0xed, 0xa5, 0xc3, 0xa5, 0xc8, 0xa4, 0xf2, 0xc1, 0xaa,
+    0xc2, 0xf2, 0x00, 0x00,
+};
+char k_gtos_mc_jp_str_searching[16] = { 184, 161, 186, 247, 195, 230, 164, 199, 164, 185, 161, 163, 0, 0, 0, 0 };
+char k_gtos_mc_jp_str_no_card[32] = {
+    165, 225, 165, 226, 165, 234, 161, 188, 165, 171, 161, 188, 165, 201, 164, 172, 164, 162, 164,
+    234, 164, 222, 164, 187, 164, 243, 161, 163, 0, 0, 0, 0,
+};
+char k_gtos_mc_jp_str_card_corrupted[32] = {
+    165, 225, 165, 226, 165, 234, 161, 188, 165, 171, 161, 188, 165, 201, 164, 172, 178, 245, 164,
+    236, 164, 198, 164, 164, 164, 222, 164, 185, 161, 163, 0, 0,
+};
+char k_gtos_mc_jp_str_card_unformatted[48] = {
+    165, 213, 165, 169, 161, 188, 165, 222, 165, 195, 165, 200, 164, 181, 164, 236, 164, 198, 164,
+    164, 164, 202, 164, 164, 165, 225, 165, 226, 165, 234, 161, 188, 165, 171, 161, 188, 165, 201,
+    164, 199, 164, 185, 161, 163, 0, 0, 0, 0,
+};
+char k_gtos_mc_jp_str_format_confirm[24] = {
+    165, 213, 165, 169, 161, 188, 165, 222, 165, 195, 165, 200, 164, 183, 164, 222, 164, 185, 164,
+    171, 161, 169, 0, 0,
+};
+char k_gtos_mc_jp_str_formatting[24] = {
+    165, 213, 165, 169, 161, 188, 165, 222, 165, 195, 165, 200, 195, 230, 164, 199, 164, 185, 161,
+    163, 0, 0, 0, 0,
+};
+char k_gtos_mc_jp_str_format_failed[32] = {
+    165, 213, 165, 169, 161, 188, 165, 222, 165, 195, 165, 200, 164, 203, 188, 186, 199, 212, 164,
+    183, 164, 222, 164, 183, 164, 191, 161, 163, 0, 0, 0, 0,
+};
+char k_gtos_mc_jp_str_format_action[20] = {
+    0xa5, 0xd5, 0xa5, 0xa9, 0xa1, 0xbc, 0xa5, 0xde, 0xa5, 0xc3, 0xa5, 0xc8, 0xa4, 0xb9, 0xa4, 0xeb,
+    0x00, 0x00, 0x00, 0x00,
+};
+char k_gtos_mc_jp_str_insufficient_blocks[28] = {
+    182, 245, 164, 173, 165, 214, 165, 237, 165, 195, 165, 175, 164, 172, 194, 173, 164, 234, 164,
+    222, 164, 187, 164, 243, 161, 163, 0, 0,
+};
+char k_gtos_mc_jp_str_save_failed[24] = {
+    165, 187, 161, 188, 165, 214, 164, 203, 188, 186, 199, 212, 164, 183, 164, 222, 164, 183, 164,
+    191, 161, 163, 0, 0,
+};
+char k_gtos_mc_jp_str_save_again_confirm[28] = {
+    0xa4, 0xe2, 0xa4, 0xa6, 0xb0, 0xec, 0xc5, 0xd9, 0xa5, 0xbb, 0xa1, 0xbc, 0xa5, 0xd6, 0xa4, 0xb7,
+    0xa4, 0xde, 0xa4, 0xb9, 0xa4, 0xab, 0xa1, 0xa9, 0x00, 0x00, 0x00, 0x00,
+};
+char k_gtos_mc_jp_str_game_data_exists[40] = {
+    0xa5, 0xb2, 0xa1, 0xbc, 0xa5, 0xe0, 0xa5, 0xc7, 0xa1, 0xbc, 0xa5, 0xbf, 0xa4, 0xac, 0xa4, 0xb9,
+    0xa4, 0xc7, 0xa4, 0xcb, 0xc2, 0xb8, 0xba, 0xdf, 0xa4, 0xb7, 0xa4, 0xc6, 0xa4, 0xa4, 0xa4, 0xde,
+    0xa4, 0xb9, 0xa1, 0xa3, 0x00, 0x00, 0x00, 0x00,
+};
+char k_gtos_mc_jp_str_overwrite_confirm[20] = {
+    190, 229, 189, 241, 164, 173, 164, 183, 164, 222, 164, 185, 164, 171, 161, 169, 0, 0, 0,
+    0,
+};
+char k_gtos_mc_jp_str_saving[16] = {
+    165, 187, 161, 188, 165, 214, 195, 230, 164, 199, 164, 185, 161, 163, 0, 0,
+};
+char k_gtos_mc_jp_str_save_complete[24] = {
+    165, 187, 161, 188, 165, 214, 180, 176, 206, 187, 164, 183, 164, 222, 164, 183, 164, 191, 161,
+    163, 0, 0, 0, 0,
+};
+char k_gtos_mc_rename_complete_status_jp[20] = {
+    202, 209, 185, 185, 180, 176, 206, 187, 164, 183, 164, 222, 164, 183, 164, 191, 161, 163, 0,
+    0,
+};
+char k_gtos_mc_jp_str_delete_complete[20] = {
+    186, 239, 189, 252, 180, 176, 206, 187, 164, 183, 164, 222, 164, 183, 164, 191, 161, 163, 0,
+    0,
+};
+char k_gtos_mc_jp_str_retry_save[16] = {
+    0xa5, 0xbb, 0xa1, 0xbc, 0xa5, 0xd6, 0xa4, 0xb7, 0xa4, 0xca, 0xa4, 0xaa, 0xa4, 0xb9, 0x00, 0x00,
+};
+char k_gtos_mc_jp_str_cancel[8] = { 0xc3, 0xe6, 0xbb, 0xdf, 0x00, 0x00, 0x00, 0x00 };
+char k_gtos_mc_jp_str_load_confirm[24] = {
+    165, 237, 161, 188, 165, 201, 188, 194, 185, 212, 164, 183, 164, 222, 164, 185, 164, 171, 161,
+    169, 0, 0, 0, 0,
+};
+char k_gtos_mc_jp_str_load_action[12] = { 0xa5, 0xed, 0xa1, 0xbc, 0xa5, 0xc9, 0xa4, 0xb9, 0xa4, 0xeb, 0x00, 0x00 };
+char k_gtos_mc_jp_str_no_replay_data[32] = {
+    165, 234, 165, 215, 165, 236, 165, 164, 165, 199, 161, 188, 165, 191, 164, 172, 164, 162, 164,
+    234, 164, 222, 164, 187, 164, 243, 161, 163, 0, 0, 0, 0,
+};
+char k_gtos_mc_jp_str_no_setting_data[36] = {
+    0xa5, 0xbb, 0xa5, 0xc3, 0xa5, 0xc6, 0xa5, 0xa3, 0xa5, 0xf3, 0xa5, 0xb0, 0xa5, 0xc7, 0xa1, 0xbc,
+    0xa5, 0xbf, 0xa4, 0xac, 0xa4, 0xa2, 0xa4, 0xea, 0xa4, 0xde, 0xa4, 0xbb, 0xa4, 0xf3, 0xa1, 0xa3,
+    0x00, 0x00, 0x00, 0x00,
+};
+char k_gtos_mc_jp_str_no_game_data[28] = {
+    0xa5, 0xb2, 0xa1, 0xbc, 0xa5, 0xe0, 0xa5, 0xc7, 0xa1, 0xbc, 0xa5, 0xbf, 0xa4, 0xac, 0xa4, 0xa2,
+    0xa4, 0xea, 0xa4, 0xde, 0xa4, 0xbb, 0xa4, 0xf3, 0xa1, 0xa3, 0x00, 0x00,
+};
+char k_gtos_mc_jp_str_load_failed[24] = {
+    165, 237, 161, 188, 165, 201, 164, 203, 188, 186, 199, 212, 164, 183, 164, 222, 164, 183, 164,
+    191, 161, 163, 0, 0,
+};
+char k_gtos_mc_jp_str_replay_data_invalid[36] = {
+    0xa5, 0xea, 0xa5, 0xd7, 0xa5, 0xec, 0xa5, 0xa4, 0xa5, 0xc7, 0xa1, 0xbc, 0xa5, 0xbf, 0xa4, 0xac,
+    0xc0, 0xb5, 0xa4, 0xb7, 0xa4, 0xaf, 0xa4, 0xa2, 0xa4, 0xea, 0xa4, 0xde, 0xa4, 0xbb, 0xa4, 0xf3,
+    0xa1, 0xa3, 0x00, 0x00,
+};
+char k_gtos_mc_jp_str_setting_data_invalid[40] = {
+    0xa5, 0xbb, 0xa5, 0xc3, 0xa5, 0xc6, 0xa5, 0xa3, 0xa5, 0xf3, 0xa5, 0xb0, 0xa5, 0xc7, 0xa1, 0xbc,
+    0xa5, 0xbf, 0xa4, 0xac, 0xc0, 0xb5, 0xa4, 0xb7, 0xa4, 0xaf, 0xa4, 0xa2, 0xa4, 0xea, 0xa4, 0xde,
+    0xa4, 0xbb, 0xa4, 0xf3, 0xa1, 0xa3, 0x00, 0x00,
+};
+char k_gtos_mc_jp_str_game_data_invalid[36] = {
+    0xa5, 0xb2, 0xa1, 0xbc, 0xa5, 0xe0, 0xa5, 0xc7, 0xa1, 0xbc, 0xa5, 0xbf, 0xa4, 0xac, 0xc0, 0xb5,
+    0xa4, 0xb7, 0xa4, 0xaf, 0xa4, 0xa2, 0xa4, 0xea, 0xa4, 0xde, 0xa4, 0xbb, 0xa4, 0xf3, 0xa1, 0xa3,
+    0x00, 0x00, 0x00, 0x00,
+};
+char k_gtos_mc_jp_str_load_again_confirm[28] = {
+    0xa4, 0xe2, 0xa4, 0xa6, 0xb0, 0xec, 0xc5, 0xd9, 0xa5, 0xed, 0xa1, 0xbc, 0xa5, 0xc9, 0xa4, 0xb7,
+    0xa4, 0xde, 0xa4, 0xb9, 0xa4, 0xab, 0xa1, 0xa9, 0x00, 0x00, 0x00, 0x00,
+};
+char k_gtos_mc_jp_str_loading[16] = {
+    165, 237, 161, 188, 165, 201, 195, 230, 164, 199, 164, 185, 161, 163, 0, 0,
+};
+char k_gtos_mc_jp_str_load_complete[24] = {
+    165, 237, 161, 188, 165, 201, 180, 176, 206, 187, 164, 183, 164, 222, 164, 183, 164, 191, 161,
+    163, 0, 0, 0, 0,
+};
+char k_gtos_mc_jp_str_retry_load[16] = {
+    0xa5, 0xed, 0xa1, 0xbc, 0xa5, 0xc9, 0xa4, 0xb7, 0xa4, 0xca, 0xa4, 0xaa, 0xa4, 0xb9, 0x00, 0x00,
+};
+char k_gtos_mc_jp_str_cancelled[16] = {
+    195, 230, 187, 223, 164, 183, 164, 222, 164, 183, 164, 191, 161, 163, 0, 0,
+};
+char k_gtos_mc_jp_str_checking_card[32] = {
+    165, 225, 165, 226, 165, 234, 161, 188, 165, 171, 161, 188, 165, 201, 165, 193, 165, 167, 165,
+    195, 165, 175, 195, 230, 164, 199, 164, 185, 161, 163, 0, 0,
+};
+char k_gtos_mc_jp_str_do_not_remove_card[44] = {
+    165, 225, 165, 226, 165, 234, 161, 188, 165, 171, 161, 188, 165, 201, 164, 242, 200, 180, 164,
+    173, 186, 185, 164, 183, 164, 183, 164, 202, 164, 164, 164, 199, 178, 188, 164, 181, 164, 164,
+    161, 163, 0, 0, 0, 0,
+};
+char k_gtos_mc_jp_str_finish[8] = { 0xbd, 0xaa, 0xce, 0xbb, 0x00, 0x00, 0x00, 0x00 };
+char k_gtos_mc_jp_str_checking_data[24] = {
+    165, 199, 161, 188, 165, 191, 164, 242, 196, 180, 164, 217, 164, 198, 164, 164, 164, 222, 164,
+    185, 161, 163, 0, 0,
+};
+char k_gtos_mc_jp_str_replay_data_error[28] = {
+    165, 234, 165, 215, 165, 236, 165, 164, 165, 199, 161, 188, 165, 191, 164, 172, 176, 219, 190,
+    239, 164, 199, 164, 185, 161, 163, 0, 0,
+};
+char k_gtos_mc_jp_str_setting_data_error[32] = {
+    0xa5, 0xbb, 0xa5, 0xc3, 0xa5, 0xc6, 0xa5, 0xa3, 0xa5, 0xf3, 0xa5, 0xb0, 0xa5, 0xc7, 0xa1, 0xbc,
+    0xa5, 0xbf, 0xa4, 0xac, 0xb0, 0xdb, 0xbe, 0xef, 0xa4, 0xc7, 0xa4, 0xb9, 0xa1, 0xa3, 0x00, 0x00,
+};
+char k_gtos_mc_jp_str_game_data_error[28] = {
+    0xa5, 0xb2, 0xa1, 0xbc, 0xa5, 0xe0, 0xa5, 0xc7, 0xa1, 0xbc, 0xa5, 0xbf, 0xa4, 0xac, 0xb0, 0xdb,
+    0xbe, 0xef, 0xa4, 0xc7, 0xa4, 0xb9, 0xa1, 0xa3, 0x00, 0x00, 0x00, 0x00,
+};
+char k_gtos_mc_jp_str_recheck_confirm[28] = {
+    164, 226, 164, 166, 176, 236, 197, 217, 196, 180, 164, 217, 196, 190, 164, 183, 164, 222, 164,
+    185, 164, 171, 161, 169, 0, 0, 0, 0,
+};
+char k_gtos_mc_jp_str_retry[12] = { 0xa4, 0xe4, 0xa4, 0xea, 0xc4, 0xbe, 0xa4, 0xb9, 0x00, 0x00, 0x00, 0x00 };
+char k_gtos_mc_jp_str_setting_data_corrupt[36] = {
+    0xa5, 0xbb, 0xa5, 0xc3, 0xa5, 0xc6, 0xa5, 0xa3, 0xa5, 0xf3, 0xa5, 0xb0, 0xa5, 0xc7, 0xa1, 0xbc,
+    0xa5, 0xbf, 0xa4, 0xac, 0xb2, 0xf5, 0xa4, 0xec, 0xa4, 0xc6, 0xa4, 0xa4, 0xa4, 0xde, 0xa4, 0xb9,
+    0xa1, 0xa3, 0x00, 0x00,
+};
+char k_gtos_mc_jp_str_replay_data_corrupt[32] = {
+    165, 234, 165, 215, 165, 236, 165, 164, 165, 199, 161, 188, 165, 191, 164, 172, 178, 245, 164,
+    236, 164, 198, 164, 164, 164, 222, 164, 185, 161, 163, 0, 0,
+};
+char k_gtos_mc_jp_str_overwrite_as_new_confirm[36] = {
+    191, 183, 181, 172, 165, 199, 161, 188, 165, 191, 164, 200, 164, 183, 164, 198, 190, 229, 189,
+    241, 164, 173, 164, 183, 164, 222, 164, 185, 164, 171, 161, 169, 0, 0, 0, 0,
+};
+char k_gtos_mc_jp_str_overwrite[12] = { 0xbe, 0xe5, 0xbd, 0xf1, 0xa4, 0xad, 0xa4, 0xb9, 0xa4, 0xeb, 0x00, 0x00 };
+char k_gtos_mc_jp_str_deleting_corrupt_data[36] = {
+    178, 245, 164, 236, 164, 198, 164, 164, 164, 235, 165, 199, 161, 188, 165, 191, 164, 242, 186,
+    239, 189, 252, 164, 183, 164, 198, 164, 164, 164, 222, 164, 185, 161, 163, 0, 0,
+};
+char k_gtos_mc_jp_str_deleting[16] = { 186, 239, 189, 252, 195, 230, 164, 199, 164, 185, 161, 163, 0, 0, 0, 0 };
+char k_gtos_mc_jp_str_renaming[16] = { 202, 209, 185, 185, 195, 230, 164, 199, 164, 185, 161, 163, 0, 0, 0, 0 };

@@ -1,0 +1,17 @@
+# The period tools this tree is built with, each by its file name in the kit, the version string it
+# carries, its size in bytes, its SHA-256 and the kit release this tree declares for it. A row with
+# kit 'not shipped' records a Sony Unix library tool that Sony never released in any PsyQ kit.
+tool	version	size	sha256	kit	used as
+CPPPSX.EXE	cygnus-2.7.2-970404 SN32.3.7.0004	115200	2eef12fc06c6f02844e2679d3fb42dab88886b84a1a7ca1fb01cc713c466c78d	psyq-4.1	preprocessor of every C unit
+CC1PSX.EXE	cygnus-2.7.2-970404 SN32.3.7.0004	1430016	17b0d9dc6a80b2aaec90f912bb442321ec8bc5cecaf7071f5bd187e1d6525d49	psyq-4.1	compiler of the programs; compiler of unit recipe overrides
+gnu-as-2.8.1	unreleased (Sony Unix)	-	-	not shipped	assembler of the programs; assembler of unit recipe overrides
+newsos-cc-2.11	unreleased (Sony Unix)	-	-	not shipped	compiler of the library LIBCARD [3.7-unix]
+gcc-2.7.2-sony-lib-4x	unreleased (Sony Unix)	-	-	not shipped	compiler of the library LIBCD; compiler of the library LIBGPU; compiler of the library LIBPAD; compiler of the library LIBSPU; compiler of the library LIBAPI; compiler of the library LIBC; compiler of the library LIBCARD; compiler of the library LIBETC; compiler of the library LIBGTE; compiler of the library LIBPRESS; compiler of unit recipe overrides
+unix-mips-as-reorder	unreleased (Sony Unix)	-	-	not shipped	assembler of the library LIBCD; assembler of the library LIBGPU; assembler of the library LIBPAD; assembler of the library LIBSPU; assembler of the library LIBAPI; assembler of the library LIBC; assembler of the library LIBCARD; assembler of the library LIBETC; assembler of the library LIBGTE; assembler of the library LIBPRESS; assembler of unit recipe overrides
+gcc-2.6.0-sony-news	unreleased (Sony Unix)	-	-	not shipped	compiler of the library LIBCD [3.7-unix]; compiler of the library LIBETC [3.7-unix]; compiler of the library LIBGPU [3.7-unix]; compiler of the library LIBPRESS [3.7-unix]; compiler of the module LIBETC:INTR_DMA [3.7-unix]; compiler of unit recipe overrides
+newsos-as-2.11	unreleased (Sony Unix)	-	-	not shipped	assembler of the library LIBCD [3.7-unix]; assembler of the library LIBETC [3.7-unix]; assembler of the library LIBGPU [3.7-unix]; assembler of the library LIBPRESS [3.7-unix]; assembler of the module LIBETC:INTR_DMA [3.7-unix]; assembler of unit recipe overrides
+aspsx-2.67-win32	unreleased (Sony Unix)	-	-	not shipped	assembler of unit recipe overrides
+cc	-	250788	b4e1567a86ef8bf909ba5cc46052525255c22756fba187d30a6ac04daa12ec4c	ido	compiler of unit recipe overrides; compiler of span recipe overrides
+ASMPSX.EXE	2.42	132608	48dbf425831d4c7d7086e12ce6ab92c92770ebbea4d2939e0d0f8e8b2abfd74f	psyq-4.1	assembler of the hand-written assembly
+DMPSX.EXE	3.03	63801	d651d94d7a346d8e723436ce3264a5d3c29f52eb0874e8e4927811c38e8936a9	psyq-4.1	rewrites the placeholder words of the GTE macros into coprocessor instructions, in each object of a unit using them
+ld.exe	2.9.1	464384	dde2f1c1c93dae8282eb875c12e8c634e737c0d3f61210656b696969115ab9aa	gnu-ld-2.9.1-ecoff-align4	linker (GNU ld MIPS ECOFF, PSLZ packed)

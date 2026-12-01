@@ -1,0 +1,14 @@
+#ifdef VERSION_US
+extern int g_gtmain_xa_track_start_lba_us;
+int xa_resume();
+int xa_resume_if_active_us(void)
+{
+    int v1;
+
+    v1 = g_gtmain_xa_track_start_lba_us;
+    if (v1 != 0) {
+        v1 = xa_resume();
+    }
+    return v1;
+}
+#endif
