@@ -46,20 +46,8 @@ jobs:
           set -eu
           mkdir -p "$RUNNER_TEMP/reports"
           cp "repo/config/gt/reports/SCPS_100.45.json" "$RUNNER_TEMP/reports/SCPS_100.45.json"
-          cp "repo/config/gt/reports/GTOS.json" "$RUNNER_TEMP/reports/GTOS.json"
-          cp "repo/config/gt/reports/GTMENU.json" "$RUNNER_TEMP/reports/GTMENU.json"
-          cp "repo/config/gt/reports/GTMAIN.json" "$RUNNER_TEMP/reports/GTMAIN.json"
-          cp "repo/config/gt/reports/GTEND.json" "$RUNNER_TEMP/reports/GTEND.json"
           cp "repo/config/gt/reports/SCUS_941.94.json" "$RUNNER_TEMP/reports/SCUS_941.94.json"
-          cp "repo/config/gt/reports/GTOS_US.json" "$RUNNER_TEMP/reports/GTOS_US.json"
-          cp "repo/config/gt/reports/GTMENU_US.json" "$RUNNER_TEMP/reports/GTMENU_US.json"
-          cp "repo/config/gt/reports/GTMAIN_US.json" "$RUNNER_TEMP/reports/GTMAIN_US.json"
-          cp "repo/config/gt/reports/GTEND_US.json" "$RUNNER_TEMP/reports/GTEND_US.json"
           cp "repo/config/gt/reports/SCES_009.84.json" "$RUNNER_TEMP/reports/SCES_009.84.json"
-          cp "repo/config/gt/reports/GTOS_EU.json" "$RUNNER_TEMP/reports/GTOS_EU.json"
-          cp "repo/config/gt/reports/GTMENU_EU.json" "$RUNNER_TEMP/reports/GTMENU_EU.json"
-          cp "repo/config/gt/reports/GTMAIN_EU.json" "$RUNNER_TEMP/reports/GTMAIN_EU.json"
-          cp "repo/config/gt/reports/GTEND_EU.json" "$RUNNER_TEMP/reports/GTEND_EU.json"
           {
             echo "## Committed reports (verified locally)"
             echo ""
@@ -74,38 +62,6 @@ jobs:
           path: ${{ runner.temp }}/reports/SCPS_100.45.json
           if-no-files-found: error
 
-      - name: Upload GTOS report
-        if: env.IS_FORK != 'true'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: GTOS_report
-          path: ${{ runner.temp }}/reports/GTOS.json
-          if-no-files-found: error
-
-      - name: Upload GTMENU report
-        if: env.IS_FORK != 'true'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: GTMENU_report
-          path: ${{ runner.temp }}/reports/GTMENU.json
-          if-no-files-found: error
-
-      - name: Upload GTMAIN report
-        if: env.IS_FORK != 'true'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: GTMAIN_report
-          path: ${{ runner.temp }}/reports/GTMAIN.json
-          if-no-files-found: error
-
-      - name: Upload GTEND report
-        if: env.IS_FORK != 'true'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: GTEND_report
-          path: ${{ runner.temp }}/reports/GTEND.json
-          if-no-files-found: error
-
       - name: Upload SCUS_941.94 report
         if: env.IS_FORK != 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -114,74 +70,10 @@ jobs:
           path: ${{ runner.temp }}/reports/SCUS_941.94.json
           if-no-files-found: error
 
-      - name: Upload GTOS_US report
-        if: env.IS_FORK != 'true'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: GTOS_US_report
-          path: ${{ runner.temp }}/reports/GTOS_US.json
-          if-no-files-found: error
-
-      - name: Upload GTMENU_US report
-        if: env.IS_FORK != 'true'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: GTMENU_US_report
-          path: ${{ runner.temp }}/reports/GTMENU_US.json
-          if-no-files-found: error
-
-      - name: Upload GTMAIN_US report
-        if: env.IS_FORK != 'true'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: GTMAIN_US_report
-          path: ${{ runner.temp }}/reports/GTMAIN_US.json
-          if-no-files-found: error
-
-      - name: Upload GTEND_US report
-        if: env.IS_FORK != 'true'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: GTEND_US_report
-          path: ${{ runner.temp }}/reports/GTEND_US.json
-          if-no-files-found: error
-
       - name: Upload SCES_009.84 report
         if: env.IS_FORK != 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: SCES_009.84_report
           path: ${{ runner.temp }}/reports/SCES_009.84.json
-          if-no-files-found: error
-
-      - name: Upload GTOS_EU report
-        if: env.IS_FORK != 'true'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: GTOS_EU_report
-          path: ${{ runner.temp }}/reports/GTOS_EU.json
-          if-no-files-found: error
-
-      - name: Upload GTMENU_EU report
-        if: env.IS_FORK != 'true'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: GTMENU_EU_report
-          path: ${{ runner.temp }}/reports/GTMENU_EU.json
-          if-no-files-found: error
-
-      - name: Upload GTMAIN_EU report
-        if: env.IS_FORK != 'true'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: GTMAIN_EU_report
-          path: ${{ runner.temp }}/reports/GTMAIN_EU.json
-          if-no-files-found: error
-
-      - name: Upload GTEND_EU report
-        if: env.IS_FORK != 'true'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: GTEND_EU_report
-          path: ${{ runner.temp }}/reports/GTEND_EU.json
           if-no-files-found: error

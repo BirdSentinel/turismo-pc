@@ -69,8 +69,9 @@ SHA-256 digests in [docs/building.md](docs/building.md) and [docs/build-identiti
 
 Because this four-compiler hybrid mixes big-endian MIPS IRIX IDO 7.1 binaries, Sony NEWS-OS 2.11 tools, and
 PsyQ `ASMPSX` objects with GNU `ld`, the repository does not ship a standalone POSIX `build.sh` script.
-Instead, `.github/workflows/verify.yml` runs on push to `main` to publish all fifteen committed `objdiff`
-match reports under `config/gt/reports/` exported from verified local builds (and runs nothing on forks).
+Instead, `.github/workflows/verify.yml` runs on push to `main` to publish the three committed regional `objdiff`
+match reports under `config/gt/reports/` (one per release, covering all five executables each) exported from
+verified local builds (and runs nothing on forks).
 
 ## Layout
 
@@ -82,7 +83,7 @@ match reports under `config/gt/reports/` exported from verified local builds (an
 | `src/lib/<library>/` | Decompiled Sony Runtime Library modules with each library's `<LIB>.LST` archive order. |
 | `include/` | Shared game headers and internal Runtime Library / hardware headers. |
 | `config/gt/` | Build tables, linker command files (`*.LNK`), extracted content recipes, runtime scenarios, and committed `objdiff` reports under `reports/`. |
-| `.github/workflows/verify.yml` | Publishes the fifteen committed `objdiff` match reports from verified local builds on push to `main`. |
+| `.github/workflows/verify.yml` | Publishes the three committed regional `objdiff` match reports (covering all fifteen executables) from verified local builds on push to `main`. |
 | `docs/` | The documents below. |
 | `assets/` | Reduced regional box-art thumbnails; progress and naming images live on the `pages` branch. |
 
