@@ -67,9 +67,9 @@ void PitEntries::draw(MenuRenderer& renderer,unsigned frame){
         std::memcpy(native_pit_details_g_gtmain_car_specs+i*386,source.specification.data(),386);
         native_pit_details_g_gtmain_champ_points[i]=source.points;}
     native_pit_details_blink_phase[0]=frame%17;native_pit_details_g_gtmain_pit_menu_status=final_;
-    renderer.render([&]{font_set_code(0);bmp_font_select(3);bmp_font_set_color(0x808080);
+    renderer.render([&]{
         auto title=reinterpret_cast<const char*>(labels_.data()+(final_?0x12:0));
-        bmp_font_draw_string(16,(320-renderer.font.width(3,title))/2,17,title);
+        draw_menu_header(renderer,title,0x200,23); // tune_details_screen
         native_pit_details_tune_details_draw(32,0,0,0,255);});
 }
 }

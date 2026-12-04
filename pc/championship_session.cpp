@@ -55,6 +55,10 @@ RaceAction run_championship_session(Platform& platform,const std::filesystem::pa
             const auto before_race=car;
             race.garage_dirt_updated=[&](unsigned dirt){car[90]=std::uint8_t(dirt);car[91]=std::uint8_t(dirt>>8);if(options.race.garage_dirt_updated)options.race.garage_dirt_updated(dirt);};
             auto request=resolve_championship_race(system,db,car,*race.championship);
+            {   // load_gt_event_records: event best lap, then the qualifying/final total.
+                auto best=game.championship_records().event(series,race.championship->round);
+                race.record_lap_ms=best[0].time;race.record_total_ms=best[final?2:1].time;
+            }
             auto action=run_race(platform,data,request,race);
             if(!game.commit_car_settings(db,garage,before_race,car))throw std::runtime_error("Garage car changed during championship race");
             if(action==RaceAction::SkipQualifying && !final){progress.skip_qualifying();break;}

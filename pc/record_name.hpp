@@ -9,7 +9,9 @@ public:
     RecordNameEntry(const RecordNameEntry&)=delete;
     RecordNameEntry& operator=(const RecordNameEntry&)=delete;
     bool update(MenuRenderer&,std::uint16_t pressed,std::uint16_t repeated,const std::function<void(int)>& sound);
-    void draw(MenuRenderer&,unsigned frame,std::string_view title={});
+    // banner_palette: the name screen descriptor colour (name_entry_screen 12,
+    // g_gtmain_license_name_entry_screen 0x12); both are flags 0x200.
+    void draw(MenuRenderer&,unsigned frame,std::string_view title={},int banner_palette=12);
     const KbState& state() const{return state_;}
     std::string_view name() const{return buffer_.data();}
 private:

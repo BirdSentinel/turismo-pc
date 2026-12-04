@@ -30,4 +30,8 @@ public:
 private:
     std::map<int,std::vector<std::function<void()>>,std::greater<int>> jobs_;
 };
+// GTOS menu_draw_screen bitmap header (blue banner, title, red underline).
+// Call inside MenuRenderer::render; flags and palette come from the screen
+// descriptor (flags byte 1 is the title alignment).
+void draw_menu_header(MenuRenderer&,const char* title,int flags,int palette,int x=0,int y=0);
 }

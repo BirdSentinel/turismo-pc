@@ -44,7 +44,8 @@ PrizeScreenResult run_car_award_screen(Platform& platform,const std::filesystem:
         PrizeStep step;active=&step;native_award_g_gtmain_menu_runner_ptr=reinterpret_cast<int>(&input);native_award_machine_get_update();active=nullptr;native_award_g_gtmain_menu_runner_ptr=0;
         for(auto sound:step.sounds){audio.play(sound);if(options.play_sound)options.play_sound(sound);}
         const std::uint32_t clear[]={0x60000000,0,320|(240<<16)};renderer.submit(clear);native_prize_pulse_phase[0]=frame%16;
-        painter.render([&]{native_award_machine_get_draw(32,0,0,0,255);});
+        // machine_get_screen: {0x200,g_gtmain_str_congratulations,..,18}.
+        painter.render([&]{draw_menu_header(painter,reinterpret_cast<const char*>(messages.data()+prize_offset_g_gtmain_str_congratulations),0x200,18);native_award_machine_get_draw(32,0,0,0,255);});
         auto pcm=audio.frame();if(platform.queued_audio_frames()>4410)platform.clear_effects();platform.queue_audio(pcm);
         if(options.music){auto music_pcm=options.music->render(static_cast<unsigned>(pcm.size()/2));
             if(platform.queued_music_frames()>4410)platform.clear_music();platform.queue_music(music_pcm);

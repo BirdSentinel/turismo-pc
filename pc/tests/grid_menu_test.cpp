@@ -18,7 +18,7 @@ int main(int argc,char** argv){try{
     GridMenu cancel(entries);auto back=cancel.update(Triangle);check(back.back && back.sounds==std::vector<unsigned>{2},"Grid cancel sound/exit");
     PrimitiveRenderer renderer;MenuRenderer drawing(renderer,read_file(std::filesystem::path(argv[1])/"GAMEFONT.DAT"));
     for(unsigned row=0;row<6;++row){if(row)grid.update(Down);else grid.update();unsigned calls=0;
-        grid.draw(drawing,system,0,[&](int ot,int x,int y,int,int focal,unsigned index){++calls;
+        grid.draw(drawing,system,"Grid",0,[&](int ot,int x,int y,int,int focal,unsigned index){++calls;
             check(ot==40 && x==196 && y==136 && focal==520,"Grid preview placement");
             check(entries[index].grid_slot==row,"Grid preview does not match starting position");});check(calls==1,"Missing selected car");}
     auto invalid=entries;invalid[1].grid_slot=invalid[0].grid_slot;bool rejected=false;

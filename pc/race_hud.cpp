@@ -11,6 +11,57 @@ std::string race_time_text(unsigned time){
     else std::snprintf(text,sizeof(text),"%u-%02u'%02u\"%u",hr,min,sec,ms/100);
     return text;
 }
+std::string race_course_heading(std::string_view name){
+    // US set_race_result_headings: strip the "ARCADE " and "2P " menu prefixes.
+    if(name.substr(0,7)=="ARCADE ")name.remove_prefix(7);
+    else if(name.substr(0,3)=="2P ")name.remove_prefix(3);
+    return std::string(name);
+}
+std::string RaceHud::message(unsigned at) const{
+    auto start=messages_.begin()+std::min<std::size_t>(at,messages_.size());
+    return std::string(start,std::find(start,messages_.end(),0));
+}
+void RaceHud::draw_centered(unsigned face,int y,const std::string& text,unsigned tint){
+    // center_text_entries: x=(320-width)/2 with the caption's own face.
+    font_.draw(face,(320-font_.width(face,text))/2,y,text,tint);
+}
+void RaceHud::set_caption(RaceCaption caption,std::string heading,unsigned session){
+    if(session>1)throw std::invalid_argument("Invalid race session heading");
+    caption_=caption;course_heading_=std::move(heading);
+    // race_result_headings.c: "%s %s" with the ordinal and the Session label.
+    session_heading_=std::string(session?"2nd":"1st")+" "+message(0x275);
+}
+void RaceHud::set_records(unsigned total,unsigned lap){record_total_=total;record_lap_=lap;}
+void RaceHud::record_total(unsigned ms){if(!record_total_ || ms<record_total_)record_total_=ms;}
+void RaceHud::record_lap(unsigned ms){if(!record_lap_ || ms<record_lap_)record_lap_=ms;}
+void RaceHud::show_lap_time(unsigned ms,int rate){lap_banner_=race_time_text(ms);lap_banner_frames_=rate*3;}
+void RaceHud::show_gap(int delta,int rate){
+    // race_set_gap: the sign follows the live player's split, zero is blank,
+    // and format_race_time's leading padding is removed.
+    char sign=delta?(delta<0?'-':'+'):' ';
+    std::string text=delta?race_time_text(unsigned(delta<0?-delta:delta)):std::string("0:00:00");
+    text.erase(0,text.find_first_not_of(' '));
+    gap_banner_=sign+text;gap_banner_frames_=rate*3;
+}
+void RaceHud::update(bool replay){
+    if(lap_banner_frames_)--lap_banner_frames_;
+    if(gap_banner_frames_)--gap_banner_frames_;
+    if(replay && ++replay_blink_>=7)replay_blink_=-3;
+}
+void RaceHud::draw_start_countdown(const RaceTiming& timing,int y){
+    // start_countdown.c: digits at x=0x97, then the centered START label;
+    // the tint alternates red/yellow on every drawn frame.
+    if(!timing.countdown_frames() || timing.countdown_seconds()>=4)return;
+    auto seconds=timing.countdown_seconds();auto tint=(blink_++&1)?0x8080u:0x80u;
+    if(seconds)font_.draw(3,0x97,y,std::to_string(seconds),tint);
+    else draw_centered(3,y,message(0x245),tint);
+}
+void RaceHud::draw_replay_start(const RaceTiming& timing){
+    // replay_start_captions.c: course heading and the blinking Replay caption.
+    if(!timing.countdown_frames())return;
+    draw_centered(3,0x44,course_heading_);
+    if(replay_blink_>=0)draw_centered(3,0x60,message(0x1fd));
+}
 RaceHud::RaceHud(PrimitiveRenderer& renderer,const std::filesystem::path& data):font_(renderer,read_file(data/"GAMEFONT.DAT"),5),renderer_(renderer),messages_(Archive(read_file(data/"MESSAGES.DAT")).extract(0)){
     // Off/On belongs to the menu locale bank, not the race HUD text bank.
     auto menu=Archive(read_file(data/"MESSAGES.DAT")).extract(6);
@@ -68,15 +119,37 @@ void RaceHud::draw_license_briefing(const LicenseDefinition& exam,LicenseDescrip
     for(unsigned i=0;i<2;++i){int x=64+96*i;rectangle(x,209,96,16,0x404040);rectangle(x+1,210,94,14,input.choice()==i?highlight:0);
         auto text=message(i?0x169:0x3b);font_.draw(1,x+(96-font_.width(1,text))/2,213,text);}
 }
-void RaceHud::draw_license(const CarSlot& slot,const RaceTiming& timing,const LicenseDefinition& exam,int outcome,unsigned time,bool prompt){
-    const char* groups[]={"B","A","IA"};auto title=std::string("License/")+groups[exam.group]+"-"+std::to_string(exam.test+1);
-    font_.draw(2,16,16,title);
-    if(!outcome){if(meter_max_)draw_meter(slot.phys);font_.draw(1,16,42,"Total Time",0x4080);font_.draw_mono(1,16,53,race_time_text(timing.elapsed_ms()),0x4080);
-        if(timing.countdown_frames() && timing.countdown_seconds()<4){auto seconds=timing.countdown_seconds();auto text=seconds?std::to_string(seconds):std::string("GO!");font_.draw(3,(320-font_.width(3,text))/2,100,text);}
-        draw_status(slot.phys,68,0);}
-    else{auto text=outcome==1?"Passed":"Failed";font_.draw(3,(320-font_.width(3,text))/2,96,text);
-        if(time<3600000){auto value=race_time_text(time);font_.draw(2,(320-font_.width(2,value))/2,144,value);}
-        if(prompt)font_.draw(1,80,209,"Press any button");}
+void RaceHud::draw_license(const CarSlot& slot,const RaceTiming& timing,const LicenseDefinition& exam,int outcome,unsigned time,bool result_screen,unsigned lap_limit){
+    // license_overlay_draw: finish phase 4 is draw_license_result_screen, every
+    // other phase (including the one-second phase 3 after the result) is the HUD.
+    if(!outcome || !result_screen){
+        // license_test_hud (US): countdown, total time, lap list, lap banner,
+        // meter and status banner. It draws no title of its own.
+        draw_start_countdown(timing,0x44+28);
+        font_.draw(1,0x10,0x10,"Total Time",0x4080); // total_time_display.c literal
+        font_.draw_mono(1,0x10,0x1a,race_time_text(slot.phys.finished?slot.finish_time:timing.elapsed_ms()),0x4080);
+        // lap_time_list.c: recorded laps only, at most three rows.
+        font_.draw(1,0x10,0x26,message(0x125),0x4080);
+        std::vector<int> laps;for(auto& result:timing.laps())if(!result.car)laps.push_back(result.lap_ms);
+        unsigned count=lap_limit?lap_limit:100,start=std::min<unsigned>(laps.size(),count-1);start=start>2?start-2:0;
+        for(unsigned i=0;i<std::min(count,3u);++i){auto n=start+i;font_.draw_mono(1,0x10,0x30+i*10,race_time_text(n<laps.size()?unsigned(laps[n]):0u),0x4080);}
+        if(lap_banner_frames_)font_.draw(2,0x78,0x42,lap_banner_,0x80);
+        if(meter_max_)draw_meter(slot.phys,0xee,0x96);
+        draw_status(slot.phys,0x44,outcome?3:0); // finish phase 3 suppresses it
+        return;
+    }
+    // license_result_draw.c (US). Reverse the PS1 OT: header bars first.
+    auto rectangle=[&](int x,int y,int w,int h,unsigned rgb){const std::uint32_t packet[]={0x60000000u|rgb,unsigned(x)|(unsigned(y)<<16),unsigned(w)|(unsigned(h)<<16)};renderer_.submit(packet);};
+    rectangle(0,0,320,28,0xaa162c);rectangle(0,28,320,20,0);rectangle(0,216,320,24,0);rectangle(0,41,320,1,0xff);
+    // draw_license_title / draw_license_examination.
+    const char* groups[]={"B","A","IA"};auto title=message(0x136)+"/"+groups[std::min<unsigned>(exam.group,2)]+"-"+std::to_string(exam.test+1);
+    font_.draw(3,0x10,0x11,title);auto label=message(0x13f);font_.draw(1,304-font_.width(1,label),0x20,label);
+    // Label tables centred by center_race_labels: banner labels with face 2,
+    // caption labels (Pass/Fail) with face 3.
+    draw_centered(2,0x40,message(0x291));
+    if(time<3600000)draw_centered(2,0x90,race_time_text(time));
+    draw_centered(2,0xd1,message(0x1cb));
+    draw_centered(3,0x60,message(outcome==1?0x315:0x306));
 }
 void RaceHud::draw_finish(const RaceFinish& finish,std::span<const CarSlot> cars,const SystemData& system){
     auto message=[&](unsigned at){auto start=messages_.begin()+std::min<std::size_t>(at,messages_.size());
@@ -99,7 +172,7 @@ void RaceHud::draw_finish(const RaceFinish& finish,std::span<const CarSlot> cars
             font_.draw_mono(2,204,y,text,tint,10);
         }
     }
-    if(finish.phase()==9)font_.draw(1,112,220,"X / Enter",0x808080);
+    // No original draw prompts during finish phase 9 (championship_finish.c).
 }
 bool RaceHud::draw_status(const CarPhys& car,int y,int finish_phase){
     // Original US race_status_banner and centered track-banner locale labels.
@@ -131,11 +204,11 @@ void RaceHud::draw_split(const CarSlot& slot,const RaceTiming& timing,unsigned l
     int rank=std::clamp<int>(slot.phys.rank,1,2);
     font_.draw(3,67,y,std::to_string(rank),0x4080);font_.draw(2,80,y+7,rank==1?"st":"nd",0x4080);
     unsigned total=limit?limit:std::max<int>(slot.phys.lap,1),lap=std::clamp<int>(slot.phys.lap,1,total);
-    font_.draw(1,16,y,"LAP",0x4080);font_.draw(2,16,y+9,std::to_string(std::min(lap,99u))+"/"+std::to_string(std::min(total,99u)),0x4080);
+    font_.draw(1,16,y,message(0x11e),0x4080);font_.draw(2,16,y+9,std::to_string(std::min(lap,99u))+"/"+std::to_string(std::min(total,99u)),0x4080);
     if(slot.phys.finished){auto start=messages_.begin()+0x9b;std::string text(start,std::find(start,messages_.end(),0));
         font_.draw(3,(320-font_.width(3,text))/2,48,text);
     }else if(timing.countdown_frames() && timing.countdown_seconds()<4){
-        auto sec=timing.countdown_seconds();auto text=sec?std::to_string(sec):std::string("GO!");
+        auto sec=timing.countdown_seconds();auto text=sec?std::to_string(sec):message(0x245);
         font_.draw(3,(320-font_.width(3,text))/2,48,text,(blink_++&1)?0x8080:0x80);
     }
     draw_status(slot.phys,player?20:8,finish_phase);
@@ -166,8 +239,14 @@ void RaceHud::draw_speed_test(const CarSlot& slot,const RaceTiming& timing,unsig
         font_.draw(1,224,16,message(0x2cd),0x4080);font_.draw_mono(1,224,26,race_time_text(best),0x4080);
     }else font_.draw(2,16,200,peak,0x80);
 }
-void RaceHud::draw(const CarSlot& slot,const RaceTiming& timing,unsigned limit,bool show_position,int finish_phase,bool show_tires){
-    if(meter_max_)draw_meter(slot.phys);
+void RaceHud::draw(const CarSlot& slot,const RaceTiming& timing,unsigned limit,bool show_position,int finish_phase,bool show_tires,bool replay){
+    // US arcade_draw / time_attack_draw / championship_draw call order:
+    // start caption + countdown, race_times, lap banner, gap banner and
+    // draw_race_hud. The PS1 head-inserts each primitive into the HUD
+    // ordering table, so the native submission order is reversed.
+    if(show_tires)draw_tires(slot.phys,216,192);
+    if(replay && replay_blink_>=0)font_.draw(1,0x10,0xd8,message(0x1fd));
+    // draw_race_hud: meter, status banner, lap counter and race position.
     if(show_position){
         // US draw_player_race_position: inclusive black box and ordinal glyphs.
         const std::uint32_t box[]={0x60000000,64|(16<<16),35|(25<<16)};renderer_.submit(box);
@@ -175,26 +254,48 @@ void RaceHud::draw(const CarSlot& slot,const RaceTiming& timing,unsigned limit,b
         int rank=std::clamp<int>(slot.phys.rank,1,6);
         font_.draw(3,67,16,std::to_string(rank),0x4080);font_.draw(2,80,23,suffixes[rank-1],0x4080);
     }
-    // US lap_counter_draw, race_times, total_time_display and lap_time_list.
     unsigned total=limit?limit:std::max<int>(slot.phys.lap,1),lap=std::clamp<int>(slot.phys.lap,1,total);
-    font_.draw(1,16,16,"LAP",0x4080);
+    font_.draw(1,16,16,message(0x11e),0x4080);
     font_.draw(2,16,25,std::to_string(std::min(lap,99u))+"/"+std::to_string(std::min(total,99u)),0x4080);
-    font_.draw(1,16,48,"Total Time",0x4080);
-    font_.draw_mono(1,16,58,race_time_text(slot.phys.finished?slot.finish_time:timing.elapsed_ms()),0x4080);
-    font_.draw(1,16,70,"Lap Time",0x4080);
+    draw_status(slot.phys,68,finish_phase);
+    if(meter_max_)draw_meter(slot.phys);
+    // race_gap_banner_draw -> draw_split_time_delta (single screen).
+    if(gap_banner_frames_ && !gap_banner_.empty()){
+        unsigned tint=gap_banner_[0]=='+'?0x8080u:gap_banner_[0]=='-'?0x8000u:0x808080u;
+        font_.draw_mono(1,120,finish_phase?106:82,gap_banner_,tint);
+    }
+    // lap_time_banner_draw -> lap_record_banner (US: no "Lap " prefix).
+    if(lap_banner_frames_)font_.draw(2,0x78,0x42,lap_banner_,0x80);
+    // race_times: total time, lap time list, total record and fastest lap.
+    font_.draw(1,0xe0,0x26,message(0x075),0x4080);font_.draw_mono(1,0xe0,0x30,race_time_text(record_lap_),0x4080);
+    font_.draw(1,0xe0,0x10,message(0x2cd),0x4080);font_.draw_mono(1,0xe0,0x1a,race_time_text(record_total_),0x4080);
+    font_.draw(1,16,70,message(0x125),0x4080);
     std::vector<int> laps;for(auto& result:timing.laps())if(!result.car)laps.push_back(result.lap_ms);
     unsigned count=limit?limit:100,start=std::min<unsigned>(laps.size(),count-1);start=start>2?start-2:0;
     for(unsigned i=0;i<std::min(count,3u);++i){auto n=start+i;
         int time=n<laps.size()?laps[n]:n==laps.size() && !slot.phys.finished?timing.current_lap_ms(slot.phys):-1;
         font_.draw_mono(1,16,80+i*10,race_time_text(time),0x4080);
     }
-    // Original countdown alternates red/yellow and retains GO for its last second.
-    if(timing.countdown_frames() && timing.countdown_seconds()<4){
-        auto sec=timing.countdown_seconds();auto text=sec?std::to_string(sec):std::string("GO!");
-        int x=sec?151:(320-font_.width(3,text))/2;
-        font_.draw(3,x,sec?140:124,text,(blink_++&1)?0x8080:0x80);
+    font_.draw(1,16,48,message(0x2db),0x4080);
+    font_.draw_mono(1,16,58,race_time_text(slot.phys.finished?slot.finish_time:timing.elapsed_ms()),0x4080);
+    // championship_start_caption.c / race_title_countdown.c.
+    const bool titled=timing.countdown_seconds()!=0;int y=0x44;
+    switch(caption_){
+    case RaceCaption::ArcadeTimeTrial:case RaceCaption::TimeTrial:
+        if(titled){draw_centered(3,y,message(caption_==RaceCaption::ArcadeTimeTrial?0x2ba:0x27e));y+=44;}else y+=28;
+        break;
+    case RaceCaption::Qualify:
+        // Championship qualifying never requests the second (session) line.
+        if(titled){draw_centered(3,y,message(0x1e4));y+=72;}else y+=28;
+        break;
+    case RaceCaption::Final:
+        if(titled){draw_centered(3,y,course_heading_);y+=72;}else y+=56;
+        break;
+    case RaceCaption::TestRun:
+        if(titled){draw_centered(3,y,message(0x2a8));draw_centered(3,y+28,session_heading_);y+=72;}else y+=56;
+        break;
+    case RaceCaption::None:y=titled?140:124;break;
     }
-    draw_status(slot.phys,68,finish_phase);
-    if(show_tires)draw_tires(slot.phys,216,192);
+    draw_start_countdown(timing,y);
 }
 }

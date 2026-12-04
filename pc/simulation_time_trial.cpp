@@ -61,6 +61,8 @@ RaceAction run_simulation_time_trial(Platform& platform,const std::filesystem::p
         break;
         }
         completed.reset();recording.reset();race.ghost=ghost?&*ghost:nullptr;race.ghost_visible=ghost_visible;
+        // load_free_run_records(0): best lap row, then best total.
+        if(records){auto best=records->course(course);race.record_lap_ms=best[0].time;race.record_total_ms=best[1].time;}
         auto result=run_race(platform,data,request,race);
         if(result!=RaceAction::Back)return result;
         if(completed && recording && recording->total_ms && (!ghost || recording->total_ms<ghost->total_ms))ghost=*recording;

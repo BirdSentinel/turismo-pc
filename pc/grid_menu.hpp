@@ -9,7 +9,7 @@ public:
     GridMenu(const GridMenu&)=delete;
     GridMenu& operator=(const GridMenu&)=delete;
     GridStep update(std::uint16_t pressed=0,std::uint16_t repeated=0);
-    void draw(MenuRenderer&,const SystemData&,unsigned frame,
+    void draw(MenuRenderer&,const SystemData&,const char* title,unsigned frame,
               const std::function<void(int,int,int,int,int,unsigned)>& preview);
     unsigned selected() const{return menu_.selected;}
 private:

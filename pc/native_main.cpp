@@ -198,7 +198,11 @@ int main(int argc, char** argv) {
         if (boot_test) {
             verify_state(result);
             check(verified_images == 183, "BOOT image checkpoints missing");
-            std::cout << "PASS: original BOOT C lifecycle, all 183 frames match independent compositing, default records, shuffled playlists, checksum and native GTOS handoff.\n";
+            check(result.fade_frames == 35, "GTOS fade_to_black frame count differs");
+            check(result.handoff_frame.width == 640 && result.handoff_frame.height == 480, "GTOS fade dimensions");
+            for (auto pixel : result.handoff_frame.pixels) check((pixel & 0xffffffu) == 0, "GTOS fade_to_black did not reach black");
+            if (!capture.empty()) { platform.present(result.handoff_frame); platform.save_frame(capture / "boot-faded.bmp"); }
+            std::cout << "PASS: original BOOT C lifecycle, all 183 frames match independent compositing, default records, shuffled playlists, checksum, native GTOS handoff and GTOS fade_to_black.\n";
             return 0;
         }
         if(!smoke_test && !arcade_smoke){
@@ -429,6 +433,14 @@ int main(int argc, char** argv) {
                 race_options.opponent_seed=static_cast<std::uint32_t>(SDL_GetTicksNS());
                 QuickScreenOptions quick_options;
                 quick_options.records=std::span<const std::uint8_t>(result.state).subspan(25148,2332);
+                auto load_records=[&]{ // load_arcade_records / load_time_attack_records: best lap row, then best total.
+                    auto records=quick_options.records;unsigned course=static_cast<unsigned>(request.selection.course),base=~0u;
+                    if(request.selection.mode==0 && course<8)base=course*40;
+                    else if(request.selection.mode==1 && course<8)base=320+course*180;
+                    else if(request.selection.mode==6 && course<3)base=1760+course*180;
+                    auto time=[&](unsigned at){unsigned value=0;for(unsigned i=0;i<4;++i)value|=unsigned(records[at+i])<<(8*i);return value;};
+                    if(base!=~0u){race_options.record_lap_ms=time(base+4);race_options.record_total_ms=time(base+24);}
+                };
                 if(request.selection.mode==0){
                     auto lineup=select_arcade_opponents(system,request.car_id,request.selection.color,request.selection.course,*race_options.opponent_seed);
                     std::array<OpponentEntry,6> grid;grid[0]={request.car_id,static_cast<unsigned>(request.selection.color),5};
@@ -466,7 +478,7 @@ int main(int argc, char** argv) {
                 }
                 for(;;){
                 summary.reset();recording.reset();arcade_ending_pending=false;
-                race_options.ghost=ghost?&*ghost:nullptr;race_options.ghost_visible=ghost_visible;
+                race_options.ghost=ghost?&*ghost:nullptr;race_options.ghost_visible=ghost_visible;load_records();
                 auto race_action=run_race(platform,data,request,race_options);
                 if(race_action==RaceAction::Closed)return 0;
                 if(summary){

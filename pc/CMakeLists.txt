@@ -203,6 +203,9 @@ add_executable(turismo-simulation-license-screen-test tests/simulation_license_s
 target_link_libraries(turismo-simulation-license-screen-test PRIVATE turismo_simulation_screen turismo_physics)
 add_test(NAME simulation_license_screen COMMAND turismo-simulation-license-screen-test "${CMAKE_CURRENT_SOURCE_DIR}/../data")
 set_tests_properties(simulation_license_screen PROPERTIES ENVIRONMENT "SDL_VIDEODRIVER=dummy;SDL_AUDIODRIVER=dummy;SDL_RENDER_DRIVER=software")
+# Developer capture of every Simulation page (not a test; see the source header).
+add_executable(turismo-simulation-page-capture tests/simulation_page_capture.cpp)
+target_link_libraries(turismo-simulation-page-capture PRIVATE turismo_simulation_screen turismo_physics)
 add_executable(turismo-simulation-screen-test tests/simulation_screen_test.cpp)
 target_link_libraries(turismo-simulation-screen-test PRIVATE turismo_simulation_screen turismo_title)
 add_test(NAME simulation_screen COMMAND turismo-simulation-screen-test "${CMAKE_CURRENT_SOURCE_DIR}/../data" "${CMAKE_CURRENT_SOURCE_DIR}/test-output/simulation")
@@ -1186,6 +1189,8 @@ add_test(NAME garage_race COMMAND turismo-garage-race-test "${CMAKE_CURRENT_SOUR
 set_tests_properties(garage_race PROPERTIES ENVIRONMENT "SDL_VIDEODRIVER=dummy;SDL_AUDIODRIVER=dummy;SDL_RENDER_DRIVER=software")
 target_link_libraries(turismo-race-test PRIVATE turismo_physics)
 add_test(NAME race COMMAND turismo-race-test "${CMAKE_CURRENT_SOURCE_DIR}/../data" "${CMAKE_CURRENT_SOURCE_DIR}/test-output/race")
+add_executable(turismo-race-hud-capture tests/race_hud_capture.cpp)
+target_link_libraries(turismo-race-hud-capture PRIVATE turismo_physics)
 set_tests_properties(race PROPERTIES ENVIRONMENT "SDL_VIDEODRIVER=dummy;SDL_AUDIODRIVER=dummy;SDL_RENDER_DRIVER=software")
 add_executable(turismo-player-physics-test tests/player_physics_test.cpp)
 target_link_libraries(turismo-player-physics-test PRIVATE turismo_physics)

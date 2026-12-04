@@ -29,11 +29,12 @@ int main(int argc,char** argv){try{
         };
         options.before_frame=[&](unsigned f){set(SDL_SCANCODE_X,SDL_GAMEPAD_BUTTON_SOUTH,f<3 || f==24);set(SDL_SCANCODE_DOWN,SDL_GAMEPAD_BUTTON_DPAD_DOWN,f>=4 && f<4+row*2 && f%2==0);set(SDL_SCANCODE_RIGHT,SDL_GAMEPAD_BUTTON_DPAD_RIGHT,row==2 && f==18);SDL_UpdateJoysticks();};
         options.observe=[&](unsigned f,const LicenseMenu& current,const Image& image){seen=f;check(image.width==320 && image.height==240,"Menu native resolution");if(f==20){check(current.scroll().selected==row,"Menu selected row");
-            // Original background tint is 127/128: each nonzero RGB555 channel
-            // loses one level. The untouched corner must retain those texels.
-            for(unsigned y=0;y<25;++y)for(unsigned x=240;x<320;++x){auto source=background.pixels[y*320+x];unsigned expected=0xff000000;
-                for(unsigned shift:{0u,8u,16u}){auto value=(source>>(shift+3))&31;if(value)--value;expected|=((value<<3)|(value>>2))<<shift;}
-                if(image.pixels[y*320+x]!=expected)throw std::runtime_error("Background mismatch x="+std::to_string(x)+" y="+std::to_string(y)+" source="+std::to_string(source)+" expected="+std::to_string(expected)+" actual="+std::to_string(image.pixels[y*320+x]));}
+            // GTOS menu_draw_screen covers rows 0-27 with the opaque banner bar of
+            // g_gtmain_license_session_screen (palette 18); the title ends far left
+            // of x=240, so that corner is one flat banner colour, not background.
+            auto banner=image.pixels[4*320+240];check(banner!=background.pixels[4*320+240] && (banner&0xffffff)!=0,"Missing menu banner bar");
+            for(unsigned y=0;y<25;++y)for(unsigned x=240;x<320;++x)
+                if(image.pixels[y*320+x]!=banner)throw std::runtime_error("Banner mismatch x="+std::to_string(x)+" y="+std::to_string(y)+" expected="+std::to_string(banner)+" actual="+std::to_string(image.pixels[y*320+x]));
             platform.save_frame(std::filesystem::path(argv[2])/("session-"+std::to_string(controller)+"-"+std::to_string(row)+".bmp"));}};
         auto result=run_license_menu_screen(platform,argv[1],menu,options);
         check(music_frames==24 && platform.queued_music_frames()==0,"License menu music count/cleanup");

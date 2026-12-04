@@ -55,8 +55,8 @@ void ResultDrawing::draw(const ResultSequence& sequence,std::string_view car,std
     struct Reset {~Reset(){car_preview=nullptr;native_results_g_gtmain_menu_work_area=nullptr;}} reset;
     drawing.render([&]{
         auto title=text(state.mode==2?0x73a+state.new_record*0x18:0x6c3+((speed?state.rank>=0:state.new_record!=0)?10:0));
-        bmp_font_select(3);font_set_code(0);bmp_font_set_color(0x808080);
-        bmp_font_draw_string(16,(320-drawing.font.width(3,title))/2,17,title);
+        // vs_result_screen 14, speed_test_results_screen 22, result_screen 12 (flags 0x200).
+        draw_menu_header(drawing,title,0x200,speed?22:state.mode==2?14:12);
         if(speed)native_results_speed_test_result_draw(32,0,0,0,255);else if(state.mode==2)native_results_vs_result_draw(32,0,0,0,255);else native_results_result_screen_draw(32,0,0,0,255);
     });
 }

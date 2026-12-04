@@ -15,6 +15,7 @@ struct RecordNameScreenOptions {
     MenuAudio* audio=nullptr;
     std::function<void(unsigned)> play_sound;
     std::function<void(unsigned,std::span<const std::int16_t>)> observe_audio;
+    int banner_palette=0x12; // g_gtmain_license_name_entry_screen
 };
 RecordNameResult run_record_name_screen(Platform&,const std::filesystem::path&,std::string_view initial,const RecordNameScreenOptions& = {});
 }

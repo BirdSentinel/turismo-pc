@@ -1,6 +1,8 @@
 #include "menu.hpp"
 #include "../include/texture_sprite.h"
 #include <stdexcept>
+#include <algorithm>
+#include <cstdlib>
 extern "C" {
 int scroll_menu_poll(ScrollMenu*,unsigned short*);
 void scroll_menu_draw(int,void*,int,int,int,int,int,int);
@@ -111,5 +113,25 @@ void draw_sprite_scaled(TextureSprite* s,int ot,int x,int y,unsigned char shade,
     turismo::packet(ot,{0x2c000000u|shade|(shade<<8)|(shade<<16),turismo::xy(x,y),s->uvclut,
         turismo::xy(x+w,y),right|(v<<8)|(unsigned(s->tpage)<<16),turismo::xy(x,y+h),u|(bottom<<8),
         turismo::xy(x+w,y+h),right|(bottom<<8)});
+}
+}
+extern "C" int menu_palette_color(int,int);
+namespace turismo {
+void draw_menu_header(MenuRenderer& drawing,const char* title,int flags,int palette,int x,int y){
+    // GTOS menu_draw_screen.c, bitmap-header path (race_menu_set_root and
+    // menu_run set use_bmp_header): title, underline and banner bar in OT+4.
+    if(!title)return;
+    if(active!=&drawing)throw std::logic_error("Menu header outside its render pass");
+    int t=std::min(std::abs(y),180);t=(180-t)*255/180;int bright=t>>1;
+    bmp_font_select(3);font_set_code(2);bmp_font_set_color(unsigned(bright)|(unsigned(bright)<<8)|(unsigned(bright)<<16));
+    int width=drawing.font.width(3,title),tx=x+((320-width)>>1),ty=y+17;bool centered=false;
+    auto align=static_cast<signed char>(flags>>8);
+    if(!align)tx=x+16;else if(align==3){ty=y+109;centered=true;}
+    bmp_font_draw_string(16,tx,ty,title);
+    short underline[]={short(tx),short(ty+24),short(tx+width-1),short(ty+24)};add_rect_f4(16,underline,unsigned(t)&255);
+    auto color=unsigned(menu_palette_color(palette,t));
+    if(!centered){short bar[]={short(x),short(y),short(x+319),short(y+27)};add_rect_f4(16,bar,color);}
+    else{short left[]={short(x),short(ty+13),short(tx-3),short(ty+14)};add_rect_f4(16,left,color);
+        int left_w=tx-x,rx=x-(left_w-322);short right[]={short(rx),short(ty+13),short(rx+left_w-3),short(ty+14)};add_rect_f4(16,right,color);}
 }
 }

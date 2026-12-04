@@ -33,8 +33,8 @@ void PitDrawing::draw(const PitMenu& menu,std::string_view car,std::string_view 
     }
     std::string car_name(car),course_name(course);if(course_name.starts_with("ARCADE "))course_name.erase(0,7);
     g_gtos_ui_pulse_frame=frame%17;blink_on=((0x00ffffffu>>(frame%33 &31))&1);
-    drawing.render([&]{auto title=text(true,final?0x43:0x26);bmp_font_select(3);font_set_code(0);bmp_font_set_color(0x808080);
-        bmp_font_draw_string(16,(320-drawing.font.width(3,title))/2,17,title);
+    drawing.render([&]{auto title=text(true,final?0x43:0x26);
+        draw_menu_header(drawing,title,0x200,23); // tune_pit_screen
         scroll_menu_draw(32,&scroll,74,80,0,255,0,0);
         if(current)choice_draw(32,&choice,160,192,255,menu.submenu()==4?0:1,0,0);
         else {auto help=text(true,helps[menu.selected()]);bmp_font_select(2);font_set_code(2);bmp_font_set_color(0x7f7f7f);

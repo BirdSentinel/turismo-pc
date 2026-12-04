@@ -35,5 +35,9 @@ int main(int argc,char** argv){try{
         if(!phase && notice==11){platform.present(result);platform.save_frame(std::filesystem::path(argv[2])/("status-"+std::to_string(view)+".bmp"));}
         ++checked;
     }
+    {// license_result_draw.c result screen (finish phase 4) for visual review.
+        PrimitiveRenderer screen;RaceHud hud(screen,argv[1]);RaceTiming timing(30,60,false);LicenseDefinition exam{};CarSlot car{};
+        for(int outcome:{1,-1}){const std::uint32_t clear[]={0x60000000u,0,320|(240<<16)};screen.submit(clear);hud.draw_license(car,timing,exam,outcome,65432,true);
+            platform.present(screen.read_display(0,0,320,240));platform.save_frame(std::filesystem::path(argv[2])/(outcome==1?"license-pass.bmp":"license-fail.bmp"));}}
     std::cout<<"PASS: "<<checked<<" original status cases across race, both split viewports, license and speed HUDs; finish suppression and unsupported notices\n";
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}

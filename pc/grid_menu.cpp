@@ -42,15 +42,15 @@ GridStep GridMenu::update(std::uint16_t pressed,std::uint16_t repeated){
     step.back=native_grid_race_grid_update()!=0;menu_=native_grid_g_gtmain_race_grid_menu_screen.menu;
     yaw_=native_grid_g_gtmain_quick_menu_car_yaw;show_=native_grid_g_gtmain_quick_menu_show_car_flag;return step;
 }
-void GridMenu::draw(MenuRenderer& drawing,const SystemData& system,unsigned frame,const std::function<void(int,int,int,int,int,unsigned)>& render_car){
+void GridMenu::draw(MenuRenderer& drawing,const SystemData& system,const char* title,unsigned frame,const std::function<void(int,int,int,int,int,unsigned)>& render_car){
     if(preview || !render_car)throw std::logic_error("Invalid/nested grid rendering");
     native_grid_g_gtmain_race_grid_menu_screen.menu=menu_;native_grid_g_gtmain_quick_menu_car_yaw=yaw_;native_grid_g_gtmain_quick_menu_show_car_flag=show_;
     for(unsigned i=0;i<6;++i){auto& entry=native_grid_g_gtmain_race_entries[i];entry.id=static_cast<short>(entries_[i].car_id);
         entry.color=static_cast<unsigned char>(entries_[i].color);entry.grid_slot=static_cast<signed char>(entries_[i].grid_slot);}
     names=&system;preview=&render_car;g_gtos_ui_pulse_frame=frame%16;
     struct Reset {~Reset(){names=nullptr;preview=nullptr;native_grid_g_gtmain_race_grid_menu_screen.menu.items=nullptr;}} reset;
-    drawing.render([&]{bmp_font_select(3);font_set_code(0);bmp_font_set_color(0x808080);
-        const char* title="Starting Line-up";bmp_font_draw_string(16,(320-drawing.font.width(3,title))/2,17,title);
+        // g_gtmain_race_grid_menu_screen: {0x200,g_gtmain_str_menu_records+0x81,..,12}.
+    drawing.render([&]{draw_menu_header(drawing,title,0x200,12);
         native_grid_race_grid_draw(32,0,0,0,255);});
     menu_.scroll_direction=native_grid_g_gtmain_race_grid_menu_screen.menu.scroll_direction;
     menu_.scroll_timer=native_grid_g_gtmain_race_grid_menu_screen.menu.scroll_timer;

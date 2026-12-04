@@ -49,8 +49,10 @@ void QuickDrawing::draw(QuickMenu& menu,std::string_view car,std::string_view co
         native_quick_g_gtmain_quick_menu_state.menu=nullptr;}} reset;
     drawing.render([&]{constexpr unsigned speed_titles[]={quick_offset_g_gtmain_us_str_challenge_400m,quick_offset_g_gtmain_us_str_challenge_1000m,quick_offset_g_gtmain_str_challenge_max_speed_or_eu_rpm};
         auto title=text(state.kind<3?speed_titles[state.kind]:state.kind==6?quick_offset_CHAMPIONSHIP_TITLE+0xd8:quick_offset_g_gtmain_us_str_end_menu_base+(state.kind==3?5:state.kind==4?0x16:state.kind==5?0x27:state.kind==7?0x38:0x49));
-        bmp_font_select(3);font_set_code(0);bmp_font_set_color(0x808080);
-        bmp_font_draw_string(16,(320-drawing.font.width(3,title))/2,17,title);
+        // Quick-menu descriptor colours: challenge 22, single race 12, time attack 13,
+        // 2P battle 14, championship 23, time trial 4, Hi-Fi 24 (all flags 0x200).
+        constexpr int palettes[]={22,22,22,12,13,14,23,4,24};
+        draw_menu_header(drawing,title,0x200,palettes[std::min<unsigned>(state.kind,8)]);
         native_quick_quick_menu_draw(32,0,0,0,255);
     });
     menu.state().menu->scroll_direction=scroll.scroll_direction;menu.state().menu->scroll_timer=scroll.scroll_timer;

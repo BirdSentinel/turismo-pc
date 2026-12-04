@@ -5,6 +5,10 @@ namespace turismo {
 PitScreenResult run_garage_pit_session(Platform& platform,const std::filesystem::path& data,SimulationState& game,ChampionshipRace event,PitMenu& menu,const PitSessionOptions& options){
     auto index=game.current_car();if(index<0)throw std::invalid_argument("Pit session requires a selected garage car");
     const auto original=game.car(index);auto car=original;auto session=options;session.inventory=&game;
+    {   // championship_session: load_gt_event_records(0/1) precedes each test run.
+        auto best=game.championship_records().event(event.series,event.round);
+        session.practice.record_lap_ms=best[0].time;session.practice.record_total_ms=best[menu.before_final()?2:1].time;
+    }
     auto result=run_pit_session(platform,data,car,event,menu,session);
     // Editor Apply is already explicit; close/frame limits must not discard
     // confirmed edits. Unconfirmed drafts never reach this car copy.

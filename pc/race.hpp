@@ -83,6 +83,9 @@ struct RaceOptions {
     std::optional<unsigned> speed_test;
     unsigned speed_test_best_time=0;
     std::function<void(const SpeedTestResult&)> speed_test_completed;
+    // Original g_gtmain_best_total_record_ms / best_lap_record_ms, loaded by the
+    // session owner (load_arcade_records, load_time_attack_records, ...).
+    unsigned record_total_ms=0,record_lap_ms=0;
 };
 RaceAction run_race(Platform&,const std::filesystem::path&,const RaceRequest&,const RaceOptions& = {});
 }

@@ -60,6 +60,7 @@ void LicenseRecordsMenu::draw(MenuRenderer& renderer,unsigned frame){
     renderer.renderer.upload_tim(license_badges,848|(256<<16),832|(256<<16));
     for(unsigned i=0;i<4;++i)native_lic_records_k_gtmain_license_tier_icons[i]={29,0,(0x4035u+i*64)<<16,16,16,16|(16<<16)};
     blink_on=(frame%33)<24;g_gtos_ui_pulse_frame=frame%16;
-    renderer.render([&]{native_lic_records_license_records_draw(32,0,0,0,255);bmp_font_select(3);font_set_code(0);bmp_font_set_color(0x808080);auto* title=reinterpret_cast<const char*>(messages_.data()+license_menu_offset_g_gtmain_str_menu_records);bmp_font_draw_string(16,(320-renderer.font.width(3,title))/2,17,title);});
+    // g_gtmain_license_records_screen: {0x200,g_gtmain_str_menu_records,..,0xe}.
+    renderer.render([&]{draw_menu_header(renderer,reinterpret_cast<const char*>(messages_.data()+license_menu_offset_g_gtmain_str_menu_records),0x200,0xe);native_lic_records_license_records_draw(32,0,0,0,255);});
 }
 }

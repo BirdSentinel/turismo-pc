@@ -63,7 +63,10 @@ LicenseMenuScreenResult run_license_menu_screen(Platform& platform,const std::fi
         native_lic_view_test=state.test;native_lic_view_results_title=text(messages,license_menu_offset_g_gtmain_str_results_title);
         ranks=menu.ranks().data();titles=pointers.data();heading=text(hud,0x13f);blink_on=((0x00ffffffu>>(frame%33&31))&1);g_gtos_ui_pulse_frame=frame%17;
         const std::uint32_t clear[]={0x60000000u,0,320|(240<<16)};renderer.submit(clear);
-        if(records)records->draw(painter,frame);else {painter.render([&]{native_lic_view_draw(32,0,0,0,255);});menu.retain_scroll_animation(native_lic_view_menu);}
+        // g_gtmain_license_session_screen: {0,g_gtmain_license_title_buf,..,18}.
+        const char* groups[]={"B","A","IA"};
+        auto license_title=std::string(text(hud,0x136))+"/"+groups[std::min<unsigned>(state.group,2)]+"-"+std::to_string(state.test+1);
+        if(records)records->draw(painter,frame);else {painter.render([&]{draw_menu_header(painter,license_title.c_str(),0,18);native_lic_view_draw(32,0,0,0,255);});menu.retain_scroll_animation(native_lic_view_menu);}
         auto pcm=audio.frame();if(platform.queued_audio_frames()>4410)platform.clear_audio();platform.queue_audio(pcm);auto image=renderer.read_display(0,0,320,240);platform.present(image);
         auto music_pcm=music.render(static_cast<unsigned>(pcm.size()/2));
         if(platform.queued_music_frames()>4410)platform.clear_music();platform.queue_music(music_pcm);

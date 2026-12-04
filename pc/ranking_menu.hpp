@@ -24,5 +24,6 @@ private:
     std::array<std::string,8> names_;
     unsigned initial_;
     RecordDrawing drawing_;
+    std::string title_;
 };
 }

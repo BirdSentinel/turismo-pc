@@ -1,6 +1,7 @@
 #include "champion_screen.hpp"
 #include "menu_audio.hpp"
 #include "race_music.hpp"
+#include "generated/native/prize_labels.hpp"
 #include <cstddef>
 #include <stdexcept>
 extern "C" {
@@ -94,7 +95,8 @@ PrizeScreenResult run_champion_screen(Platform& platform,const std::filesystem::
         for(auto sound:step.sounds){audio.play(sound);if(options.play_sound)options.play_sound(sound);}
         auto state=menu.state();native_champ_g_gtmain_menu_work_area=reinterpret_cast<char*>(&state);native_champ_g_gtmain_loc_string_block=reinterpret_cast<char*>(messages.data());
         native_prize_pulse_phase[0]=frame%16;drawing=&painter;trophy=&model;
-        painter.render([&]{native_champ_series_champion_draw(32,0,0,0,255);});
+        // g_gtmain_championship_congrats_screen: {0x200,g_gtmain_str_congratulations,..,23}.
+        painter.render([&]{draw_menu_header(painter,reinterpret_cast<const char*>(messages.data()+prize_offset_g_gtmain_str_congratulations),0x200,23);native_champ_series_champion_draw(32,0,0,0,255);});
         drawing=nullptr;trophy=nullptr;native_champ_g_gtmain_menu_work_area=nullptr;
         auto pcm=audio.frame();if(platform.queued_audio_frames()>4410)platform.clear_effects();platform.queue_audio(pcm);
         if(options.music){auto music_pcm=options.music->render(static_cast<unsigned>(pcm.size()/2));

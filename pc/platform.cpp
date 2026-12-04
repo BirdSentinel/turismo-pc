@@ -19,8 +19,12 @@ Platform::Platform(const char* title) {
     // usable audio backend can fall back to silence instead of failing here.
     checked(SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD));
     try {
-        checked(SDL_CreateWindowAndRenderer(title,
-                                            640, 480, 0, &window_, &renderer_));
+        // The window is user-resizable but never smaller than 640x480 (2x
+        // the native 320x240 framebuffer). present() letterboxes every
+        // framebuffer size to the window, keeping its aspect ratio.
+        checked(SDL_CreateWindowAndRenderer(title, minimum_window_width, minimum_window_height,
+                                            SDL_WINDOW_RESIZABLE, &window_, &renderer_));
+        checked(SDL_SetWindowMinimumSize(window_, minimum_window_width, minimum_window_height));
         SDL_SetRenderVSync(renderer_, 1);
         open_audio();
         int count = 0;
@@ -106,6 +110,10 @@ bool Platform::poll() {
             break;
         case SDL_EVENT_WINDOW_FOCUS_LOST: keys_.fill(false);focused_=false;stop_rumble();break;
         case SDL_EVENT_WINDOW_FOCUS_GAINED: focused_=true;break;
+        // Repaint the last frame right away so a resize/maximize never shows
+        // a stretched or stale picture until the game presents again.
+        case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
+        case SDL_EVENT_WINDOW_EXPOSED: redraw(); break;
         case SDL_EVENT_GAMEPAD_ADDED: add_gamepad(event.gdevice.which); break;
         case SDL_EVENT_GAMEPAD_REMOVED:
             for (auto& pad : gamepads_) if (pad && SDL_GetGamepadID(pad) == event.gdevice.which) {
@@ -196,16 +204,39 @@ void Platform::present(const Image& image) {
         texture_ = nullptr;
         texture_ = SDL_CreateTexture(renderer_, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, image.width, image.height);
         checked(texture_ != nullptr);
-        checked(SDL_SetTextureScaleMode(texture_, SDL_SCALEMODE_NEAREST));
+        // The 4:3 stretch makes most scales non-integer; pixel-art sampling
+        // keeps texels crisp and even there. Plain nearest is the fallback.
+        if (!SDL_SetTextureScaleMode(texture_, SDL_SCALEMODE_PIXELART))
+            checked(SDL_SetTextureScaleMode(texture_, SDL_SCALEMODE_NEAREST));
         checked(SDL_SetTextureBlendMode(texture_, SDL_BLENDMODE_NONE));
-        checked(SDL_SetWindowSize(window_, image.width, image.height));
+        // The window keeps the user's size (and maximize) across screens;
+        // redraw() scales the framebuffer into it instead.
         width_ = image.width;
         height_ = image.height;
     }
     checked(SDL_UpdateTexture(texture_, nullptr, image.pixels.data(), image.width * 4));
+    frame_ = image.pixels;
+    redraw();
+}
+// The PS1 always showed its framebuffer as a 4:3 TV picture, whatever the
+// display mode (256/320/368/512/640 wide, 240 or 480 lines). Fit that 4:3
+// picture into the window, centered, with black bars around it.
+SDL_FRect Platform::display_rect() const {
+    int out_w = 0, out_h = 0;
+    checked(SDL_GetCurrentRenderOutputSize(renderer_, &out_w, &out_h));
+    float w = float(out_w), h = float(out_h);
+    if (w * 3.0f > h * 4.0f) w = h * 4.0f / 3.0f;
+    else h = w * 3.0f / 4.0f;
+    w = SDL_floorf(w);
+    h = SDL_floorf(h);
+    return {SDL_floorf((float(out_w) - w) * 0.5f), SDL_floorf((float(out_h) - h) * 0.5f), w, h};
+}
+void Platform::redraw() {
+    if (!texture_) return;
     checked(SDL_SetRenderDrawColor(renderer_, 0, 0, 0, 255));
     checked(SDL_RenderClear(renderer_));
-    checked(SDL_RenderTexture(renderer_, texture_, nullptr, nullptr));
+    const SDL_FRect dst = display_rect();
+    checked(SDL_RenderTexture(renderer_, texture_, nullptr, &dst));
     checked(SDL_RenderPresent(renderer_));
 }
 void Platform::queue_audio(std::span<const std::int16_t> stereo_pcm) {
@@ -214,12 +245,11 @@ void Platform::queue_audio(std::span<const std::int16_t> stereo_pcm) {
     checked(SDL_PutAudioStreamData(audio_, stereo_pcm.data(), static_cast<int>(stereo_pcm.size_bytes())));
 }
 void Platform::save_frame(const std::filesystem::path& path) {
-    // Present invalidates the backbuffer on several Windows renderers.
-    // Reconstruct it before readback instead of capturing undefined pixels.
-    checked(texture_ != nullptr);
-    checked(SDL_RenderClear(renderer_));
-    checked(SDL_RenderTexture(renderer_, texture_, nullptr, nullptr));
-    auto surface = SDL_RenderReadPixels(renderer_, nullptr);
+    // Captures are the presented framebuffer at its native size, not the
+    // scaled/letterboxed window contents. Alpha is compositing metadata and
+    // is ignored on screen (blend mode none), so it is ignored here too.
+    checked(texture_ != nullptr && frame_.size() == std::size_t(width_) * height_);
+    auto surface = SDL_CreateSurfaceFrom(width_, height_, SDL_PIXELFORMAT_XRGB8888, frame_.data(), width_ * 4);
     checked(surface != nullptr);
     bool saved = SDL_SaveBMP(surface, path.string().c_str());
     SDL_DestroySurface(surface);

@@ -26,12 +26,11 @@ bool RecordNameEntry::update(MenuRenderer& drawing,std::uint16_t pressed,std::ui
     if(result==-2 && sound)sound(6); // Original name screens reject cancellation.
     return result==0;
 }
-void RecordNameEntry::draw(MenuRenderer& drawing,unsigned frame,std::string_view custom_title){
+void RecordNameEntry::draw(MenuRenderer& drawing,unsigned frame,std::string_view custom_title,int banner_palette){
     native_name_end_text=reinterpret_cast<char*>(messages_.data()+0x662);g_gtos_ui_pulse_frame=frame%17;
     std::string label(custom_title);
     drawing.render([&]{auto title=custom_title.empty()?reinterpret_cast<const char*>(messages_.data()+0x6e5):label.c_str();
-        bmp_font_select(3);font_set_code(0);bmp_font_set_color(0x808080);
-        bmp_font_draw_string(16,(320-drawing.font.width(3,title))/2,17,title);
+        draw_menu_header(drawing,title,0x200,banner_palette);
         native_name_draw(32,&state_,32,56,255);
     });
     native_name_end_text=nullptr;

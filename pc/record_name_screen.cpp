@@ -19,7 +19,7 @@ RecordNameResult run_record_name_screen(Platform& platform,const std::filesystem
         auto pressed=buttons&~previous;previous=buttons;
         auto play_sound=[&](int sound){audio.play(sound);if(options.play_sound)options.play_sound(sound);};
         auto done=entry.update(drawing,pressed,repeated,play_sound);if(done)play_sound(4);
-        const std::uint32_t clear[]={0x60000000u,0,320|(240<<16)};renderer.submit(clear);entry.draw(drawing,frame);
+        const std::uint32_t clear[]={0x60000000u,0,320|(240<<16)};renderer.submit(clear);entry.draw(drawing,frame,{},options.banner_palette);
         auto pcm=audio.frame();if(platform.queued_audio_frames()>4410)platform.clear_effects();platform.queue_audio(pcm);if(options.observe_audio)options.observe_audio(frame,pcm);
         if(options.music){auto music_pcm=options.music->render(static_cast<unsigned>(pcm.size()/2));
             if(platform.queued_music_frames()>4410)platform.clear_music();platform.queue_music(music_pcm);

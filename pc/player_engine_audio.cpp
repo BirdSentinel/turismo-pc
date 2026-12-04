@@ -24,6 +24,10 @@ std::vector<std::int16_t> PlayerEngineAudio::render(unsigned rpm,unsigned rate){
     update_player(rpm);return mixer_.render(44100/rate);
 }
 void PlayerEngineAudio::play_menu(unsigned id){effects_->play(id,16384,64,0);}
+void PlayerEngineAudio::play_race_sfx(unsigned id){
+    if(id!=8 && id!=10){play_menu(id);return;}
+    effects_->play(id,16384,0,0);effects_->play(id+1,16384,127,0);
+}
 void PlayerEngineAudio::stop_cars(){
     // update_race_audio -> stop_car_sounds keys off owned engine/skid/turbo
     // voices. One-shot effects and the shared reverb buffer keep running.

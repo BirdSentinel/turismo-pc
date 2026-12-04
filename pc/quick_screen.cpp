@@ -8,7 +8,10 @@
 #include "ranking_menu.hpp"
 #include "free_run_menu.hpp"
 #include "speed_record_menu.hpp"
+#include "generated/native/free_run_labels.hpp"
 #include <memory>
+// race_grid_menu_screen title: g_gtmain_str_menu_records+0x81 in the US locale bank.
+static constexpr unsigned quick_offset_g_gtmain_str_menu_records_grid=free_run_offset_g_gtmain_str_menu_records+0x81;
 namespace turismo {
 QuickScreenResult run_quick_screen(Platform& platform,const std::filesystem::path& data,const RaceRequest& request,QuickMenu& menu,const QuickScreenOptions& options){
     BattleInputScope input_scope(platform,request.selection.mode==2);
@@ -59,7 +62,7 @@ QuickScreenResult run_quick_screen(Platform& platform,const std::filesystem::pat
         if(speed_records)speed_records->draw(drawing.drawing,frame);
         else if(time_records)time_records->draw(drawing.drawing,frame);
         else if(rankings)rankings->draw(drawing.drawing,frame);
-        else if(grid)grid->draw(drawing.drawing,system,frame,[&](int ot,int x,int y,int yaw,int focal,unsigned index){
+        else if(grid)grid->draw(drawing.drawing,system,drawing.text(quick_offset_g_gtmain_str_menu_records_grid),frame,[&](int ot,int x,int y,int yaw,int focal,unsigned index){
             auto entry=options.grid->at(index);if(!grid_cars[index])grid_cars[index]=cars.load(entry.car_id,system.course_car_banks.at(request.course_id));
             auto& asset=*grid_cars[index];asset.texture.upload_color(renderer,21,0x4018,entry.color);
             ShowroomOptions view;view.center_x=x;view.center_y=y;view.yaw=yaw;view.focal=focal;view.clear=false;

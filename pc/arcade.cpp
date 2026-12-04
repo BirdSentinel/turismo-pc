@@ -72,16 +72,8 @@ void render_screen(MenuRenderer& drawing,GTScreenDescriptor& screen,int x,int y)
     // Original menu_draw_screen.c bitmap-header path. Native rendering uses
     // one framebuffer, so the original alternating framebuffer Y is zero.
     int brightness=(180-std::min(std::abs(y),180))*255/180;
-    int shade=brightness>>1;
-    int width=drawing.font.width(3,screen.title);
-    int tx=x+((320-width)>>1),ty=y+17;
     drawing.render([&] {
-        bmp_font_select(3);font_set_code(2);bmp_font_set_color(shade|(shade<<8)|(shade<<16));
-        bmp_font_draw_string(16,tx,ty,screen.title);
-        short underline[]={short(tx),short(ty+24),short(tx+width-1),short(ty+24)};
-        add_rect_f4(16,underline,brightness);
-        short bar[]={short(x),short(y),short(x+319),short(y+27)};
-        add_rect_f4(16,bar,menu_palette_color(screen.banner_palette,brightness));
+        draw_menu_header(drawing,screen.title,screen.flags,screen.banner_palette,x,y);
         reinterpret_cast<int(*)(int,int,int,int,int)>(screen.draw)(32,x,y,0,brightness);
     });
 }

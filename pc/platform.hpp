@@ -19,6 +19,7 @@ struct PadState {
     bool analog_steering=false;
     std::optional<std::array<std::uint8_t,4>> negcon_axes;
 };
+inline constexpr int minimum_window_width = 640, minimum_window_height = 480;
 class Platform {
 public:
     explicit Platform(const char* title = "Turismo - native platform test (not a playable port)");
@@ -56,6 +57,8 @@ private:
     void compact_gamepads();
     void refresh_negcon();
     void release();
+    SDL_FRect display_rect() const;
+    void redraw();
     SDL_Window* window_{};
     SDL_Renderer* renderer_{};
     SDL_Texture* texture_{};
@@ -66,6 +69,7 @@ private:
     std::array<int,2> gamepad_slots_{0,1};
     std::array<bool, SDL_SCANCODE_COUNT> keys_{};
     int width_{}, height_{};
+    std::vector<std::uint32_t> frame_; // last presented framebuffer, for save_frame
     bool running_{true};
     bool focused_{true};
     bool audio_silent_{false};

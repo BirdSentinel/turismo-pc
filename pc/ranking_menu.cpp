@@ -1,4 +1,6 @@
 #include "ranking_menu.hpp"
+#include "generated/native/free_run_labels.hpp"
+#include <algorithm>
 #include <cstring>
 #include <stdexcept>
 extern "C" {
@@ -20,6 +22,9 @@ extern "C" void native_rank_play_sfx_pan_west(int id,int,int,int){active->sounds
 namespace turismo {
 RankingMenu::RankingMenu(const std::filesystem::path& data,const SystemData& system,std::span<const std::uint8_t> records,bool hifi,unsigned course)
     :initial_(course),drawing_(data,system){
+    // course_ranking_screen / time_records_screen title: g_gtmain_str_menu_records.
+    {auto messages=Archive(read_file(data/"MESSAGES.DAT")).extract(6);auto at=messages.begin()+std::min<std::size_t>(free_run_offset_g_gtmain_str_menu_records,messages.size());
+     auto end=std::find(at,messages.end(),0);if(end==messages.end())throw std::invalid_argument("Missing records title");title_.assign(at,end);}
     unsigned count=hifi?3:8;if(records.size()!=2332 || course>=count)throw std::invalid_argument("Invalid ranking table");
     static const char* courses[]={"testline","mountain","short","shortway","autumn","test_in2","highway","circuit"};
     static const char* hi[]={"hifi_shortway","hifi_highway","hifi_outbahn"};
@@ -46,8 +51,7 @@ RankingStep RankingMenu::update(std::uint16_t pressed,std::uint16_t repeated){
 void RankingMenu::draw(MenuRenderer& renderer,unsigned frame){
     g_gtos_ui_pulse_frame=frame%16;blink_on=(frame%33)<24;
     renderer.render([&]{
-        bmp_font_select(3);font_set_code(0);bmp_font_set_color(0x808080);
-        bmp_font_draw_string(16,(320-renderer.font.width(3,"Records"))/2,17,"Records");
+        draw_menu_header(renderer,title_.c_str(),0x200,14);
         Info tab{};menu_list_draw(&tab,32,&tabs_,160,56,255,1);
         auto page=[&](unsigned course,int x,int brightness,bool preserve){
             auto scroll=list_;MenuLayout layout{};scroll_menu_draw(32,&scroll,x,76,0,brightness,1,&layout);

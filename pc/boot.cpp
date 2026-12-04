@@ -62,6 +62,55 @@ void validate_ot(const void* ot) {
     if (reinterpret_cast<std::uintptr_t>(ot) != 1) throw std::runtime_error("Unexpected BOOT ordering table");
 }
 void packet(std::initializer_list<std::uint32_t> words) { runtime().packets.emplace_back(words); }
+
+void pace_vsync(BootRuntime& rt) {
+    if (rt.fast) return;
+    rt.deadline += 16683333ull;
+    auto now = SDL_GetTicksNS();
+    if (rt.deadline > now) SDL_DelayNS(rt.deadline - now);
+    else rt.deadline = now;
+}
+
+// Frames the last BOOT image (the NOTICE page) stays on screen while the
+// retail disc loads GTOS.EXE and GTOS main() initializes (sound, memory card,
+// SYSTEM.DAT, sound effect bank, music index) before fade_to_black runs. The
+// original code has no explicit wait here: the hold is CD-ROM latency, which
+// the native port does not have, so it is reproduced as a fixed interval.
+constexpr unsigned gtos_load_hold_frames = 120;
+
+// GTOS main() calls fade_to_black() on first boot, before the opening movie
+// (src/GTOS/main_west.c, fade.c, fade_draw.c, fade_done.c). The VRAM written by
+// BOOT is still displayed: GTOS's 640x480 display uses one buffer and no
+// background clear (disp_set_bg_color(0,...)), so every frame subtracts
+// 0x10 per channel from the NOTICE image until fade_done() after 36 frames.
+void gtos_startup_fade(BootRuntime& rt) {
+    auto frame = rt.renderer.read_display(0, 0, rt.width, rt.height);
+    for (unsigned i = 0; i < gtos_load_hold_frames && !rt.fast; ++i) {
+        if (!rt.platform.poll()) throw std::runtime_error("Window closed");
+        pace_vsync(rt);
+        rt.platform.present(frame);
+    }
+    rt.deadline = SDL_GetTicksNS();
+    // fade_draw: add_draw_mode(ot, 0x40) selects subtractive blending (B-F);
+    // add_rect_f4(ot, {0,0,640,480}, 0x02101010) emits a semi-transparent
+    // flat quad whose far edges add_rect_f4 extends by one pixel.
+    static constexpr std::uint32_t mode[] = {0xe1000040u};
+    static constexpr std::uint32_t quad[] = {
+        0x02101010u ^ 0x29000000u, 0x00000000u, 0x00000281u, 0x01e10000u, 0x01e10281u};
+    int fade_frame = 0;
+    for (;;) {
+        if (!rt.platform.poll()) throw std::runtime_error("Window closed");
+        ++fade_frame;                 // fade_count
+        if (fade_frame >= 36) break;  // fade_done
+        rt.renderer.submit(mode);
+        rt.renderer.submit(quad);
+        pace_vsync(rt);               // fade_vsync: VSync(0)
+        frame = rt.renderer.read_display(0, 0, rt.width, rt.height);
+        rt.platform.present(frame);
+        ++rt.result.fade_frames;
+    }
+    rt.result.handoff_frame = std::move(frame);
+}
 }
 BootResult run_boot(Platform& platform, const std::filesystem::path& data, bool fast,
                     const std::function<void(unsigned, const Image&)>& observe) {
@@ -70,11 +119,14 @@ BootResult run_boot(Platform& platform, const std::filesystem::path& data, bool 
     active = &instance;
     g_boot_session_vsync_ticks = 0;
     std::memset(&g_boot_cd_load_req, 0, sizeof(g_boot_cd_load_req));
-    try { native_boot_main(); }
+    try {
+        native_boot_main();
+        if (!instance.state_stored || instance.result.next_program != "GTOS")
+            throw std::runtime_error("BOOT did not hand off to GTOS");
+        gtos_startup_fade(instance);
+    }
     catch (...) { active = nullptr; throw; }
     active = nullptr;
-    if (!instance.state_stored || instance.result.next_program != "GTOS")
-        throw std::runtime_error("BOOT did not hand off to GTOS");
     return instance.result;
 }
 }

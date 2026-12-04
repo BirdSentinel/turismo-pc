@@ -58,6 +58,11 @@ LicenseResultScreenResult run_license_result_screen(Platform& platform,const std
     PrimitiveRenderer renderer;MenuRenderer painter(renderer,read_file(data/"GAMEFONT.DAT"));auto messages=Archive(read_file(data/"MESSAGES.DAT")).extract(6);auto hud=Archive(read_file(data/"MESSAGES.DAT")).extract(0);
     auto text=[](Bytes& b,unsigned at){if(at>=b.size() || std::find(b.begin()+at,b.end(),0)==b.end())throw std::invalid_argument("Missing license result label");return reinterpret_cast<char*>(b.data()+at);};
     auto prompt=text(messages,prize_offset_g_gtmain_str_press_any_button);auto label=text(hud,0x13f);
+    // Screen descriptors: g_gtmain_license_result_screen {0,license_title_buf,..,18}
+    // and g_gtmain_license_award_screen {0x200,congratulations,..,0x12}.
+    const char* groups[]={"B","A","IA"};
+    auto license_title=std::string(text(hud,0x136))+"/"+groups[std::min<unsigned>(menu.state().group,2)]+"-"+std::to_string(menu.state().test+1);
+    auto congratulations=text(messages,prize_offset_g_gtmain_str_congratulations);
     for(unsigned i=0;i<3;++i)native_lic_draw_license_acquired_titles[i]=text(messages,prize_offset_g_gtmain_str_congratulations+0x18+0x1a*i);
     auto medal=unsigned(menu.state().medal);unsigned clut=((medal*64+256)<<6)|20;
     // trophy_models_load: CLUT subtable begins at 0x5014; logo colors are 0,2,1.
@@ -93,7 +98,8 @@ LicenseResultScreenResult run_license_result_screen(Platform& platform,const std
         auto buttons=platform.pad().buttons;auto step=menu.update(buttons&~previous);previous=buttons;for(auto id:step.sounds){audio.play(id);if(options.play_sound)options.play_sound(id);}
         auto state=menu.state();native_lic_draw_g_gtmain_quick_menu_state=reinterpret_cast<char*>(&state);native_lic_draw_g_gtmain_title_anim_countdown=state.title_countdown;native_prize_pulse_phase[0]=frame%16;native_lic_draw_g_gtmain_str_press_any_button=prompt;
         drawing=&painter;medal_model=&model;heading=label;
-        const std::uint32_t clear[]={0x60000000u,0,320|(240<<16)};renderer.submit(clear);painter.render([&]{if(menu.acquired())native_lic_draw_license_acquired_draw(32,0,0,0,255);else native_lic_draw_license_result_draw(32,0,0,0,255);});
+        const std::uint32_t clear[]={0x60000000u,0,320|(240<<16)};renderer.submit(clear);painter.render([&]{if(menu.acquired()){draw_menu_header(painter,congratulations,0x200,0x12);native_lic_draw_license_acquired_draw(32,0,0,0,255);}
+            else{draw_menu_header(painter,license_title.c_str(),0,18);native_lic_draw_license_result_draw(32,0,0,0,255);}});
         auto pcm=audio.frame();if(platform.queued_audio_frames()>4410)platform.clear_effects();platform.queue_audio(pcm);if(options.observe_audio)options.observe_audio(frame,pcm);
         auto music_pcm=music.render(static_cast<unsigned>(pcm.size()/2));
         if(platform.queued_music_frames()>4410)platform.clear_music();platform.queue_music(music_pcm);

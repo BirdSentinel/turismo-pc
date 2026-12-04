@@ -45,7 +45,6 @@ void SpeedRecordMenu::draw(MenuRenderer& renderer,unsigned frame){
     target=&renderer;drawing=&drawing_;native_speed_list_g_gtmain_menu_work_area=reinterpret_cast<char*>(&table);native_speed_list_g_gtos_frontend_scroll_state=reinterpret_cast<char*>(&list_);native_speed_list_g_gtmain_quick_menu_kind=kind_;
     struct Reset{~Reset(){target=nullptr;drawing=nullptr;native_speed_list_g_gtmain_menu_work_area=native_speed_list_g_gtos_frontend_scroll_state=nullptr;}}reset;
     g_gtos_ui_pulse_frame=frame%16;blink_on=(frame%33)<24;
-    renderer.render([&]{bmp_font_select(3);font_set_code(0);bmp_font_set_color(0x808080);
-        bmp_font_draw_string(16,(320-renderer.font.width(3,title_))/2,17,title_.c_str());native_speed_list_challenge_records_draw(32,0,0,0,255);});
+    renderer.render([&]{draw_menu_header(renderer,title_.c_str(),0x200,14);native_speed_list_challenge_records_draw(32,0,0,0,255);});
 }
 }

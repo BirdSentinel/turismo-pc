@@ -15,6 +15,8 @@ public:
     ~PlayerEngineAudio(){stop_cars();}
     std::vector<std::int16_t> render(unsigned rpm,unsigned frame_rate);
     void play_menu(unsigned id);
+    // play_race_sfx: SFX 8/10 play their entry and the next one as a stereo pair.
+    void play_race_sfx(unsigned id);
     void stop_cars();
     std::vector<std::int16_t> render_tail(unsigned frame_rate);
     unsigned active_voice_count() const {return mixer_.active_count();}

@@ -91,7 +91,9 @@ void SetupDrawing::draw_page(const SetupNavigation& navigation,const std::array<
     IconMenu icon_menu{3,3,{},icon_items,icons_.data()+28,32,static_cast<signed char>(category),previous_category_,category_direction_,category_timer_};
     static_assert(offsetof(IconMenu,cursor)==13);
     auto help=page_help(navigation);blink_on=((0x00ffffffu>>(frame%33 &31))&1);
-    drawing.render([&]{native_setup_draw_category_icons(32,&icon_menu,32,56,0,255,navigation.in_page()?0:1);
+    // tune_setup_screen: {0,g_gtmain_str_tune_setup_title (pit bank+0x68),..,9}.
+    auto setup_title=reinterpret_cast<const char*>(help_.data()+0x68);
+    drawing.render([&]{draw_menu_header(drawing,setup_title,0,9);native_setup_draw_category_icons(32,&icon_menu,32,56,0,255,navigation.in_page()?0:1);
         native_setup_draw_setup_page_draw(32,&page,64,56,0,255,navigation.in_page()?1:0);
         native_setup_draw_help(32,help.data(),0,0,255);});
     previous_category_=static_cast<signed char>(category);category_direction_=icon_menu.direction;category_timer_=icon_menu.timer;
@@ -103,8 +105,7 @@ void SetupDrawing::draw(const SetupSliders& sliders,std::string_view title,unsig
     const auto& icon=icons_[7];native_setup_draw_icon7_page=icon.page;native_setup_draw_icon7_wh=icon.w|(unsigned(icon.h)<<16);native_setup_draw_icon7_uv=icon.uv;
     g_gtos_ui_pulse_frame=frame%17;blink_on=((0x00ffffffu>>(frame%33 &31))&1);
     std::string heading(title);
-    drawing.render([&]{font_set_code(0);bmp_font_select(3);bmp_font_set_color(0x808080);
-        bmp_font_draw_string(16,(320-drawing.font.width(3,heading))/2,17,heading.c_str());
+    drawing.render([&]{draw_menu_header(drawing,heading.c_str(),0x200,9); // g_gtmain_setup_slider_screen_desc
         native_setup_draw_list(32,&list,16,48,0,255);});
     direction_=list.scroll_dir;timer_=list.scroll_timer;
 }

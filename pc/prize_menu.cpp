@@ -67,7 +67,7 @@ void PrizeDrawing::draw(const PrizeMenu& menu,unsigned frame){
     for(unsigned i=0;i<7;++i)native_prize_g_gtmain_west_prize_rank_ptrs[i]=const_cast<char*>(text(prize_offset_g_gtmain_str_ordinal_1st_base+4*i));
     native_prize_g_gtmain_prize_credit_color_index=state.tick;native_prize_pulse_phase[0]=frame%16;
     struct Reset {~Reset(){native_prize_g_gtmain_us_menu_work_area=nullptr;}} reset;
-    drawing.render([&]{auto title=text(0x9e9+((state.flags&1)?80:0));bmp_font_select(3);font_set_code(0);bmp_font_set_color(0x808080);
-        bmp_font_draw_string(16,(320-drawing.font.width(3,title))/2,17,title);native_prize_prize_result_draw_west(32,0,0,0,255);});
+    drawing.render([&]{auto title=text(0x9e9+((state.flags&1)?80:0));
+        draw_menu_header(drawing,title,0x200,18);native_prize_prize_result_draw_west(32,0,0,0,255);});
 }
 }

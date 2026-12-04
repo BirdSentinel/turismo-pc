@@ -170,6 +170,28 @@ RaceAction run_race(Platform& platform,const std::filesystem::path& data,const R
     const int race_song=options.music_state.empty()?-1:static_cast<int>(next_race_song(options.music_state,replay!=nullptr,static_cast<std::uint32_t>(SDL_GetTicksNS())));
     music.request(license?-1:speed_test?11:10,false);
     hud.configure_meter(spec.specification);
+    {   // arcade_draw / time_attack_draw / championship_draw start captions.
+        auto caption=RaceCaption::None;
+        if(championship)caption=qualifying?RaceCaption::Qualify:practice?RaceCaption::TestRun:RaceCaption::Final;
+        else if(request.selection.mode==0)caption=RaceCaption::Final;
+        else if(request.selection.mode==1 || request.selection.mode==6)caption=garage?RaceCaption::TimeTrial:RaceCaption::ArcadeTimeTrial;
+        hud.set_caption(caption,race_course_heading(system.course_names.at(request.course_id)),practice && options.practice_before_final?1:0);
+        hud.set_records(options.record_total_ms,options.record_lap_ms);
+    }
+    std::size_t hud_laps_seen=0;
+    // US race_set_gap: the live player and the Time Attack ghost meet at
+    // each course gap point; the later arrival shows the split for 3 s.
+    struct GapMark {int lap=-1,time=0;};
+    std::array<GapMark,8> player_marks{},ghost_marks{};
+    std::array<std::pair<int,int>,8> player_seen{},ghost_seen{};
+    auto scan_gaps=[&](const RaceTiming& source,std::array<std::pair<int,int>,8>& seen,std::array<GapMark,8>& mine,const std::array<GapMark,8>& other,bool live){
+        for(unsigned i=0;i<8;++i){const auto& gap=source.gaps()[i];
+            if(seen[i]==std::pair<int,int>{gap.lap_priority,gap.count})continue;
+            seen[i]={gap.lap_priority,gap.count};if(!gap.count)continue;
+            mine[i]={gap.lap_priority,gap.times[0]};
+            if(other[i].lap==gap.lap_priority)hud.show_gap(live?gap.times[0]-other[i].time:other[i].time-gap.times[0],rate);
+        }
+    };
     std::optional<LicenseControl> license_control;
     if(exam)license_control.emplace(*exam,course,player.phys);
     RaceTiming timing(rate,lap_limit,true,&lines,license_control?license_control->timing_hooks():RaceLicenseTiming{},speed_test && *speed_test<2?(*speed_test==0?400:1000):0);
@@ -273,6 +295,8 @@ RaceAction run_race(Platform& platform,const std::filesystem::path& data,const R
             }
             const int previous_countdown=timing.countdown_seconds();
             bool countdown=timing.begin_frame();
+            // tick_start_countdown: SFX 8 on 3/2/1 and SFX 10 with the race song.
+            if(previous_countdown!=timing.countdown_seconds() && timing.countdown_seconds()<4)engine_audio.play_race_sfx(timing.countdown_seconds()?8:10);
             if(previous_countdown!=0 && timing.countdown_seconds()==0){platform.clear_music();music.request(race_song,true);}
             if(playback){if(!playback->play(recorded_pad))return leave(RaceAction::Back);}
             else {recorded_pad=options.controllers?options.controllers->map(0,pad):replay_pad(pad);if(options.recorded)recording.record(recorded_pad);}
@@ -288,6 +312,14 @@ RaceAction run_race(Platform& platform,const std::filesystem::path& data,const R
             step_body_pose(cars,rate,countdown,yaw_gain,pit_headings);standings.update(cars);
             std::array<int,6> previous_distances{};for(unsigned i=0;i<count;++i)previous_distances[i]=cars[i].phys.course_dist;
             timing.update(course,cars);
+            // record_lap: the player's lap banner, fastest lap and total record.
+            for(;hud_laps_seen<timing.laps().size();++hud_laps_seen){const auto& lap=timing.laps()[hud_laps_seen];
+                if(lap.car!=0)continue;
+                if(lap.lap!=lap_limit)hud.show_lap_time(unsigned(lap.lap_ms),rate);else hud.record_total(unsigned(lap.race_ms));
+                hud.record_lap(unsigned(lap.lap_ms));
+            }
+            if(ghost_active)scan_gaps(timing,player_seen,player_marks,ghost_marks,true);
+            hud.update(replay!=nullptr);
             if(!timing.countdown_seconds())for(unsigned i=0;i<count;++i)
                 lines.update_pit_state(cars[i].phys,previous_distances[i],lap_limit,rate,practice);
             if(license_control && !countdown){int outcome=license_control->update(player.phys,timing.clock_ticks(),rate);
@@ -314,6 +346,7 @@ RaceAction run_race(Platform& platform,const std::filesystem::path& data,const R
                     if(!held && body.impact){body.impact=std::min<int>(body.impact,4096);if(body.timer_22<rate*3/5)body.timer_22=rate;}
                     std::array<WheelContactSample,4> contact;sample_wheel_contacts(course,field,contact);
                     step_body_pose(field,rate,held,yaw_gain);ghost_standings->update(field);ghost_timing.update(course,field);
+                    scan_gaps(ghost_timing,ghost_seen,ghost_marks,player_marks,false);
                 }
             }
         }
@@ -368,11 +401,11 @@ RaceAction run_race(Platform& platform,const std::filesystem::path& data,const R
                 append_race_car(mirror_queue,assets[i].model,cars[i].phys,poses[i],mirror_view,false,textures[i]);
             }
         });
-        if(replay && !replay_view.show_hud()){} // Original replay starts with an unobstructed course camera.
+        if(replay && !replay_view.show_hud())hud.draw_replay_start(timing); // Unobstructed course camera plus replay_start_captions.
         else if(briefing)hud.draw_license_briefing(*exam,*license_description,*briefing);
-        else if(license)hud.draw_license(player,timing,*exam,license_result?license_result->outcome:0,license_result?license_result->time_ms:0,license_finish_frames>unsigned(rate));
+        else if(license)hud.draw_license(player,timing,*exam,license_result?license_result->outcome:0,license_result?license_result->time_ms:0,license_finish_frames>unsigned(rate),lap_limit);
         else if(speed_test)hud.draw_speed_test(player,timing,*speed_test,max_speed,speed_best,finish.phase(),rate);
-        else if(!finish.results_visible()){hud.draw(cars[followed_car],timing,lap_limit,count>1,finish.phase(),championship && championship->series>=19 && championship->series<22);if(options.show_map)hud.draw_map(cars);}
+        else if(!finish.results_visible()){hud.draw(cars[followed_car],timing,lap_limit,count>1,finish.phase(),championship && championship->series>=19 && championship->series<22,replay!=nullptr);if(options.show_map)hud.draw_map(cars);}
         if(finish.active() && !speed_test)hud.draw_finish(finish,cars,system);
         if(paused)hud.draw_pause(pause.selected(),pause_blink++,pause.ghost_menu(),pause.ghost_visible(),pause.qualifying_menu(),pause.practice_menu());
         AudioCamera audio_camera{view.position,{},view.rotation};

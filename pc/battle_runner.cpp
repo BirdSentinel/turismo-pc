@@ -58,6 +58,8 @@ RaceAction run_battle_race(Platform& platform,const std::filesystem::path& data,
             if(options.controllers)for(unsigned i=0;i<2;++i)pads[i]=ControllerProfiles::camera_pad(pads[i],options.controllers->map(i,pads[i]));
             const int previous_countdown=race.timing().countdown_seconds();
             race.step_recorded(recorded,pads);
+            // tick_start_countdown: SFX 8 on 3/2/1 and SFX 10 with the race song.
+            if(previous_countdown!=race.timing().countdown_seconds() && race.timing().countdown_seconds()<4)engines[0].play_race_sfx(race.timing().countdown_seconds()?8:10);
             if(previous_countdown!=0 && race.timing().countdown_seconds()==0){platform.clear_music();music.request(race_song,true);}
             if(race.finish().complete()){if(!replay && options.completed)options.completed(race.cars());return leave(RaceAction::Back);}
             if(!replay && options.recorded && !full){for(unsigned i=0;i<2;++i)recording[i].record(recorded[i]);

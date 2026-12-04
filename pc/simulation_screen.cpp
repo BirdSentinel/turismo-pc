@@ -15,6 +15,7 @@
 #include "simulation_trade_screen.hpp"
 #include "simulation_music.hpp"
 #include <optional>
+#include <cstdio>
 #include <algorithm>
 #include <stdexcept>
 namespace turismo {
@@ -24,6 +25,48 @@ std::string lower(std::string_view value){std::string s(value);for(auto& c:s)if(
 unsigned read32(std::span<const std::uint8_t> b,unsigned at){
     if(at>b.size() || b.size()-at<4)throw std::invalid_argument("Truncated system icon TIM");
     unsigned v=0;for(unsigned i=0;i<4;++i)v|=unsigned(b[at+i])<<(i*8);return v;
+}
+// Page id/subkind pairs from g_gtmenu_html_page_table used by the overlays.
+struct SimulationPageKind {unsigned id=0,sub=0;};
+SimulationPageKind simulation_page_kind(std::string_view name){
+    static constexpr std::pair<std::string_view,SimulationPageKind> pages[]={
+        {"license-b.htm",{9,0}},{"license-a.htm",{10,0}},{"license-ia.htm",{11,0}},{"gtf-gt.htm",{13,0}},
+        {"gtf-gt-s.htm",{14,54}},{"gtf-gt-c.htm",{15,55}},{"gtf-gt-g.htm",{16,55}},{"gtf-gt-w.htm",{17,56}},
+        {"gtf-special.htm",{18,52}},{"gtf-special2.htm",{19,52}},{"gtf-hifi.htm",{39,53}},
+        {"gtf-special-n.htm",{20,55}},{"gtf-special-t.htm",{21,56}},{"gtf-special-l.htm",{22,54}},{"gtf-special-ff.htm",{23,54}},
+        {"gtf-special-fr.htm",{24,54}},{"gtf-special-4.htm",{25,54}},{"gtf-special-mega.htm",{26,55}},{"gtf-special-ja.htm",{27,55}},
+        {"gtf-special-jb.htm",{28,55}},{"gtf-special-ba.htm",{29,55}},{"gtf-special-300k.htm",{30,56}},{"gtf-special-11.htm",{31,56}},
+        {"gtf-special-112.htm",{32,56}},{"gtf-tt.htm",{44,51}},{"gtf-tt2.htm",{45,51}}};
+    for(auto [page,kind]:pages)if(page==name)return kind;
+    // Every new-car dealer page (MAKER-NEW.HTM / MAKER-NEW2.HTM) has subkind 50.
+    if(name.ends_with("-new.htm") || name.ends_with("-new2.htm"))return {0,50};
+    return {};
+}
+// page_widgets_draw skips credits/day/car on these page ids (map, option,
+// course detail pages, confirm notices, title/game mode, car information).
+bool simulation_page_hides_status(std::string_view name){
+    auto kind=simulation_page_kind(name);
+    if((kind.id>=14 && kind.id<=17) || (kind.id>=20 && kind.id<=32))return true;
+    static constexpr std::string_view pages[]={"map.htm","option.htm","title.htm","gamemode.htm","carinfo.htm",
+        "gtf-spot-autum.htm","gtf-spot-high.htm","gtf-spot-grand.htm","gtf-spot-trial.htm","gtf-spot-deep.htm",
+        "test-400.htm","test-1000.htm","test-max.htm",
+        // confirm_open pages (page id 658).
+        "buy-confirm.htm","buy-parts-conf2.htm","sell-confirm.htm","change.htm","machine.htm","need-b.htm","need-a.htm",
+        "need-ia.htm","get-license.htm","reguration.htm","save-complete.htm","more-money.htm","need-champ.htm","need-ja.htm",
+        "need-jb.htm","need-ba.htm","need-normal.htm","need-ff.htm","need-fr.htm","need-4wd.htm","need-lightweight.htm","false-racing.htm",
+        // Follow-up pages of those dialogs (confirm_draw keeps page id 658) and Memory Card Battle (46).
+        "buy.htm","buy-car-conf.htm","buy-parts-conf.htm","already.htm","alreadyofrace.htm","more-land.htm","needst1.htm",
+        "needst2.htm","needst3.htm","noparts.htm","puton.htm","puton2.htm","puton-confirm.htm","sell.htm","savedone.htm","vs.htm","vs-course.htm"};
+    return std::find(std::begin(pages),std::end(pages),name)!=std::end(pages);
+}
+// US format_lap_time_us.
+std::string simulation_lap_time(std::uint32_t time){
+    if(time==0 || time==0xffffffffu)return "--:--:---";
+    if(time>35999999)time=35999999;
+    unsigned ms=time%1000,sec=time/1000%60,min=time/60000%60,hr=time/3600000;char text[24];
+    if(hr==0)std::snprintf(text,sizeof(text),"%2u:%02u:%03u",min,sec,ms);
+    else std::snprintf(text,sizeof(text),"%u-%02u'%02u\"%u",hr,min,sec,ms/100);
+    return text;
 }
 Bytes cursor_tim(SimulationResources& resources){
     auto icons=resources.image_bytes("system.tim");std::size_t at=0;
@@ -137,6 +180,7 @@ SimulationScreenAction run_simulation_screen(Platform& platform,const std::files
     open(options.initial_page);
     auto buttons_now=[&]{auto p=platform.pad();auto b=p.buttons;if(p.left_x<64)b|=Left;if(p.left_x>192)b|=Right;if(p.left_y<64)b|=Up;if(p.left_y>192)b|=Down;return b;};
     auto previous=buttons_now();std::array<unsigned,16> repeat{};auto deadline=SDL_GetTicksNS();int shade=127,pulse=1;
+    int pulse_level=100,pulse_direction=-1;unsigned badge_blink=0; // US pulse_box default state, event badge timer
     for(unsigned frame=1;;++frame){
         if(options.before_frame)options.before_frame(frame);if(!platform.poll())return SimulationScreenAction::Closed;
         auto buttons=buttons_now();unsigned trigger=buttons&~previous,keys=trigger;previous=buttons;
@@ -408,11 +452,64 @@ SimulationScreenAction run_simulation_screen(Platform& platform,const std::files
             fill(box.x+box.w,box.y,2,box.h+2,0x8080);fill(box.x,box.y+box.h,box.w,2,0x8080);
             if(garage->active()){bar_shade+=bar_step*5;if(bar_shade>=129){bar_step=-1;bar_shade=128;}if(bar_shade<0){bar_step=1;bar_shade=0;}}
         }
-        if(options.game && (name=="wash.htm" || sale_dealer(name) || shop_page || dealer_list || on_detail() || name=="home.htm" || name=="garage.htm" || name=="car-spec.htm" || name=="car-spec2.htm")){
+        if(options.game && !purchase_dialog && !part_dialog && sale_origin.empty() && event_notice_origin.empty() && !info_active && !simulation_page_hides_status(name)){
             font.amount(0,310,416,options.game->credits());
             auto day=std::to_string(options.game->day());if(day.size()<4)day.insert(0,4-day.size(),' ');
             font.draw(0,24,416,"Day "+day);
             if(options.game->current_car()>=0)font.draw(0,400,416,database.model_name(options.game->car(options.game->current_car())));
+        }
+        // page_widgets_draw tail: page pulse/HiFi boxes, license results, class
+        // icons and event trophies (US GTMENU draw order and coordinates).
+        {
+            auto darken=[&](int x0,int y0,int x1,int y1,unsigned level){level&=255;
+                const unsigned mode=0xe1000040u,box[]={0x62000000u|level|(level<<8)|(level<<16),unsigned(std::uint16_t(x0))|(unsigned(std::uint16_t(y0))<<16),unsigned(x1-x0+1)|(unsigned(y1-y0+1)<<16)};
+                renderer.submit({&mode,1});renderer.submit(box);};
+            auto pulse_box=[&](int x0,int y0,int x1,int y1){
+                darken(x0,y0,x1,y1,pulse_level);pulse_level+=pulse_direction*3;
+                if(pulse_level>100){pulse_direction=-1;pulse_level=100;}if(pulse_level<3){pulse_direction=1;pulse_level=0;}};
+            auto kind=simulation_page_kind(name);
+            if(kind.sub==50 || kind.sub==51 || kind.id==18)pulse_box(546,58,615,93);
+            if(kind.id==19)pulse_box(546,58,615,129);
+            if(kind.id==19 && options.layout.hifi_locked)darken(546,90,611,122,255);
+            if(kind.id==39)pulse_box(549,60,610,90);
+            if(options.game){
+                auto save=options.game->save_data();
+                auto award=[&](unsigned tier){return save[license_ranks_offset+8*(tier-1)+7]!=0;};
+                auto trophy=[&](unsigned race){return int(save[16556+race]);};
+                if(kind.id>=9 && kind.id<=11){
+                    unsigned group=kind.id-9;int y=58;std::uint32_t total=0;
+                    for(unsigned i=0;i<8;++i,y+=38){
+                        unsigned grade=save[license_ranks_offset+group*8+i];std::uint32_t time=0;
+                        if(grade>3)grade=0; // Corrupt saves draw as untested instead of closing the menu.
+                        if(grade){unsigned at=license_records_offset+(group*8+i)*224+(3-grade)*28+12;
+                            time=save[at]|(unsigned(save[at+1])<<8)|(unsigned(save[at+2])<<16)|(unsigned(save[at+3])<<24);
+                            logo.icon(138,y,3-grade+19);total+=time;}
+                        font.draw(0,500,y+6,simulation_lap_time(time));
+                    }
+                    font.draw(0,500,y+6,simulation_lap_time(award(group+1)?total:0));
+                }
+                if(kind.sub>=54 && kind.sub<=56)logo.icon(110,412,kind.sub-54);
+                if(++badge_blink>60)badge_blink=1;
+                auto rank=[&](int x,int y,int value){
+                    if(value<=0)return;if(value<=3){logo.icon(x,y,18+value);return;}
+                    font.draw(1,x+6,y+5,std::to_string(value),0x185880);};
+                bool blink=badge_blink<30;
+                if(kind.id==18){
+                    if(blink){if(award(1))for(int x:{0xb7,0x13d,0x1c4,0x24b})logo.icon(x,142,23);
+                        if(award(2))for(int x:{0xf0,0x172,0x1f9})logo.icon(x,300,23);}
+                    rank(0x7f,0x68,trophy(7));rank(0x104,0x68,trophy(8));rank(0x18b,0x68,trophy(9));rank(0x211,0x68,trophy(6));
+                    rank(0xc1,0x106,trophy(16));rank(0x148,0x106,trophy(17));rank(0x1cd,0x106,trophy(18));
+                }else if(kind.id==19){
+                    if(blink){if(award(2)){logo.icon(0xda,138,23);logo.icon(0xdc,293,23);}
+                        if(award(3)){logo.icon(0x176,138,23);logo.icon(0x212,138,23);logo.icon(0x178,293,23);logo.icon(0x214,293,23);}}
+                    rank(0xa2,0x60,trophy(15));rank(0x13f,0x60,trophy(19));rank(0x1d9,0x60,trophy(20));
+                    rank(0xa2,0xfc,trophy(4));rank(0x13e,0xfc,trophy(5));rank(0x1da,0xfc,trophy(21));
+                }else if(kind.id==13){
+                    if(blink){if(award(1))logo.icon(0x192,111,23);if(award(2)){logo.icon(0x233,111,23);logo.icon(0x192,281,23);}
+                        if(award(3))logo.icon(0x233,281,23);}
+                    rank(0x15e,0x3f,trophy(0));rank(0x1fc,0x3f,trophy(1));rank(0x15d,0xed,trophy(2));rank(0x1fc,0xed,trophy(3));
+                }
+            }
         }
         // Original pulse_sprite: additive semitransparent, modulated sprite.
         const std::uint32_t cursor[]={0xe100025f,0x66000080u|(unsigned(shade)<<8),
