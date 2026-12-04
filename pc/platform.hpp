@@ -44,11 +44,16 @@ public:
     SDL_JoystickID gamepad_id(unsigned player=0) const;
     void configure_negcon(const NegconAdapters&);
     std::optional<std::array<std::uint8_t,4>> negcon_axes(unsigned player)const;
+    // True when no playback device existed and audio is being discarded.
+    bool audio_silent() const noexcept { return audio_silent_; }
     bool rumble(unsigned player,std::uint16_t low,std::uint16_t high,unsigned duration_ms=100) noexcept;
     void stop_rumble() noexcept;
 private:
     friend class BattleInputScope;
     void add_gamepad(SDL_JoystickID id);
+    void open_audio();
+    bool negcon_active(unsigned player) const;
+    void compact_gamepads();
     void refresh_negcon();
     void release();
     SDL_Window* window_{};
@@ -63,6 +68,8 @@ private:
     int width_{}, height_{};
     bool running_{true};
     bool focused_{true};
+    bool audio_silent_{false};
+    int battle_scopes_{0};
 };
 // Freeze the assignment for one two-player screen/race. Hotplug never moves
 // an already connected controller to the other player in the middle of it.

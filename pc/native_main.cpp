@@ -96,6 +96,16 @@ void verify_state(const BootResult& boot) {
     check(read32(boot.state, 0xb398) == ((sum << 16) | crc), "Native state handoff checksum");
 }
 }
+namespace {
+// turismo.exe is a console-subsystem program. Launched from Explorer, its
+// console closes together with the process, so a startup error printed only
+// to stderr is never seen. Interactive runs also show it in a message box.
+bool interactive_run = true;
+void report_fatal(const char* message) {
+    std::cerr << "Error: " << message << '\n';
+    if (interactive_run) SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Turismo", message, nullptr);
+}
+}
 int main(int argc, char** argv) {
     try {
         std::filesystem::path data, assets, capture, save_file,negcon_config;
@@ -116,6 +126,7 @@ int main(int argc, char** argv) {
             else if (arg == "--license-test" && i+1 < argc){auto value=std::string(argv[++i]);std::size_t end=0;auto id=std::stoul(value,&end);if(end!=value.size() || id>=24)throw std::invalid_argument("License test index must be 0..23");license_test=static_cast<unsigned>(id);}
             else throw std::runtime_error("Usage: turismo [--data DIR] [--boot-test --assets DIR] [--smoke-test] [--arcade-smoke-test] [--capture DIR] [--save-file FILE] [--license-test 0..23] [--negcon-config FILE] [--list-controllers]");
         }
+        interactive_run=!(boot_test || smoke_test || arcade_smoke || list_controllers);
         const char* executable_directory=SDL_GetBasePath();
         if(!executable_directory)throw std::runtime_error(SDL_GetError());
         const auto executable_root=std::filesystem::u8path(executable_directory);
@@ -502,7 +513,7 @@ int main(int argc, char** argv) {
         std::cerr << names[static_cast<int>(action)] << " selected. This mode is not ported yet.\n";
         return 2;
     } catch (const std::exception& e) {
-        std::cerr << "Error: " << e.what() << '\n';
+        report_fatal(e.what());
         return 1;
     }
 }

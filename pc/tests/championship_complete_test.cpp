@@ -2,6 +2,7 @@
 #include "ai_controls.hpp"
 #include "driving_controls.hpp"
 #include "save_game.hpp"
+#include "race_hud.hpp"
 #include <cstring>
 #include <iostream>
 #include <limits>
@@ -9,16 +10,24 @@
 #include <memory>
 #include <stdexcept>
 using namespace turismo;
+extern "C" {extern int g_gtmain_tire_temp_cold_min,g_gtmain_tire_temp_warn_thresh;}
 void check(bool good,const char* why){if(!good)throw std::runtime_error(why);}
 int main(int argc,char** argv){try{
-    check(argc>=3 && argc<=5,"Need data/output [series] [qualify]");const bool qualify=argc==5 && std::string(argv[4])=="qualify";
-    check(argc!=5 || qualify,"Unknown championship test mode");
+    check(argc>=3 && argc<=5,"Need data/output [series] [qualify|garage car code]");const bool qualify=argc==5 && std::string(argv[4])=="qualify";
+    // Endurance events may name the garage car; it is bought at the dealer
+    // like the default Supra, never injected into a live race.
+    const std::string garage_code=argc==5 && !qualify?argv[4]:"tspnn";
     for(auto hint:{SDL_HINT_JOYSTICK_HIDAPI,SDL_HINT_XINPUT_ENABLED,SDL_HINT_JOYSTICK_RAWINPUT,SDL_HINT_JOYSTICK_DIRECTINPUT,SDL_HINT_JOYSTICK_WGI})SDL_SetHint(hint,"0");
     Platform platform;SystemData system(argv[1]);CarDatabase db{std::filesystem::path(argv[1])};
-    auto car=db.settings("tspnn",0);unsigned template_id=0;
+    auto car=db.settings(garage_code,0);unsigned template_id=0;
     for(unsigned i=1;i<=db.row_count(0);++i)if(std::equal(car.begin(),car.end(),db.row(0,i).begin())){template_id=i;break;}
-    check(template_id!=0,"Missing Supra template");Bytes state(46048);SimulationState game(state);game.enter();game.buy_car(db,template_id,0,100);car=game.car(0);
+    check(template_id!=0,"Missing garage car template");Bytes state(46048);SimulationState game(state);game.enter();game.buy_car(db,template_id,0,100);car=game.car(0);
     const unsigned series=argc>=4?std::stoul(argv[3]):10;auto definition=championship_definition(system,series);
+    const bool endurance=series>=19 && series<=21;check(!endurance || !qualify,"Endurance events have no qualifying session in this driver");
+    check(endurance || garage_code=="tspnn","Only endurance runs select another garage car");
+    // Endurance pit strategy: request service once any tire passes the
+    // original warning threshold, then follow the supplied pit line.
+    bool want_pit=false;unsigned service_frame=0,services=0,service_resets=0,max_lap=0;
     std::unique_ptr<RaceCourseAssets> course;std::unique_ptr<DrivingLines> lines;
     SDL_VirtualJoystickDesc desc{};desc.version=sizeof(desc);desc.type=SDL_JOYSTICK_TYPE_GAMEPAD;desc.naxes=SDL_GAMEPAD_AXIS_COUNT;desc.nbuttons=SDL_GAMEPAD_BUTTON_COUNT;
     desc.axis_mask=(1u<<SDL_GAMEPAD_AXIS_COUNT)-1;desc.button_mask=(1u<<SDL_GAMEPAD_BUTTON_COUNT)-1;desc.name="Championship complete driver";
@@ -32,9 +41,9 @@ int main(int argc,char** argv){try{
     unsigned round=0,overall_rank=0,total_frames=0;std::array<unsigned,6> entrants{},entrant_points{};
     std::vector<ChampionshipRaceResult> qualifiers;unsigned final_grid=5;
     auto initial_credits=game.credits(),initial_day=game.day();ChampionshipSessionOptions options;
-    options.pit.menu.fast=true;options.pit.menu.max_frames=50;options.race.fast=true;options.race.max_frames=14000;options.race.opponent_seed=12345;
+    options.pit.menu.fast=true;options.pit.menu.max_frames=50;options.race.fast=true;options.race.max_frames=endurance?400000:14000;options.race.opponent_seed=12345;
     options.menu.fast=true;options.menu.max_frames=40;options.credits.fast=true;options.credits.max_frames=400;
-    options.result.fast=true;options.result.max_frames=220;unsigned names=0;
+    options.result.fast=true;options.result.max_frames=endurance?1200:220;unsigned names=0;
     options.points.fast=true;options.points.max_frames=120;unsigned point_screens=0;
     const bool test_replay=argc==3;unsigned replay_menu_visits=0,replayed_frames=0;Bytes before_replay;
     std::vector<std::vector<int>> recorded_frames;
@@ -47,7 +56,9 @@ int main(int argc,char** argv){try{
     }
     options.points.before_frame=[&](unsigned f){release();if(f==1)++point_screens;if(f==50 || f==100 || f==102)button(SDL_GAMEPAD_BUTTON_SOUTH,true);SDL_UpdateJoysticks();};
     const std::string record_name="SDLDRIVER";std::copy(record_name.begin(),record_name.end(),state.begin()+free_run_name_offset);
-    options.result.before_frame=[&](unsigned f){release();if(f==180)button(SDL_GAMEPAD_BUTTON_SOUTH,true);if(f==190)button(SDL_GAMEPAD_BUTTON_START,true);SDL_UpdateJoysticks();};
+    // The original result screen reveals one row per lap before accepting
+    // confirm, so a 30-lap endurance list needs a repeated confirm press.
+    options.result.before_frame=[&](unsigned f){release();if(f==180 || (endurance && f>180 && f%20==0))button(SDL_GAMEPAD_BUTTON_SOUTH,true);if(f==190)button(SDL_GAMEPAD_BUTTON_START,true);SDL_UpdateJoysticks();};
     options.result.name_entered=[&](std::string_view){++names;throw std::runtime_error("Original championship mode must skip name entry");};
     options.result.observe=[&](unsigned frame,const ResultMenu& menu,const Image&){if(frame==170){std::filesystem::create_directories(argv[2]);platform.save_frame(std::filesystem::path(argv[2])/"championship-results.bmp");std::cout<<"result mode "<<int(menu.mode)<<" mask "<<int(menu.new_record)<<std::endl;}};
     options.champion.fast=true;options.champion.max_frames=160;options.car_award.fast=true;options.car_award.max_frames=100;
@@ -69,12 +80,24 @@ int main(int argc,char** argv){try{
         if(step==ChampionshipStep::Final && f==1)check(cars[0].phys.rank==final_grid+1,"Live final grid differs from qualifying result");};
     options.race.observe=[&](unsigned frame,const CarSlot& slot,const Image& image){frames=frame;++total_frames;check(image.width==320 && image.height==240,"Native race resolution");
         if(frame%1000==0)std::cout<<"frame "<<frame<<" lap "<<slot.phys.lap<<" distance "<<slot.phys.course_dist<<std::endl;
+        if(endurance && step==ChampionshipStep::Final){const auto& live=slot.phys;
+            if(unsigned(live.lap)>max_lap){max_lap=live.lap;std::cout<<"completed lap "<<max_lap<<" at frame "<<frame<<std::endl;}
+            if(live.timer_0c==150 && !service_frame){service_frame=frame;want_pit=false;}
+            if(service_frame && live.timer_0c==30){for(const auto& wheel:live.w)check(wheel.temperature==g_gtmain_tire_temp_cold_min,"Endurance pit service did not replace tires");++service_resets;}
+            if(service_frame && !live.timer_0c){check(frame-service_frame==150,"Endurance pit service duration changed");service_frame=0;++services;std::cout<<"pit service "<<services<<" ended at frame "<<frame<<" lap "<<live.lap<<std::endl;}
+            if(!live.finished && live.drive_mode==0 && !service_frame && live.lap>=1 && unsigned(live.lap)<definition.laps)
+                for(const auto& wheel:live.w)if(wheel.temperature>=g_gtmain_tire_temp_warn_thresh)want_pit=true;
+            if(!live.finished && live.drive_mode!=0){accelerate=brake=reverse=false;next_axis=0;return;}
+        }
         if(slot.phys.finished){accelerate=brake=reverse=false;next_axis=0;return;}
         check(slot.phys.state==0,"Live player bypassed input");auto untouched=slot.phys;auto pilot=slot.phys;pilot.state=2;pilot.ai_recovery_state=static_cast<unsigned char>(recovery);
+        // A private pilot copy follows the pit approach line; the live car
+        // only receives controller input.
+        if(endurance && want_pit && slot.phys.course_dist>=lines->waypoint(4,0)[5])lines->set_car_line(pilot,3);
         // ai_drive_race requests reverse in the scratch control byte, not in
         // the throttle magnitude. Forward it through the player's Triangle
         // button so recovery can back away from a wall without mutating cars.
-        const auto controls=apply_ai_input(pilot,*lines,0,frame<241?int(270-frame):0,frame<241?0:int((frame-241)*100),2);recovery=pilot.ai_recovery_state;reverse=controls[0]!=0;
+        const auto controls=apply_ai_input(pilot,*lines,0,frame<241?int(270-frame):0,frame<241?0:int((frame-241)*100),endurance?definition.laps:2);recovery=pilot.ai_recovery_state;reverse=controls[0]!=0;
         accelerate=pilot.throttle>1024;brake=pilot.f14>1024;int error=std::numeric_limits<int>::max();next_axis=0;
         for(unsigned sample=0;sample<=128;++sample){int value=int(sample*255/128)*256-32768+128;turismo::PadState input{};if(reverse)input.buttons|=Triangle;input.analog_steering=true;input.left_x=std::abs(value)<4096?128:std::uint8_t((value+32768)>>8);
             auto probe=slot.phys;apply_driving_input(probe,driving_input(input));int candidate=std::abs(int(probe.steer_angle)-pilot.steer_angle);if(candidate<error){error=candidate;next_axis=value;}}
@@ -93,6 +116,7 @@ int main(int argc,char** argv){try{
     options.champion.before_frame=[&](unsigned f){release();if(f==142)button(SDL_GAMEPAD_BUTTON_SOUTH,true);SDL_UpdateJoysticks();};
     options.car_award.before_frame=[&](unsigned f){release();if(f==72)button(SDL_GAMEPAD_BUTTON_SOUTH,true);SDL_UpdateJoysticks();};
     auto action=run_championship_session(platform,argv[1],game,series,options);release();
+    std::cout<<"session action "<<int(action)<<" stages "<<stages.size()<<std::endl;
     std::cout<<"SDL reverse recovery frames "<<reverse_frames<<std::endl;
     if(test_replay){check(replay_menu_visits==3 && replayed_frames==recorded_frames.size() && replayed_frames>1000,"Replay/save/finish menu round trip incomplete");
         unsigned files=0;std::filesystem::path replay_path;for(const auto& file:std::filesystem::directory_iterator(options.replay_directory)){replay_path=file.path();++files;}
@@ -116,6 +140,13 @@ int main(int argc,char** argv){try{
         for(unsigned row:{0u,1u,2u})check(state[record_at+row*28]==0,"Championship unexpectedly named a record");
     }
     auto bonus=overall_rank==0?definition.purse[7]:0;
+    // A won event with a prize list receives the original prize car (the
+    // first entry for prize seed 7 when the list has one car).
+    std::string prize;if(overall_rank==0 && !definition.prize_cars.empty())prize=definition.prize_cars[7%definition.prize_cars.size()];
+    auto matches_prize=[&](const CarSettings& owned){auto stock=db.settings(prize,0);
+        return owned[0]==stock[0] && (owned[1]&15)==(stock[1]&15) && std::equal(owned.begin()+2,owned.end(),stock.begin()+2);};
+    check(game.car_count()==(prize.empty()?1u:2u) && (prize.empty() || matches_prize(game.car(1))),"Championship prize car award mismatch");
+    if(endurance)check(services>0 && services==service_resets && !service_frame && max_lap>=definition.laps,"Endurance pit service/lap coverage incomplete");
     check(game.credits()==initial_credits+earned+bonus && game.day()==initial_day+definition.rounds.size()+1,"Final rewards/day mismatch");
     auto driven=game.car(0),expected_car=car;expected_car[90]=driven[90];expected_car[91]=driven[91];
     check((driven[90]|(unsigned(driven[91])<<8))>0 && (driven[90]|(unsigned(driven[91])<<8))<=4096,"Championship failed to retain dirt");
@@ -125,8 +156,10 @@ int main(int argc,char** argv){try{
     check(std::string(reinterpret_cast<char*>(state.data()+free_run_name_offset))==record_name,"Championship altered remembered Time Trial name");
     std::filesystem::create_directories(argv[2]);auto save=std::filesystem::path(argv[2])/"championship-complete.sav";write_game_save(save,state);Bytes loaded(46048);check(load_game_save(save,loaded),"Reload championship save");
     SimulationState restored(loaded);check(restored.credits()==game.credits() && restored.day()==game.day() && restored.car(0)==expected_car && loaded[16556+series]==state[16556+series],"Championship progress not persisted");
+    check(restored.car_count()==game.car_count() && (prize.empty() || restored.car(1)==game.car(1)),"Championship prize car not persisted");
+    check(loaded[16556+series]==overall_rank+1,"Saved event result is not the earned place");
     check(std::equal(state.begin()+championship_records_offset,state.begin()+championship_records_offset+64*84,loaded.begin()+championship_records_offset),"Championship records not persisted");
     SDL_CloseJoystick(joystick);check(SDL_DetachVirtualJoystick(device),"Detach controller");
-    std::cout<<"PASS: complete SDL-driven six-car championship event, "<<total_frames<<" frames, "<<results.size()<<" rounds, "<<qualifiers.size()<<" qualifiers, overall rank "<<overall_rank+1<<", "<<completed->total_ms<<" ms, credits/trophy/save/reload\n";
+    std::cout<<"PASS: complete SDL-driven six-car championship event, "<<total_frames<<" frames, "<<results.size()<<" rounds, "<<qualifiers.size()<<" qualifiers, overall rank "<<overall_rank+1<<", "<<completed->total_ms<<" ms ("<<race_time_text(completed->total_ms)<<"), best lap "<<completed->best_lap_ms<<" ms, "<<services<<" pit services, credits "<<game.credits()<<", prize car "<<(prize.empty()?"none":prize)<<", garage car "<<garage_code<<", credits/trophy/save/reload\n";
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}
 

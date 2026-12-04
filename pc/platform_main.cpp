@@ -48,6 +48,26 @@ void input_test(Platform& platform) {
     platform.poll();
     require(platform.gamepad_count() == 0, "Controller removal failed");
     require(platform.pad().buttons == 0 && platform.pad().left_x == 128, "Controller disconnect left input stuck");
+
+    // Two pads, unplug the first: the single player keeps the remaining one.
+    auto first = SDL_AttachVirtualJoystick(&desc);
+    auto second = SDL_AttachVirtualJoystick(&desc);
+    require(first != 0 && second != 0, SDL_GetError());
+    platform.poll();
+    require(platform.gamepad_count() == 2, "Second controller hot-plug failed");
+    require(SDL_DetachVirtualJoystick(first), SDL_GetError());
+    platform.poll();
+    require(platform.gamepad_count() == 1 && platform.gamepad_id(0) == second, "Remaining controller did not move to player 1");
+    auto remaining = SDL_OpenJoystick(second);
+    require(remaining != nullptr, SDL_GetError());
+    require(SDL_SetJoystickVirtualButton(remaining, SDL_GAMEPAD_BUTTON_EAST, true), SDL_GetError());
+    SDL_UpdateJoysticks();
+    platform.poll();
+    require((platform.pad(0).buttons & Circle) != 0, "Remaining controller input not routed to player 1");
+    SDL_CloseJoystick(remaining);
+    require(SDL_DetachVirtualJoystick(second), SDL_GetError());
+    platform.poll();
+    require(platform.gamepad_count() == 0, "Controller removal failed");
 }
 }
 int main(int argc, char** argv) {
@@ -78,7 +98,7 @@ int main(int argc, char** argv) {
                 samples[i*2] = samples[i*2+1] = value;
             }
             platform.queue_audio(samples);
-            std::cout << "Keyboard press/release, virtual gamepad hotplug/button/analog/removal and PCM submission passed.\n";
+            std::cout << "Keyboard press/release, virtual gamepad hotplug/button/analog/removal, player 1 reassignment and PCM submission passed.\n";
         }
         std::cout << "Original boot image: " << image.width << 'x' << image.height << "; Escape closes the test.\n";
         int frame = 0;

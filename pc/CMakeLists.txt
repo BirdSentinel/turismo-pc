@@ -1139,6 +1139,15 @@ add_executable(turismo-championship-complete-test tests/championship_complete_te
 target_link_libraries(turismo-championship-complete-test PRIVATE turismo_championship_session)
 add_test(NAME championship_complete COMMAND turismo-championship-complete-test "${CMAKE_CURRENT_SOURCE_DIR}/../data" "${CMAKE_CURRENT_SOURCE_DIR}/test-output/championship")
 set_tests_properties(championship_complete PROPERTIES TIMEOUT 600 ENVIRONMENT "SDL_VIDEODRIVER=dummy;SDL_AUDIODRIVER=dummy;SDL_RENDER_DRIVER=software")
+# Full live endurance sessions: pit menu, 30-lap final, results, credits,
+# prize car, trophy and save reload. Each garage car is the previous
+# endurance event's original prize car.
+foreach(endurance_event IN ITEMS "20;t-plr" "21;n-15r")
+    list(GET endurance_event 0 endurance_series)
+    list(GET endurance_event 1 endurance_car)
+    add_test(NAME championship_endurance_${endurance_series} COMMAND turismo-championship-complete-test "${CMAKE_CURRENT_SOURCE_DIR}/../data" "${CMAKE_CURRENT_SOURCE_DIR}/test-output/championship-endurance-${endurance_series}" "${endurance_series}" "${endurance_car}")
+    set_tests_properties(championship_endurance_${endurance_series} PROPERTIES TIMEOUT 10800 LABELS "long;fidelity" ENVIRONMENT "SDL_VIDEODRIVER=dummy;SDL_AUDIODRIVER=dummy;SDL_RENDER_DRIVER=software")
+endforeach()
 add_test(NAME championship_series COMMAND turismo-championship-complete-test "${CMAKE_CURRENT_SOURCE_DIR}/../data" "${CMAKE_CURRENT_SOURCE_DIR}/test-output/championship-series" 0)
 add_test(NAME championship_qualified_complete COMMAND turismo-championship-complete-test "${CMAKE_CURRENT_SOURCE_DIR}/../data" "${CMAKE_CURRENT_SOURCE_DIR}/test-output/championship-qualified" 10 qualify)
 set_tests_properties(championship_qualified_complete PROPERTIES TIMEOUT 600 ENVIRONMENT "SDL_VIDEODRIVER=dummy;SDL_AUDIODRIVER=dummy;SDL_RENDER_DRIVER=software")

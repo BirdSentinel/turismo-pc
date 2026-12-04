@@ -1,6 +1,7 @@
 #include "platform.hpp"
 #include <algorithm>
 #include <stdexcept>
+#include <string>
 
 namespace turismo {
 namespace {
@@ -14,18 +15,14 @@ std::uint8_t axis(SDL_Gamepad* pad, SDL_GamepadAxis which) {
 }
 }
 Platform::Platform(const char* title) {
-    checked(SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_GAMEPAD));
+    // Audio is initialized separately in open_audio() so a machine without a
+    // usable audio backend can fall back to silence instead of failing here.
+    checked(SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD));
     try {
         checked(SDL_CreateWindowAndRenderer(title,
                                             640, 480, 0, &window_, &renderer_));
         SDL_SetRenderVSync(renderer_, 1);
-        SDL_AudioSpec format{SDL_AUDIO_S16, 2, 44100};
-        audio_ = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &format, nullptr, nullptr);
-        checked(audio_ != nullptr);
-        checked(SDL_ResumeAudioStreamDevice(audio_));
-        music_ = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &format, nullptr, nullptr);
-        checked(music_ != nullptr);
-        checked(SDL_ResumeAudioStreamDevice(music_));
+        open_audio();
         int count = 0;
         SDL_JoystickID* ids = SDL_GetGamepads(&count);
         for (int i = 0; i < count; ++i) add_gamepad(ids[i]);
@@ -34,6 +31,34 @@ Platform::Platform(const char* title) {
         release();
         throw;
     }
+}
+void Platform::open_audio() {
+    const SDL_AudioSpec format{SDL_AUDIO_S16, 2, 44100};
+    auto open = [&] {
+        audio_ = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &format, nullptr, nullptr);
+        if (audio_) music_ = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &format, nullptr, nullptr);
+        bool ok = audio_ && music_ && SDL_ResumeAudioStreamDevice(audio_) && SDL_ResumeAudioStreamDevice(music_);
+        if (!ok) {
+            SDL_DestroyAudioStream(audio_);
+            SDL_DestroyAudioStream(music_);
+            audio_ = music_ = nullptr;
+        }
+        return ok;
+    };
+    if (SDL_InitSubSystem(SDL_INIT_AUDIO)) {
+        if (open()) return;
+        SDL_QuitSubSystem(SDL_INIT_AUDIO);
+    }
+    // A machine without a playback device (no sound card, disabled outputs,
+    // Windows Sandbox/VMs, RDP without audio redirection) must still start.
+    // The dummy driver consumes PCM in real time, so pacing that waits on
+    // queued frames keeps working; the game simply runs silently.
+    std::string reason = SDL_GetError();
+    SDL_SetHintWithPriority(SDL_HINT_AUDIO_DRIVER, "dummy", SDL_HINT_OVERRIDE);
+    checked(SDL_InitSubSystem(SDL_INIT_AUDIO));
+    checked(open());
+    SDL_LogWarn(SDL_LOG_CATEGORY_AUDIO, "No audio playback device (%s); running without sound.", reason.c_str());
+    audio_silent_ = true;
 }
 Platform::~Platform() { release(); }
 void Platform::release() {
@@ -52,8 +77,18 @@ void Platform::add_gamepad(SDL_JoystickID id) {
     for (auto pad : gamepads_) if (pad && SDL_GetGamepadID(pad) == id) return;
     for (auto& pad : gamepads_) if (!pad) {
         pad = SDL_OpenGamepad(id);
+        if (!pad) SDL_LogWarn(SDL_LOG_CATEGORY_INPUT, "Cannot open gamepad %u: %s", unsigned(id), SDL_GetError());
         return;
     }
+}
+bool Platform::negcon_active(unsigned player) const {
+    return player < negcon_.size() && negcon_[player] && negcon_[player]->id() != 0;
+}
+void Platform::compact_gamepads() {
+    // Outside a two-player scope player 1 reads slot 0. If the first pad is
+    // unplugged while a second one stays connected, move the remaining pad
+    // up so the single player does not silently lose control.
+    if (battle_scopes_ == 0 && !gamepads_[0] && gamepads_[1]) std::swap(gamepads_[0], gamepads_[1]);
 }
 bool Platform::poll() {
     SDL_Event event;
@@ -84,6 +119,7 @@ bool Platform::poll() {
                 for (int i = 0; i < count; ++i) add_gamepad(ids[i]);
                 SDL_free(ids);
             }
+            compact_gamepads();
             break;
         }
     }
@@ -93,7 +129,7 @@ bool Platform::poll() {
 }
 bool Platform::rumble(unsigned player,std::uint16_t low,std::uint16_t high,unsigned duration_ms) noexcept {
     if(player>=gamepad_slots_.size())return false;
-    if(negcon_[player])return false;
+    if(negcon_active(player))return false;
     int slot=gamepad_slots_[player];if(slot<0 || !gamepads_[slot])return false;
     if(!focused_ || !running_)low=high=0;
     return SDL_RumbleGamepad(gamepads_[slot],low,high,(low || high)?duration_ms:0);
@@ -103,6 +139,7 @@ void Platform::stop_rumble() noexcept {
 }
 BattleInputScope::BattleInputScope(Platform& platform,bool enabled):platform_(platform),previous_(platform.gamepad_slots_){
     platform_.stop_rumble();
+    ++platform_.battle_scopes_;
     if(enabled){
         int first=platform.gamepads_[0]?0:platform.gamepads_[1]?1:-1;
         if(platform.negcon_[0] || platform.negcon_[1])platform.gamepad_slots_={platform.negcon_[0]?-1:first,platform.negcon_[1]?-1:first};
@@ -110,7 +147,7 @@ BattleInputScope::BattleInputScope(Platform& platform,bool enabled):platform_(pl
         else platform.gamepad_slots_={0,1};
     }
 }
-BattleInputScope::~BattleInputScope(){platform_.stop_rumble();platform_.gamepad_slots_=previous_;}
+BattleInputScope::~BattleInputScope(){platform_.stop_rumble();platform_.gamepad_slots_=previous_;--platform_.battle_scopes_;platform_.compact_gamepads();}
 PadState Platform::pad(unsigned player) const {
     PadState state;
     if (player >= gamepads_.size()) return state;
@@ -124,7 +161,7 @@ PadState Platform::pad(unsigned player) const {
         };
         for (auto [key, button] : bindings) if (keys_[key]) state.buttons |= button;
     }
-    if(negcon_[player]){
+    if(negcon_active(player)){
         if(auto sample=negcon_[player]->sample()){state.negcon_axes=sample->axes;state.buttons|=sample->buttons;}
         return state;
     }
@@ -216,7 +253,7 @@ unsigned Platform::queued_audio_frames() const {
     int bytes=SDL_GetAudioStreamQueued(audio_);checked(bytes>=0);return static_cast<unsigned>(bytes)/4;
 }
 SDL_JoystickID Platform::gamepad_id(unsigned player) const {
-    if(negcon_.at(player))return negcon_[player]->id();
+    if(negcon_active(player))return negcon_[player]->id();
     int slot=gamepad_slots_.at(player);
     return slot>=0 && gamepads_[slot]?SDL_GetGamepadID(gamepads_[slot]):0;
 }
@@ -234,6 +271,7 @@ void Platform::refresh_negcon(){
     for(unsigned i=0;i<2;++i)if(negcon_[i])negcon_[i]->refresh(negcon_[1-i]?negcon_[1-i]->id():0);
     for(auto& pad:gamepads_)if(pad)for(auto& adapter:negcon_)if(adapter && adapter->id()==SDL_GetGamepadID(pad)){SDL_CloseGamepad(pad);pad=nullptr;break;}
     int count=0;auto ids=SDL_GetGamepads(&count);for(int i=0;i<count;++i)add_gamepad(ids[i]);SDL_free(ids);
+    compact_gamepads();
 }
 std::optional<std::array<std::uint8_t,4>> Platform::negcon_axes(unsigned player)const{
     auto& adapter=negcon_.at(player);if(adapter)if(auto sample=adapter->sample())return sample->axes;return {};
