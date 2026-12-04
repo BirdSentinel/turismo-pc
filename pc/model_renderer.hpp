@@ -34,6 +34,13 @@ struct ModelView {
     // Camera-space inward Q12 normals, in left/right/top/bottom order.
     // Zero normals disable side clipping for callers without a frustum.
     std::array<ShortVector,4> clip_planes{};
+    // Optional unrounded equivalent of rotation/translation for the precise
+    // geometry mode: camera = precise_rotation*vertex + precise_translation,
+    // in the same units as the integer path. Builders that normalize their
+    // matrices fill this from the unshifted inputs.
+    bool has_precise=false;
+    std::array<double,9> precise_rotation{};
+    std::array<double,3> precise_translation{};
 };
 double model_ordering_depth(double,const ModelView&,double primitive_bias=0);
 struct ModelDrawStats {
@@ -49,7 +56,8 @@ public:
     void append_light_flare(int x,int y,int radius,int facing_q12,std::uint32_t color,double depth,int focal=160);
     void draw(PrimitiveRenderer&);
 private:
-    struct Job {double depth;std::vector<std::uint32_t> packet;std::vector<unsigned> packet_sizes;};
+    // precise: empty, or three vertices per entry of packet_sizes.
+    struct Job {double depth;std::vector<std::uint32_t> packet;std::vector<unsigned> packet_sizes;std::vector<PreciseVertex> precise{};};
     std::vector<Job> jobs_;
 };
 // Native body geometry pass. Wheel meshes, environment-map overlays, shadows

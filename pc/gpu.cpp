@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <stdexcept>
 #include <cstdint>
+#include <cmath>
 
 namespace turismo {
 namespace {
@@ -153,6 +154,116 @@ void PrimitiveRenderer::triangle(Vertex a, Vertex b, Vertex c, unsigned clut, bo
         } else put(x, y, quantize(r,g,blue,x,y,dither), blend);
       }
     }
+}
+void PrimitiveRenderer::shade(int x, int y, int u, int v, int r, int g, int b, unsigned clut, bool textured, bool raw, bool blend, bool dither) {
+    if (textured) {
+        auto color = sample(u, v, clut);
+        if (color == 0) return;
+        auto shaded=raw?color:std::uint16_t((color&0x8000)|quantize(((color&31)*r)>>4,(((color>>5)&31)*g)>>4,(((color>>10)&31)*b)>>4,x,y,dither));
+        put(x, y, shaded, blend && (color & 0x8000));
+    } else put(x, y, quantize(r,g,b,x,y,dither), blend);
+}
+void PrimitiveRenderer::triangle_precise(const Vertex* iv, const PreciseVertex* pv, unsigned clut, bool textured, bool raw, bool blend, bool dither) {
+    // Precise geometry mode (our own method, not derived from any emulator):
+    // vertices keep 1/16 pixel precision and are sampled at the same integer
+    // pixel positions as the hardware path, with the same top-left fill rule.
+    // Edge functions stay exact integers, so triangles sharing a precise edge
+    // remain watertight. UVs are perspective correct (interpolated u/z, v/z,
+    // 1/z); Gouraud color stays affine like the original GPU.
+    constexpr int subpixel = 16;
+    struct Point { std::int64_t x, y; };
+    Point q[3];
+    for (int i = 0; i < 3; ++i) {
+        if (!std::isfinite(pv[i].x) || !std::isfinite(pv[i].y)) return;
+        q[i] = {std::llround((pv[i].x + offset_x_) * subpixel), std::llround((pv[i].y + offset_y_) * subpixel)};
+    }
+    auto edge = [](const Point& p, const Point& r, std::int64_t x, std::int64_t y) {
+        return (r.x - p.x) * (y - p.y) - (r.y - p.y) * (x - p.x);
+    };
+    int order[3] = {0, 1, 2};
+    auto area = edge(q[0], q[1], q[2].x, q[2].y);
+    if (area == 0) return;
+    if (area < 0) { std::swap(order[1], order[2]); area = -area; }
+    const Point& a = q[order[0]]; const Point& b = q[order[1]]; const Point& c = q[order[2]];
+    const Vertex* va = &iv[order[0]]; const Vertex* vb = &iv[order[1]]; const Vertex* vc = &iv[order[2]];
+    const PreciseVertex* pa = &pv[order[0]]; const PreciseVertex* pb = &pv[order[1]]; const PreciseVertex* pc = &pv[order[2]];
+    auto top_left = [](const Point& p, const Point& r) { return r.y < p.y || (r.y == p.y && r.x > p.x); };
+    const bool ab = top_left(a, b), bc = top_left(b, c), ca = top_left(c, a);
+    auto floor_div = [](std::int64_t n, std::int64_t d) { auto r = n / d; return r - ((n % d) < 0 ? 1 : 0); };
+    int minx = int(std::max<std::int64_t>({0, clip_left_, floor_div(std::min({a.x, b.x, c.x}), subpixel)}));
+    int maxx = int(std::min<std::int64_t>({1023, clip_right_, floor_div(std::max({a.x, b.x, c.x}), subpixel) + 1}));
+    int miny = int(std::max<std::int64_t>({0, clip_top_, floor_div(std::min({a.y, b.y, c.y}), subpixel)}));
+    int maxy = int(std::min<std::int64_t>({511, clip_bottom_, floor_div(std::max({a.y, b.y, c.y}), subpixel) + 1}));
+    if (minx > maxx || miny > maxy) return;
+    // Perspective weights; fall back to affine if any depth is unusable.
+    double w[3] = {pa->inv_z, pb->inv_z, pc->inv_z};
+    if (!(w[0] > 0 && w[1] > 0 && w[2] > 0) || !std::isfinite(w[0] + w[1] + w[2])) w[0] = w[1] = w[2] = 1;
+    const double uw[3] = {pa->u * w[0], pb->u * w[1], pc->u * w[2]};
+    const double vw[3] = {pa->v * w[0], pb->v * w[1], pc->v * w[2]};
+    // Clamp to the triangle's own texel range so perspective/rounding error
+    // never pulls in a neighbouring texture-page texel at an edge.
+    const double umin = std::min({pa->u, pb->u, pc->u}), umax = std::max({pa->u, pb->u, pc->u});
+    const double vmin = std::min({pa->v, pb->v, pc->v}), vmax = std::max({pa->v, pb->v, pc->v});
+    const int tumin = int(std::floor(umin + 0.5)), tumax = int(std::floor(umax + 0.5));
+    const int tvmin = int(std::floor(vmin + 0.5)), tvmax = int(std::floor(vmax + 0.5));
+    const bool constant_color = (va->r == vb->r && va->r == vc->r && va->g == vb->g && va->g == vc->g && va->b == vb->b && va->b == vc->b) || (textured && raw);
+    const double inv_area = 1.0 / double(area);
+    const std::int64_t step_ax = -(c.y - b.y) * subpixel, step_bx = -(a.y - c.y) * subpixel, step_cx = -(b.y - a.y) * subpixel;
+    const std::int64_t step_ay = (c.x - b.x) * subpixel, step_by = (a.x - c.x) * subpixel, step_cy = (b.x - a.x) * subpixel;
+    std::int64_t row_a = edge(b, c, std::int64_t(minx) * subpixel, std::int64_t(miny) * subpixel);
+    std::int64_t row_b = edge(c, a, std::int64_t(minx) * subpixel, std::int64_t(miny) * subpixel);
+    std::int64_t row_c = edge(a, b, std::int64_t(minx) * subpixel, std::int64_t(miny) * subpixel);
+    for (int y = miny; y <= maxy; ++y, row_a += step_ay, row_b += step_by, row_c += step_cy) {
+        auto wa = row_a, wb = row_b, wc = row_c;
+        for (int x = minx; x <= maxx; ++x, wa += step_ax, wb += step_bx, wc += step_cx) {
+            if (wa < 0 || (wa == 0 && !bc) || wb < 0 || (wb == 0 && !ca) || wc < 0 || (wc == 0 && !ab)) continue;
+            const double la = double(wa) * inv_area, lb = double(wb) * inv_area, lc = double(wc) * inv_area;
+            int r = va->r, g = va->g, blue = va->b;
+            if (!constant_color) {
+                r = int(std::floor(la * va->r + lb * vb->r + lc * vc->r + 0.5));
+                g = int(std::floor(la * va->g + lb * vb->g + lc * vc->g + 0.5));
+                blue = int(std::floor(la * va->b + lb * vb->b + lc * vc->b + 0.5));
+            }
+            int u = 0, v = 0;
+            if (textured) {
+                const double iz = la * w[0] + lb * w[1] + lc * w[2];
+                const double fu = (la * uw[0] + lb * uw[1] + lc * uw[2]) / iz;
+                const double fv = (la * vw[0] + lb * vw[1] + lc * vw[2]) / iz;
+                u = std::clamp(int(std::floor(fu + 0.5)), tumin, tumax);
+                v = std::clamp(int(std::floor(fv + 0.5)), tvmin, tvmax);
+            }
+            shade(x, y, u, v, r, g, blue, clut, textured, raw, blend, dither);
+        }
+    }
+}
+void PrimitiveRenderer::submit(std::span<const std::uint32_t> words, std::span<const PreciseVertex> precise) {
+    if (precise.size() != 3 || words.empty()) { submit(words); return; }
+    const auto command = words[0];
+    const auto op = command >> 24;
+    if (op < 0x20 || op > 0x3f || (op & 8)) { submit(words); return; }
+    const bool textured = (op & 4) != 0, blend = (op & 2) != 0, raw = (op & 1) != 0, gouraud = (op & 16) != 0;
+    if (words.size() != 4u + (gouraud ? 2u : 0u) + (textured ? 3u : 0u)) { submit(words); return; }
+    std::size_t pos = 1;
+    Vertex vertices[3];
+    unsigned clut = 0, color = command;
+    for (int i = 0; i < 3; ++i) {
+        if (i && gouraud) color = words[pos++];
+        auto xy = words[pos++];
+        auto& v = vertices[i];
+        v.x = sign11(xy) + offset_x_; v.y = sign11(xy >> 16) + offset_y_;
+        v.r = color & 255; v.g = (color >> 8) & 255; v.b = (color >> 16) & 255;
+        if (textured) {
+            auto uv = words[pos++]; v.u = uv & 255; v.v = (uv >> 8) & 255;
+            if (i == 0) clut = uv >> 16;
+            if (i == 1) page_ = (page_ & ~0x1ffu) | ((uv >> 16) & 0x1ff);
+        }
+    }
+    // Same visibility rule as the integer path: the hardware size limit is
+    // judged on the packet the original would have sent.
+    if (std::max({vertices[0].x,vertices[1].x,vertices[2].x})-std::min({vertices[0].x,vertices[1].x,vertices[2].x}) > 1023 ||
+        std::max({vertices[0].y,vertices[1].y,vertices[2].y})-std::min({vertices[0].y,vertices[1].y,vertices[2].y}) > 511) return;
+    bool dither=(page_&0x200) && (textured?!raw:gouraud);
+    triangle_precise(vertices, precise.data(), clut, textured, raw, blend, dither);
 }
 void PrimitiveRenderer::submit(std::span<const std::uint32_t> words) {
     if (words.empty()) throw std::runtime_error("Empty primitive");

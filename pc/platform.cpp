@@ -1,4 +1,5 @@
 #include "platform.hpp"
+#include "render_settings.hpp"
 #include <algorithm>
 #include <stdexcept>
 #include <string>
@@ -25,6 +26,8 @@ Platform::Platform(const char* title) {
         checked(SDL_CreateWindowAndRenderer(title, minimum_window_width, minimum_window_height,
                                             SDL_WINDOW_RESIZABLE, &window_, &renderer_));
         checked(SDL_SetWindowMinimumSize(window_, minimum_window_width, minimum_window_height));
+        title_ = title;
+        update_title();
         SDL_SetRenderVSync(renderer_, 1);
         open_audio();
         int count = 0;
@@ -65,6 +68,11 @@ void Platform::open_audio() {
     audio_silent_ = true;
 }
 Platform::~Platform() { release(); }
+void Platform::update_title() {
+    if (!window_) return;
+    auto text = title_ + (geometry_mode() == GeometryMode::Fixed ? " [geometry: fixed, F9]" : " [geometry: PS1, F9]");
+    SDL_SetWindowTitle(window_, text.c_str());
+}
 void Platform::release() {
     stop_rumble();
     for(auto& adapter:negcon_)adapter.reset();
@@ -107,6 +115,14 @@ bool Platform::poll() {
             if (event.key.scancode > SDL_SCANCODE_UNKNOWN && event.key.scancode < SDL_SCANCODE_COUNT)
                 keys_[event.key.scancode] = event.key.down;
             if (event.key.down && event.key.scancode == SDL_SCANCODE_ESCAPE) running_ = false;
+            // F9: PS1 integer geometry <-> fixed sub-pixel geometry. Takes
+            // effect on the next frame and is saved to graphics.cfg.
+            if (event.key.down && !event.key.repeat && event.key.scancode == SDL_SCANCODE_F9) {
+                auto mode = toggle_geometry_mode();
+                save_render_settings();
+                update_title();
+                SDL_Log("Geometry mode: %s", geometry_mode_name(mode));
+            }
             break;
         case SDL_EVENT_WINDOW_FOCUS_LOST: keys_.fill(false);focused_=false;stop_rumble();break;
         case SDL_EVENT_WINDOW_FOCUS_GAINED: focused_=true;break;

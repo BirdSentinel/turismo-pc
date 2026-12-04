@@ -388,6 +388,20 @@ ModelView course_block_model_view(const RaceCourseAssets& assets,unsigned block,
         auto down=base+(row==1?-distance:distance);
         view.translation[row]=static_cast<int>(row==1?-down:down);
     }
+    // Precise-mode equivalent: the base term only compensates rounding, and
+    // the camera keeps its low eight position bits instead of truncating.
+    view.has_precise=true;
+    const double scale=std::ldexp(1.0,-int(shift));
+    for(unsigned row=0;row<3;++row){
+        double sum=0;
+        for(unsigned col=0;col<3;++col){
+            const double r=camera.rotation[row*3+col]/4096.0;
+            view.precise_rotation[row*3+col]=r*scale;
+            const double camera_fine=double(std::uint32_t(camera.position[col])&0xfffff)/256.0;
+            sum+=r*(double(coarse[col])*4096.0-camera_fine);
+        }
+        view.precise_translation[row]=sum*scale;
+    }
     return view;
 }
 ModelView scene_object_model_view(const RaceCourseAssets::Object& object,int mesh_shift,const CourseView& camera){
@@ -422,6 +436,22 @@ ModelView scene_object_model_view(const RaceCourseAssets::Object& object,int mes
         view.translation[row]=row==1?-value:value;
     }
     view.ordering_depth_scale=std::ldexp(1.0,position_shift-8);view.ordering_bucket_size=32;
+    {
+        // Precise-mode equivalent without the scale/shift truncation.
+        auto basis=rotation_yxz(object.angles[1],object.angles[0],object.angles[2]);
+        const double full_scale=double(unsigned(object.size)*16)*std::ldexp(1.0,-exponent); // == scale/4096 before narrowing
+        view.has_precise=true;
+        for(unsigned row=0;row<3;++row){
+            double translation=0;
+            for(unsigned k=0;k<3;++k)translation+=camera.rotation[row*3+k]/4096.0*double(relative[k])*std::ldexp(1.0,-position_shift);
+            view.precise_translation[row]=translation;
+            for(unsigned col=0;col<3;++col){
+                double sum=0;
+                for(unsigned k=0;k<3;++k)sum+=camera.rotation[row*3+k]/4096.0*(basis[k*3+col]/4096.0*object.scale[k]/4096.0);
+                view.precise_rotation[row*3+col]=sum*full_scale*std::ldexp(1.0,-matrix_shift);
+            }
+        }
+    }
     view.focal=camera.focal;view.center_x=camera.center_x;view.center_y=camera.center_y;
     view.near_z=(camera.focal>>1)+1;view.flip_cull=camera.mirrored;
     return view;

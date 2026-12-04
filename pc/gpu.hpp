@@ -4,6 +4,9 @@
 #include <span>
 
 namespace turismo {
+// Sub-pixel screen position (before the drawing offset), reciprocal depth
+// and texel coordinates of one triangle vertex in the precise geometry mode.
+struct PreciseVertex {double x{},y{},inv_z{},u{},v{};};
 // Native software primitive renderer. Receives draw packets from the ported
 // game; does not execute CPU instructions or emulate GPU registers/timing/DMA.
 class PrimitiveRenderer {
@@ -14,6 +17,10 @@ public:
     void upload_tim(std::span<const std::uint8_t> tim, int clut_xy = -1, int image_xy = -1);
     // Execute all commands in order; reject truncated or unsupported commands.
     void submit(std::span<const std::uint32_t> words);
+    // A single three-vertex polygon packet plus its precise vertices. The
+    // packet's integer vertices still decide validity (size limit), color,
+    // texture page and CLUT; positions/UVs come from the precise data.
+    void submit(std::span<const std::uint32_t> words, std::span<const PreciseVertex> precise);
     Image read_display(int x, int y, int width, int height) const;
     void upload_rgb24(int word_x, int y, const Image& image);
     Image read_display24(int word_x, int y, int width, int height) const;
@@ -28,5 +35,7 @@ private:
     std::uint16_t sample(int u, int v, unsigned clut) const;
     void put(int x, int y, std::uint16_t color, bool blend);
     void triangle(Vertex a, Vertex b, Vertex c, unsigned clut, bool textured, bool raw, bool blend, bool dither);
+    void triangle_precise(const Vertex* v, const PreciseVertex* p, unsigned clut, bool textured, bool raw, bool blend, bool dither);
+    void shade(int x, int y, int u, int v, int r, int g, int b, unsigned clut, bool textured, bool raw, bool blend, bool dither);
 };
 }

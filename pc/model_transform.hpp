@@ -29,6 +29,22 @@ inline ModelView normalized_model_view(const FixedMatrix& camera,const FixedMatr
         int component=int(std::clamp<std::int64_t>((row==1?-dot:dot)>>12,-32768,32767));
         view.translation[row]=row==1?-component:component;
     }
+    // Precise-mode equivalent: the same camera-space units (positions >>
+    // position_shift) without the matrix/position shifts' truncation.
+    view.has_precise=true;
+    {
+        const double position_scale=std::ldexp(1.0,-position_shift);
+        const double matrix_scale=std::ldexp(1.0,-int(matrix_shift))/(4096.0*4096.0);
+        for(unsigned row=0;row<3;++row){
+            double translation=0;
+            for(unsigned k=0;k<3;++k)translation+=double(camera[row*3+k])*double(relative[k])*position_scale/4096.0;
+            view.precise_translation[row]=translation;
+            for(unsigned col=0;col<3;++col){
+                double sum=0;for(unsigned k=0;k<3;++k)sum+=double(camera[row*3+k])*double(object[k*3+col]);
+                view.precise_rotation[row*3+col]=sum*matrix_scale;
+            }
+        }
+    }
     view.body_projection=true;view.ordering_depth_scale=std::ldexp(1.0,position_shift-8);view.ordering_bucket_size=32;
     return view;
 }

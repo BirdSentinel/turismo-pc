@@ -2,16 +2,33 @@
 #include "sky_projection.hpp"
 #include "polygon_clip.hpp"
 #include "model_backface.hpp"
+#include "render_settings.hpp"
 #include <algorithm>
 #include <cmath>
+#include <limits>
 #include <stdexcept>
 extern "C" short k_gtmain_cos_from_sin_q12_table[];
 namespace turismo {
 namespace {
-struct Vertex {double x,y,z,u,v,r,g,b;};
+// x..b follow the original integer pipeline. px..pv carry the unrounded
+// camera-space position and texel coordinates for the precise geometry mode;
+// they ride along through subdivision and clipping without affecting any
+// decision made on the integer values.
+struct Vertex {double x,y,z,u,v,r,g,b;double px=0,py=0,pz=0,pu=0,pv=0;};
+void lerp_precise(Vertex& out,const Vertex& a,const Vertex& b,double t) {
+    out.px=a.px+(b.px-a.px)*t;out.py=a.py+(b.py-a.py)*t;out.pz=a.pz+(b.pz-a.pz)*t;
+    out.pu=a.pu+(b.pu-a.pu)*t;out.pv=a.pv+(b.pv-a.pv)*t;
+}
 Vertex lerp(const Vertex& a,const Vertex& b,double t) {
-    return {a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,a.z+(b.z-a.z)*t,
+    Vertex out{a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,a.z+(b.z-a.z)*t,
         a.u+(b.u-a.u)*t,a.v+(b.v-a.v)*t,a.r+(b.r-a.r)*t,a.g+(b.g-a.g)*t,a.b+(b.b-a.b)*t};
+    lerp_precise(out,a,b,t);return out;
+}
+template<class Points> void average_precise(Vertex& out,const Points& points) {
+    double x=0,y=0,z=0,u=0,v=0;
+    for(const auto& p:points){x+=p.vertex.px;y+=p.vertex.py;z+=p.vertex.pz;u+=p.vertex.pu;v+=p.vertex.pv;}
+    const double n=double(std::size(points));
+    out.px=x/n;out.py=y/n;out.pz=z/n;out.pu=u/n;out.pv=v/n;
 }
 unsigned color(const Vertex& v) {
     auto byte=[](double x){return unsigned(std::clamp(std::lround(x),0l,255l));};
@@ -75,6 +92,27 @@ ModelDrawStats ModelDrawQueue::append(const CarModelLod& model,const ModelView& 
         return {double(point[0]),double(point[1]),double(point[2])};
     };
     for(auto& p:model.vertices)transformed.push_back(transform(p));
+    // Precise geometry: the same affine transform without the Q12 floor and
+    // (when the builder supplied it) without the normalization shifts.
+    const bool precise=geometry_mode()==GeometryMode::Fixed;
+    std::vector<std::array<double,3>> precise_transformed;
+    if(precise){
+        precise_transformed.reserve(model.vertices.size());
+        for(auto& p:model.vertices){
+            const double local[]={double(p.x)*view.vertex_scale[0],double(p.y)*view.vertex_scale[1],double(p.z)*view.vertex_scale[2]};
+            std::array<double,3> point{};
+            for(unsigned row=0;row<3;++row){
+                if(view.has_precise){
+                    point[row]=view.precise_translation[row];
+                    for(unsigned col=0;col<3;++col)point[row]+=view.precise_rotation[row*3+col]*local[col];
+                }else{
+                    point[row]=view.translation[row];
+                    for(unsigned col=0;col<3;++col)point[row]+=view.rotation[row*3+col]*local[col]/4096.0;
+                }
+            }
+            precise_transformed.push_back(point);
+        }
+    }
     ModelDrawStats stats;
     for(auto& primitive:model.primitives) {
         if(primitive.group>7 || primitive.vertex_count!=((primitive.group&1)?4u:3u))
@@ -102,6 +140,8 @@ ModelDrawStats ModelDrawQueue::append(const CarModelLod& model,const ModelView& 
             const auto& p=transformed[index];
             vertices[i]={double(p[0]),double(p[1]),double(p[2]),double(texcoords[i]&255),double(texcoords[i]>>8),
                 double(colors[i]&255),double((colors[i]>>8)&255),double((colors[i]>>16)&255)};
+            if(precise){const auto& q=precise_transformed[index];
+                vertices[i].px=q[0];vertices[i].py=q[1];vertices[i].pz=q[2];vertices[i].pu=vertices[i].u;vertices[i].pv=vertices[i].v;}
             depth=(primitive.words[1]>>31)?std::max(depth,double(p[2])):std::min(depth,double(p[2]));
         }
         const bool billboard=primitive.average_depth && (view.road_projection || view.scene_projection);
@@ -160,7 +200,7 @@ ModelDrawStats ModelDrawQueue::append(const CarModelLod& model,const ModelView& 
             if(magnitude<=primitive.texture_area_threshold){
                 const auto& far=primitive.far_texture;
                 unsigned coords[]={far[0]&65535,far[1]&65535,quad?far[2]>>16:far[2]&65535,far[2]&65535};
-                for(unsigned i=0;i<primitive.vertex_count;++i){vertices[i].u=coords[i]&255;vertices[i].v=coords[i]>>8;}
+                for(unsigned i=0;i<primitive.vertex_count;++i){vertices[i].u=vertices[i].pu=coords[i]&255;vertices[i].v=vertices[i].pv=coords[i]>>8;}
                 palette=far[0]>>16;page=far[1]>>16;
             }
         }
@@ -234,6 +274,8 @@ ModelDrawStats ModelDrawQueue::append(const CarModelLod& model,const ModelView& 
                 ModelVector local{std::int16_t(x>>shift),std::int16_t(y>>shift),std::int16_t(z>>shift),0};
                 auto transformed=transform(local);auto vertex=points[0].vertex;
                 vertex.x=transformed[0];vertex.y=transformed[1];vertex.z=transformed[2];vertex.u=u>>shift;vertex.v=v>>shift;
+                // Exact centroid: keeps T-junction vertices on the parent edge.
+                average_precise(vertex,points);
                 return make_point(local,vertex);
             };
             auto emit_quad=[&](const Point& a,const Point& b,const Point& c,const Point& d){
@@ -330,7 +372,8 @@ ModelDrawStats ModelDrawQueue::append(const CarModelLod& model,const ModelView& 
                 unsigned shift=points.size()==4?2:1;
                 ModelVector local{std::int16_t(x>>shift),std::int16_t(y>>shift),std::int16_t(z>>shift),0};
                 auto p=transform(local);auto vertex=points[0].vertex;vertex.x=p[0];vertex.y=p[1];vertex.z=p[2];
-                vertex.u=std::floor(u/points.size());vertex.v=std::floor(v/points.size());return Point{local,vertex};
+                vertex.u=std::floor(u/points.size());vertex.v=std::floor(v/points.size());
+                average_precise(vertex,points);return Point{local,vertex};
             };
             auto signed_area=[&](const Point& a,const Point& b,const Point& c){return area(project(a.vertex,view),project(b.vertex,view),project(c.vertex,view));};
             auto emit_quad=[&](const Point& a,const Point& b,const Point& c,const Point& d){
@@ -380,7 +423,7 @@ ModelDrawStats ModelDrawQueue::append(const CarModelLod& model,const ModelView& 
                 // separate recursive FT3/FT4 path above keeps byte UVs.
                 if(textured){v.u=int(v.u)*128+64;v.v=int(v.v)*128+64;}
             }
-            auto intersection=[&](const Vertex& a,const Vertex& b,double da,double db,int near_override=0){
+            auto intersection_integer=[&](const Vertex& a,const Vertex& b,double da,double db,int near_override)->Vertex{
                 if(!fixed_clip)return lerp(a,b,da/(da-db));
                 const auto& inside=da>=0?a:b;const auto& outside=da>=0?b:a;
                 int di=static_cast<std::int16_t>(int(da>=0?da:db));
@@ -401,6 +444,16 @@ ModelDrawStats ModelDrawQueue::append(const CarModelLod& model,const ModelView& 
                 }
                 return result;
             };
+            // The precise attributes are cut with their own plane distances
+            // (pda/pdb), so the new vertex lies exactly on the precise edge.
+            auto intersection=[&](const Vertex& a,const Vertex& b,double da,double db,double pda,double pdb,int near_override=0){
+                auto result=intersection_integer(a,b,da,db,near_override);
+                if(precise){
+                    double t=pda!=pdb?pda/(pda-pdb):0.5;
+                    lerp_precise(result,a,b,std::clamp(t,0.0,1.0));
+                }
+                return result;
+            };
             bool crosses=false;
             for(unsigned k=0;k<piece_vertices;++k) {
                 const auto& a=input[k];const auto& b=input[(k+1)%piece_vertices];
@@ -410,8 +463,9 @@ ModelDrawStats ModelDrawQueue::append(const CarModelLod& model,const ModelView& 
                 // already on the plane; emitting it again creates zero-area
                 // packets and changes the front/back triangulation.
                 if(inside!=next && (inside?a.z:b.z)>view.near_z){
-                    auto crossing=intersection(a,b,a.z-view.near_z,b.z-view.near_z,view.near_z);
+                    auto crossing=intersection(a,b,a.z-view.near_z,b.z-view.near_z,a.pz-view.near_z,b.pz-view.near_z,view.near_z);
                     crossing.z=view.near_z; // original near-plane SH override
+                    if(precise)crossing.pz=std::max(crossing.pz,double(view.near_z));
                     clipped.push_back(crossing);
                 }
             }
@@ -438,7 +492,10 @@ ModelDrawStats ModelDrawQueue::append(const CarModelLod& model,const ModelView& 
                 for(unsigned i=0;i<clipped.size();++i){const auto& a=clipped[i];const auto& b=clipped[(i+1)%clipped.size()];
                     double da=distance(a),db=distance(b);bool inside=da>=0,next=db>=0;
                     if(inside)output.push_back(a);
-                    if(inside!=next && (inside?da:db)>0)output.push_back(intersection(a,b,da,db));
+                    if(inside!=next && (inside?da:db)>0){
+                        auto precise_distance=[&](const Vertex& v){return plane[0]*v.px+plane[1]*v.py+plane[2]*v.pz;};
+                        output.push_back(intersection(a,b,da,db,precise_distance(a),precise_distance(b)));
+                    }
                 }
                 clipped=std::move(output);
             }
@@ -456,6 +513,24 @@ ModelDrawStats ModelDrawQueue::append(const CarModelLod& model,const ModelView& 
                     if(k==0 || gouraud)packet.push_back(color(*v[k])|(k==0?code:0));
                     packet.push_back(project(*v[k],view));
                     if(textured) packet.push_back(uv(*v[k])|(k==0?(palette&65535)<<16:k==1?(page&65535)<<16:0));
+                }
+                if(precise){
+                    // Project the unrounded position. A vertex the original
+                    // path saturated (behind/at the eye, outside the signed
+                    // GPU range, sky H>=2SZ) keeps the integer triangle: the
+                    // precise result would not describe the same primitive.
+                    std::array<PreciseVertex,3> out{};bool usable=true;
+                    for(unsigned k=0;k<3 && usable;++k){
+                        const auto& p=*v[k];
+                        if(!(p.pz>=1.0)){usable=false;break;}
+                        const double sx=view.center_x+p.px*view.focal/p.pz,sy=view.center_y-p.py*view.focal/p.pz;
+                        const unsigned xy=project(p,view);
+                        const int ix=static_cast<std::int16_t>(xy),iy=static_cast<std::int16_t>(xy>>16);
+                        if(!(sx>=-1024 && sx<=1023 && sy>=-1024 && sy<=1023) || std::abs(sx-ix)>8 || std::abs(sy-iy)>8){usable=false;break;}
+                        out[k]={sx,sy,1.0/p.pz,p.pu,p.pv};
+                    }
+                    if(!usable)out[0].x=std::numeric_limits<double>::quiet_NaN();
+                    chain.precise.insert(chain.precise.end(),out.begin(),out.end());
                 }
                 // One source primitive is one OT entry. Its internal GPU
                 // triangles/clipping packets retain forward order even though
@@ -509,7 +584,16 @@ void ModelDrawQueue::draw(PrimitiveRenderer& renderer) {
     std::stable_sort(jobs_.begin(),jobs_.end(),[](auto& a,auto& b){return a.depth>b.depth;});
     for(auto& job:jobs_) {
         if(job.packet_sizes.empty())renderer.submit(job.packet);
-        else {std::size_t offset=0;for(auto size:job.packet_sizes){renderer.submit(std::span(job.packet).subspan(offset,size));offset+=size;}}
+        else {
+            const bool precise=job.precise.size()==job.packet_sizes.size()*3;
+            std::size_t offset=0,index=0;
+            for(auto size:job.packet_sizes){
+                auto words=std::span(job.packet).subspan(offset,size);
+                if(precise && std::isfinite(job.precise[index*3].x))renderer.submit(words,std::span(job.precise).subspan(index*3,3));
+                else renderer.submit(words);
+                offset+=size;++index;
+            }
+        }
     }
     jobs_.clear();
 }

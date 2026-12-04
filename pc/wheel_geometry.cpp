@@ -28,6 +28,20 @@ ModelView wheel_camera_view(const FixedMatrix& camera,const FixedMatrix& wheel,c
         auto scaled=std::clamp((int(coefficient)*int(scale))>>12,-32768,32767);
         coefficient=static_cast<short>(scaled>>matrix_shift);
     }
+    // Precise-mode equivalent without the scale/shift truncation.
+    view.has_precise=true;
+    {
+        const double full_scale=double(unsigned(radius)*16)*std::ldexp(1.0,-exponent);
+        for(unsigned row=0;row<3;++row){
+            double translation=0;
+            for(unsigned k=0;k<3;++k)translation+=camera[row*3+k]/4096.0*double(relative[k])*std::ldexp(1.0,-position_shift);
+            view.precise_translation[row]=translation;
+            for(unsigned col=0;col<3;++col){
+                double sum=0;for(unsigned k=0;k<3;++k)sum+=camera[row*3+k]/4096.0*(wheel[k*3+col]/4096.0);
+                view.precise_rotation[row*3+col]=sum*full_scale*std::ldexp(1.0,-matrix_shift);
+            }
+        }
+    }
     // wheel_mesh_render sorts (sum SZ << position_shift) >> 15.
     // The shared queue's depth unit is 1/256 of a world coordinate.
     view.ordering_depth_scale=std::ldexp(1.0,position_shift-8);

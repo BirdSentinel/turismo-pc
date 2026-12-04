@@ -30,6 +30,7 @@
 #include <stdexcept>
 #include <string>
 #include <fstream>
+#include "render_settings.hpp"
 
 using namespace turismo;
 namespace {
@@ -112,6 +113,7 @@ int main(int argc, char** argv) {
         bool boot_test = false, smoke_test = false, arcade_smoke = false;
         bool list_controllers=false;
         std::optional<unsigned> license_test;
+        std::optional<GeometryMode> geometry_override;
         for (int i = 1; i < argc; ++i) {
             std::string arg = argv[i];
             if (arg == "--boot-test") boot_test = true;
@@ -123,8 +125,9 @@ int main(int argc, char** argv) {
             else if (arg == "--save-file" && i+1 < argc) save_file = argv[++i];
             else if (arg == "--negcon-config" && i+1 < argc) negcon_config=argv[++i];
             else if (arg == "--list-controllers") list_controllers=true;
+            else if (arg == "--geometry" && i+1 < argc){GeometryMode mode;if(!parse_geometry_mode(argv[++i],mode))throw std::invalid_argument("--geometry must be ps1 or fixed");geometry_override=mode;}
             else if (arg == "--license-test" && i+1 < argc){auto value=std::string(argv[++i]);std::size_t end=0;auto id=std::stoul(value,&end);if(end!=value.size() || id>=24)throw std::invalid_argument("License test index must be 0..23");license_test=static_cast<unsigned>(id);}
-            else throw std::runtime_error("Usage: turismo [--data DIR] [--boot-test --assets DIR] [--smoke-test] [--arcade-smoke-test] [--capture DIR] [--save-file FILE] [--license-test 0..23] [--negcon-config FILE] [--list-controllers]");
+            else throw std::runtime_error("Usage: turismo [--data DIR] [--boot-test --assets DIR] [--smoke-test] [--arcade-smoke-test] [--capture DIR] [--save-file FILE] [--license-test 0..23] [--negcon-config FILE] [--list-controllers] [--geometry ps1|fixed]");
         }
         interactive_run=!(boot_test || smoke_test || arcade_smoke || list_controllers);
         const char* executable_directory=SDL_GetBasePath();
@@ -156,6 +159,9 @@ int main(int argc, char** argv) {
         // must not change its menu selection while the user is playing.
         if(boot_test || smoke_test || arcade_smoke)
             for(auto hint:{SDL_HINT_JOYSTICK_HIDAPI,SDL_HINT_XINPUT_ENABLED,SDL_HINT_JOYSTICK_RAWINPUT,SDL_HINT_JOYSTICK_DIRECTINPUT,SDL_HINT_JOYSTICK_WGI})SDL_SetHint(hint,"0");
+        // graphics.cfg beside the executable; --geometry overrides it for this run.
+        load_render_settings(executable_root/"graphics.cfg");
+        if(geometry_override)set_geometry_mode(*geometry_override);
         Platform platform("Turismo - native development build");
         if(list_controllers){
             int count=0;auto ids=SDL_GetJoysticks(&count);

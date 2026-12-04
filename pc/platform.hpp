@@ -5,6 +5,7 @@
 #include <array>
 #include <span>
 #include <memory>
+#include <string>
 
 namespace turismo {
 enum PadButton : std::uint16_t {
@@ -59,6 +60,11 @@ private:
     void release();
     SDL_FRect display_rect() const;
     void redraw();
+public:
+    // Re-applies the window title with the current geometry mode suffix.
+    void update_title();
+private:
+    std::string title_;
     SDL_Window* window_{};
     SDL_Renderer* renderer_{};
     SDL_Texture* texture_{};

@@ -493,6 +493,16 @@ The detailed entries below include earlier development checkpoints. Their histor
 
 - Original Arcade top, difficulty and Western manufacturer enter/update/draw routines are integrated into `turismo.exe`. The native bitmap-header path follows `menu_draw_screen.c`; both screens were visually inspected at 320×240. An executable-level test runs BOOT → title → Arcade → difficulty → manufacturer handoff. The Arcade test also navigates to Hard and cancels back through both screens, selects the second manufacturer, and scrolls to the tenth with all four bonus manufacturers unlocked. Startup/root fade, race and result screens, sequencer/XA playback and memory-card screens remain incomplete. Arcade currently records music requests without producing game audio.
 
+### Geometry mode (PS1 / fixed)
+
+The 3D renderer has two geometry modes. `ps1` (default) is the original integer pipeline: Q12 transforms floored to integers, integer GTE projection and integer GPU vertices, with affine texturing, so polygons wobble and textures swim like on the console. `fixed` keeps the camera-space position, the projection and the triangle vertices in floating point (1/16 pixel on the rasterizer), interpolates UVs perspective-correctly, and computes subdivision/clipping vertices exactly on their parent edges so T-junctions stay closed. View builders (`normalized_model_view`, `course_block_model_view`, `scene_object_model_view`, `wheel_camera_view`) also provide an unshifted `precise_rotation`/`precise_translation`, and road blocks keep the camera's low position bits. This is an original implementation for this native port (no emulator code); culling, clipping, subdivision, ordering and fog decisions are made on the integer values in both modes, so the same primitives are drawn. 2D menus, HUD, sprites and light flares are unaffected.
+
+- In game: **F9** toggles the mode (shown in the window title) and saves it.
+- `graphics.cfg` next to `turismo.exe`: `geometry = ps1` or `geometry = fixed`.
+- Command line: `turismo --geometry fixed` overrides the file for one run.
+
+Tests: `precise_raster` (integer-position coverage equals the hardware path, shared fractional edges are watertight) and `geometry_mode` (renders the same race in both modes; frames are saved to `build/geometry-mode`).
+
 
 
 ## Build
