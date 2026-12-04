@@ -76,6 +76,23 @@ int main(int argc,char** argv){try{
     auto invalid_system=system;invalid_system.car_codes.clear();auto unchanged=initial;
     rejected=false;try{SimulationState(unchanged).award_championship(invalid_system,db,0,0,0,0);}catch(const std::exception&){rejected=true;}
     check(rejected && unchanged==initial,"Failed prize lookup partially committed championship rewards");
+    // Endurance win path on the original US tables: the final purse pays the
+    // race prize, the event bonus is zero, the event's prize car is granted
+    // and the win, credits and car survive a save/load roundtrip.
+    struct EnduranceWin {unsigned series,race_prize;const char* car;};
+    for(auto expected:{EnduranceWin{19,300000,"t-plr"},EnduranceWin{20,150000,"n-15r"},EnduranceWin{21,150000,"n-33n"}}){
+        auto bytes=initial;unsigned credits=10000;std::memcpy(bytes.data()+68,&credits,4);bytes[90]=1;bytes[91]=0;
+        SimulationState game(bytes);auto definition=championship_definition(system,expected.series);
+        auto race=game.award_race_credits(definition.purse,true,0);
+        auto award=game.award_championship(system,db,expected.series,0,7,11);
+        check(race.amount==expected.race_prize && award.result.credited==0 && award.result.winner && !award.result.ending && !award.show_menu(),"Endurance win credits/presentation mismatch");
+        check(award.car==expected.car && award.car_added && game.car_count()==2 && bytes[16556+expected.series]==1,"Endurance prize car/trophy mismatch");
+        auto stock=db.settings(expected.car,0);auto granted=game.car(1);
+        check(granted[0]==stock[0] && (granted[1]&15)==(stock[1]&15) && std::equal(granted.begin()+2,granted.end(),stock.begin()+2),"Endurance prize car settings mismatch");
+        Bytes loaded(46048);unpack_game_save(loaded,pack_game_save(bytes));SimulationState restored(loaded);
+        check(restored.credits()==credits+expected.race_prize && restored.car_count()==2 && restored.car(1)==granted && loaded[16556+expected.series]==1,"Endurance win not persisted");
+    }
+    std::cout<<"PASS: endurance 19-21 win path: race prize, zero event bonus, original prize car, trophy and save roundtrip\n";
     std::cout<<"PASS: "<<combined<<" combined original prize selections, garage-capacity cases, capped presentation and atomic failure\n";
     std::cout<<"PASS: "<<comparisons<<" original championship award comparisons: 22 series, ranks, previous trophies, credit caps, prerequisites, single/multi-race results and save persistence\n";
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}
