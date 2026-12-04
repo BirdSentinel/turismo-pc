@@ -30,6 +30,11 @@ struct CourseView {
     int viewport_width=320;
     int viewport_height=240;
     int margin_x=48,margin_y=32;
+    // Screen width used by the original LOD/reflection distance scales
+    // (camera_set_frustum). 0 = viewport_width. A widescreen view widens the
+    // viewport but keeps 320 here, so detail does not drop with the FOV.
+    int lod_width=0;
+    int detail_width() const {return lod_width?lod_width:viewport_width;}
 };
 enum class CourseBlockVisibility {Inside,Clipped,Outside};
 std::array<ShortVector,4> course_clip_planes(const CourseView&);

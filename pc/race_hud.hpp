@@ -53,6 +53,8 @@ private:
     int lap_banner_frames_=0,gap_banner_frames_=0;
     int replay_blink_=0;
     std::string message(unsigned offset) const;
+    // Widescreen/portrait placement of the following 2D draws (no-op on the PS1 frame).
+    void place(ScreenAnchor h,VerticalAnchor v){renderer_.set_anchor(h);renderer_.set_vertical_anchor(v);}
     void draw_centered(unsigned face,int y,const std::string&,unsigned tint=0x808080);
     void draw_start_countdown(const RaceTiming&,int y);
     unsigned speed_checkpoint_=0,speed_split_time_=0,speed_split_expires_=0;

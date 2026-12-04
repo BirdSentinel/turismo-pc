@@ -82,7 +82,7 @@ SkyAssets::SkyAssets(const std::filesystem::path& data,unsigned index) {
 }
 void SkyAssets::upload(PrimitiveRenderer& renderer) const {for(auto offset:tim_offsets_)renderer.upload_tim(std::span(textures_).subspan(offset));}
 void draw_sky_backdrop(PrimitiveRenderer& renderer,const SkyAssets& sky,const ModelView& camera,int width,int height) {
-    if(width<=0 || width>1024 || height<=0 || height>512 || camera.focal<=0)throw std::invalid_argument("Sky view");
+    if(width<=0 || width>1024 || height<=0 || height>1024 || camera.focal<=0)throw std::invalid_argument("Sky view");
     // Each race scene starts with GTMAIN's draw environment, including mirrors.
     // SetDefDrawEnv selects page 640,0, dithering and an empty texture window.
     // HUD/material commands from the previous view must not leak into this one.

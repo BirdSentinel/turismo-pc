@@ -114,6 +114,9 @@ ModelDrawStats ModelDrawQueue::append(const CarModelLod& model,const ModelView& 
         }
     }
     ModelDrawStats stats;
+    // Scratch lists reused for every primitive (cleared, capacity kept):
+    // a race frame appends thousands of primitives.
+    std::vector<std::array<Vertex,4>> pieces;std::vector<Vertex> clipped,output;
     for(auto& primitive:model.primitives) {
         if(primitive.group>7 || primitive.vertex_count!=((primitive.group&1)?4u:3u))
             throw std::runtime_error("Invalid native primitive");
@@ -247,7 +250,7 @@ ModelDrawStats ModelDrawQueue::append(const CarModelLod& model,const ModelView& 
         }
         // Keep the polygon perimeter through clipping. Splitting a quad first
         // creates intersections on an artificial diagonal and changes its UVs.
-        std::vector<std::array<Vertex,4>> pieces;
+        pieces.clear();
         unsigned piece_vertices=3;
         const bool direct_clipped_texture=view.clipped_texture_subdivision!=ClippedTextureSubdivision::None && !primitive.direct_environment &&
             (view.clipped_texture_subdivision!=ClippedTextureSubdivision::Road || primitive.texture_area_threshold>=0) &&
@@ -408,7 +411,7 @@ ModelDrawStats ModelDrawQueue::append(const CarModelLod& model,const ModelView& 
         else pieces.push_back({vertices[0],vertices[1],vertices[2]});
         Job chain{depth,{},{}};
         for(const auto& piece:pieces) {
-            auto input=piece;std::vector<Vertex> clipped;
+            auto input=piece;clipped.clear();
             // Direct packets use SZ (unsigned 16-bit) depth. Only the
             // clipping routine saves IR coordinates as signed shorts.
             const bool fixed_clip=sky_clip || (!direct_clipped_texture && (view.road_projection || view.scene_projection || view.body_projection) && !primitive.average_depth &&
@@ -488,7 +491,7 @@ ModelDrawStats ModelDrawQueue::append(const CarModelLod& model,const ModelView& 
                 for(const auto& v:clipped){if(distance(v)>=0)any_inside=true;else any_outside=true;}
                 if(!any_outside)continue;
                 if(!any_inside){clipped.clear();break;}
-                std::vector<Vertex> output;output.reserve(clipped.size()+1);
+                output.clear();
                 for(unsigned i=0;i<clipped.size();++i){const auto& a=clipped[i];const auto& b=clipped[(i+1)%clipped.size()];
                     double da=distance(a),db=distance(b);bool inside=da>=0,next=db>=0;
                     if(inside)output.push_back(a);
@@ -497,7 +500,7 @@ ModelDrawStats ModelDrawQueue::append(const CarModelLod& model,const ModelView& 
                         output.push_back(intersection(a,b,da,db,precise_distance(a),precise_distance(b)));
                     }
                 }
-                clipped=std::move(output);
+                clipped.swap(output);
             }
             if(fixed_clip && textured)for(auto& v:clipped){v.u=int(v.u)>>7;v.v=int(v.v)>>7;}
             // Original clip_poly_* consumes the front and back of the clipped
@@ -505,14 +508,14 @@ ModelDrawStats ModelDrawQueue::append(const CarModelLod& model,const ModelView& 
             // triangle. Preserve that diagonal rather than using a fan.
             auto emit=[&](unsigned a,unsigned b,unsigned c){
                 const Vertex* v[]={&clipped[a],&clipped[b],&clipped[c]};
-                std::vector<std::uint32_t> packet;
+                std::array<std::uint32_t,9> packet;unsigned words=0;
                 unsigned code=0x20000000u|(textured?0x04000000u:0)|(gouraud?0x10000000u:0)|(primitive.words[3]&0x03000000u);
                 for(unsigned k=0;k<3;++k) {
                     // Retain flat versus Gouraud shading: the distinction
                     // controls dithering even when all vertex colors agree.
-                    if(k==0 || gouraud)packet.push_back(color(*v[k])|(k==0?code:0));
-                    packet.push_back(project(*v[k],view));
-                    if(textured) packet.push_back(uv(*v[k])|(k==0?(palette&65535)<<16:k==1?(page&65535)<<16:0));
+                    if(k==0 || gouraud)packet[words++]=(color(*v[k])|(k==0?code:0));
+                    packet[words++]=(project(*v[k],view));
+                    if(textured) packet[words++]=(uv(*v[k])|(k==0?(palette&65535)<<16:k==1?(page&65535)<<16:0));
                 }
                 if(precise){
                     // Project the unrounded position. A vertex the original
@@ -535,8 +538,8 @@ ModelDrawStats ModelDrawQueue::append(const CarModelLod& model,const ModelView& 
                 // One source primitive is one OT entry. Its internal GPU
                 // triangles/clipping packets retain forward order even though
                 // separate primitives at equal depth are prepended.
-                chain.packet_sizes.push_back(static_cast<unsigned>(packet.size()));
-                chain.packet.insert(chain.packet.end(),packet.begin(),packet.end());
+                chain.packet_sizes.push_back(static_cast<unsigned>(words));
+                chain.packet.insert(chain.packet.end(),packet.begin(),packet.begin()+words);
                 ++stats.triangles;
             };
             if(clipped.size()>=3)for(unsigned front=0,back=unsigned(clipped.size())-1;front+1<back;++front,--back){

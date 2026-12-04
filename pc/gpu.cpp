@@ -3,6 +3,12 @@
 #include <stdexcept>
 #include <cstdint>
 #include <cmath>
+#include <climits>
+#include <cstdlib>
+#include <condition_variable>
+#include <functional>
+#include <mutex>
+#include <thread>
 
 namespace turismo {
 namespace {
@@ -14,18 +20,28 @@ std::uint16_t le16(std::span<const std::uint8_t> bytes, std::size_t offset) {
 std::uint32_t le32(std::span<const std::uint8_t> bytes, std::size_t offset) {
     return le16(bytes, offset) | (std::uint32_t(le16(bytes, offset + 2)) << 16);
 }
-std::uint16_t rgb(int r, int g, int b) {
-    return static_cast<std::uint16_t>(std::clamp(r, 0, 31) | (std::clamp(g, 0, 31) << 5) | (std::clamp(b, 0, 31) << 10));
+// The pixel helpers below run for every fragment, so they are forced inline
+// and clamp by value (std::clamp returns a reference, which the 32-bit build
+// spills through the stack).
+#if defined(_MSC_VER)
+#define TURISMO_INLINE __forceinline
+#else
+#define TURISMO_INLINE inline __attribute__((always_inline))
+#endif
+TURISMO_INLINE int clamp_int(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }
+TURISMO_INLINE std::uint16_t rgb(int r, int g, int b) {
+    return static_cast<std::uint16_t>(clamp_int(r, 0, 31) | (clamp_int(g, 0, 31) << 5) | (clamp_int(b, 0, 31) << 10));
 }
 std::uint16_t modulate(std::uint16_t t, int r, int g, int b) {
     return static_cast<std::uint16_t>((t & 0x8000) | rgb(((t & 31) * r) >> 7, (((t >> 5) & 31) * g) >> 7, (((t >> 10) & 31) * b) >> 7));
 }
-std::uint16_t quantize(int r,int g,int b,int x,int y,bool dither) {
+TURISMO_INLINE std::uint16_t quantize(int r,int g,int b,int x,int y,bool dither) {
     // PSX-SPX, "24bit RGB to 15bit RGB Dithering". Coordinates are
     // framebuffer coordinates, after draw offsets, before 5-bit conversion.
     static constexpr int matrix[4][4]={{-4,0,-3,1},{2,-2,3,-1},{-3,1,-4,0},{3,-1,2,-2}};
-    int offset=dither?matrix[y&3][x&3]:0;
-    return rgb(std::clamp(r+offset,0,255)>>3,std::clamp(g+offset,0,255)>>3,std::clamp(b+offset,0,255)>>3);
+    const int offset=dither?matrix[y&3][x&3]:0;
+    // 0..255 >> 3 is already inside rgb()'s 5-bit range.
+    return static_cast<std::uint16_t>((clamp_int(r+offset,0,255)>>3)|((clamp_int(g+offset,0,255)>>3)<<5)|((clamp_int(b+offset,0,255)>>3)<<10));
 }
 }
 PrimitiveRenderer::PrimitiveRenderer() : pixels_(1024 * 512) {}
@@ -39,6 +55,7 @@ std::uint16_t PrimitiveRenderer::pixel(int x, int y) const {
     return pixels_[std::size_t(y & 511) * 1024 + (x & 1023)];
 }
 void PrimitiveRenderer::upload(int x, int y, int width, int height, std::span<const std::uint16_t> data) {
+    flush_target(); // queued target draws sample the VRAM as it was when they were submitted
     if (width <= 0 || height <= 0 || width > 1024 || height > 512 || data.size() != std::size_t(width) * height)
         throw std::runtime_error("Invalid VRAM image dimensions");
     for (int row = 0; row < height; ++row)
@@ -77,23 +94,531 @@ std::uint16_t PrimitiveRenderer::sample(int u, int v, unsigned clut) const {
     unsigned index = depth == 0 ? (texel >> ((u & 3)*4)) & 15 : (texel >> ((u & 1)*8)) & 255;
     return pixel(static_cast<int>((clut & 63) * 16 + index), static_cast<int>((clut >> 6) & 511));
 }
+namespace {
+TURISMO_INLINE std::uint16_t blend_color(std::uint16_t dst, std::uint16_t color, unsigned page) {
+    const int br = dst & 31, bg = (dst >> 5) & 31, bb = (dst >> 10) & 31;
+    const int fr = color & 31, fg = (color >> 5) & 31, fb = (color >> 10) & 31;
+    int r, g, b;
+    switch ((page >> 5) & 3) {
+    case 0: r = (br + fr) / 2; g = (bg + fg) / 2; b = (bb + fb) / 2; break;
+    case 1: r = std::min(31, br + fr); g = std::min(31, bg + fg); b = std::min(31, bb + fb); break;
+    case 2: r = std::max(0, br - fr); g = std::max(0, bg - fg); b = std::max(0, bb - fb); break;
+    default: r = std::min(31, br + fr / 4); g = std::min(31, bg + fg / 4); b = std::min(31, bb + fb / 4); break;
+    }
+    return static_cast<std::uint16_t>((color & 0x8000) | r | (g << 5) | (b << 10));
+}
+}
 void PrimitiveRenderer::put(int x, int y, std::uint16_t color, bool blend) {
     if (x < clip_left_ || x > clip_right_ || y < clip_top_ || y > clip_bottom_ || x < 0 || x >= 1024 || y < 0 || y >= 512) return;
     auto& dst = pixels_[std::size_t(y) * 1024 + x];
     if (check_mask_ && (dst & 0x8000)) return;
-    if (blend) {
-        auto channel = [&](int shift) {
-            int bg = (dst >> shift) & 31, fg = (color >> shift) & 31;
-            switch ((page_ >> 5) & 3) {
-            case 0: return (bg + fg) / 2;
-            case 1: return std::min(31, bg + fg);
-            case 2: return std::max(0, bg - fg);
-            default: return std::min(31, bg + fg / 4);
-            }
-        };
-        color = static_cast<std::uint16_t>((color & 0x8000) | rgb(channel(0), channel(5), channel(10)));
-    }
+    if (blend) color = blend_color(dst, color, page_);
     dst = static_cast<std::uint16_t>(color | (force_mask_ ? 0x8000 : 0));
+}
+// ---------------------------------------------------------------------------
+// PC output target. Logical coordinates use the PS1 pixel convention: pixel
+// x covers [x, x+1). A target pixel t is drawn when its centre (t + 0.5),
+// mapped back to logical space, lies inside the primitive, so rectangles and
+// polygon quads with the same corners cover the same area at any scale.
+// Attributes (UV, Gouraud colour) are evaluated at the point that is half a
+// logical pixel before that centre and rounded like the hardware's Q12
+// interpolators, which reproduces the original texel choice at scale 1.
+//
+// Draws are set up on the calling thread (so GPU state is captured exactly
+// as submitted) and queued; flush_target() rasterizes the queue in parallel
+// horizontal bands. Every band replays all commands in submission order, so
+// per-pixel ordering, blending and mask tests are the same as serial drawing.
+namespace {
+class RasterPool {
+public:
+    static RasterPool& instance() { static RasterPool* pool = new RasterPool; return *pool; } // never destroyed: workers stay parked at exit
+    unsigned size() const { return unsigned(workers_) + 1; }
+    void run(unsigned count, const std::function<void(unsigned)>& job) {
+        if (count <= 1 || workers_ == 0) { for (unsigned i = 0; i < count; ++i) job(i); return; }
+        {
+            std::lock_guard<std::mutex> lock(mutex_);
+            job_ = &job; count_ = count; next_ = 0; done_ = 0; ++generation_;
+        }
+        wake_.notify_all();
+        work();
+        std::unique_lock<std::mutex> lock(mutex_);
+        finished_.wait(lock, [&] { return done_ == count_; });
+        job_ = nullptr;
+    }
+private:
+    RasterPool() {
+        // A native 1080p race frame needs ~40 ms of single-thread raster
+        // work, so four threads finish it well inside the 33 ms race frame.
+        // More threads finish no sooner in practice but share cores with
+        // their SMT siblings and burn far more total CPU (measured at 1080p
+        // on 6 cores / 12 threads: 4 threads ~63 ms CPU per frame, 12
+        // threads ~97 ms). hardware_concurrency() counts SMT threads, so
+        // half of it approximates the physical cores.
+        unsigned n = std::clamp(std::thread::hardware_concurrency() / 2, 1u, 4u);
+        if (const char* forced = std::getenv("TURISMO_RASTER_THREADS")) n = std::clamp(unsigned(std::atoi(forced)), 1u, 64u);
+        workers_ = n - 1;
+        for (unsigned i = 1; i < n; ++i) std::thread([this] { loop(); }).detach();
+    }
+    void loop() {
+        unsigned seen = 0;
+        for (;;) {
+            {
+                std::unique_lock<std::mutex> lock(mutex_);
+                wake_.wait(lock, [&] { return generation_ != seen; });
+                seen = generation_;
+            }
+            work();
+        }
+    }
+    void work() {
+        for (;;) {
+            const std::function<void(unsigned)>* job; unsigned index;
+            {
+                std::lock_guard<std::mutex> lock(mutex_);
+                if (!job_ || next_ >= count_) return;
+                job = job_; index = next_++;
+            }
+            (*job)(index);
+            std::lock_guard<std::mutex> lock(mutex_);
+            if (++done_ == count_) finished_.notify_all();
+        }
+    }
+    std::mutex mutex_;
+    std::condition_variable wake_, finished_;
+    const std::function<void(unsigned)>* job_{};
+    unsigned count_{}, next_{}, done_{}, generation_{}, workers_{};
+};
+struct Band {
+    std::uint16_t* target; int width;
+    const std::uint16_t* vram;
+    int y0, y1;
+};
+TURISMO_INLINE std::uint16_t vram_at(const std::uint16_t* vram, int x, int y) { return vram[std::size_t(y & 511) * 1024 + (x & 1023)]; }
+TURISMO_INLINE void store(const PrimitiveRenderer::TargetCommand& c, std::uint16_t& dst, std::uint16_t color, bool blend) {
+    if (c.check_mask && (dst & 0x8000)) return;
+    if (blend) color = blend_color(dst, color, c.page);
+    dst = static_cast<std::uint16_t>(color | (c.force_mask ? 0x8000 : 0));
+}
+// floor() for the rasterizer's hot loops: exact for |v| < 2^31 (all target
+// coordinates and attributes), without the CRT call std::floor costs on
+// SSE2-only x64 builds. Out-of-range and NaN inputs give INT_MIN exactly as
+// int(std::floor(v)) does there, and every caller clamps the result.
+TURISMO_INLINE int floor_int(double v) { const int i = int(v); return i - (double(i) > v); }
+// Texture addressing state of one command, decoded once per band instead of
+// per pixel. PS1 texture-window and CLUT addressing.
+struct TextureSampler {
+    const std::uint16_t* vram;
+    int and_x, or_x, and_y, or_y, base_x, base_y, depth, clut_x, clut_y;
+    TextureSampler(const std::uint16_t* vram, unsigned page, unsigned window, unsigned clut) : vram(vram) {
+        const int mask_x = (window & 31) * 8, mask_y = ((window >> 5) & 31) * 8;
+        and_x = 255 & ~mask_x; or_x = ((window >> 10) & 31) * 8 & mask_x;
+        and_y = 255 & ~mask_y; or_y = ((window >> 15) & 31) * 8 & mask_y;
+        base_x = (page & 15) * 64; base_y = (page & 16) * 16; depth = (page >> 7) & 3;
+        clut_x = int((clut & 63) * 16); clut_y = int((clut >> 6) & 511);
+    }
+    TURISMO_INLINE std::uint16_t operator()(int u, int v) const {
+        u = (u & and_x) | or_x; v = (v & and_y) | or_y;
+        if (depth == 0) {
+            const auto texel = vram_at(vram, base_x + (u >> 2), base_y + v);
+            return vram_at(vram, clut_x + ((texel >> ((u & 3) * 4)) & 15), clut_y);
+        }
+        if (depth == 1) {
+            const auto texel = vram_at(vram, base_x + (u >> 1), base_y + v);
+            return vram_at(vram, clut_x + ((texel >> ((u & 1) * 8)) & 255), clut_y);
+        }
+        if (depth == 2) return vram_at(vram, base_x + u, base_y + v);
+        return 0; // reserved depth: rejected when the command was queued
+    }
+};
+// The row loop is specialised on the command's shading so the per-pixel path
+// carries no mode branches. Each row's span is solved exactly from the three
+// integer edge functions (top-left rule included), so pixels are not tested
+// one by one; attributes still start at the row's conservative span start
+// and advance by repeated addition, as the reference loop did, so every
+// pixel sees bit-identical attribute values.
+template <bool Textured, bool Gouraud, bool Perspective>
+void raster_triangle_rows(const PrimitiveRenderer::TargetCommand& c, const Band& band, int y0, int y1) {
+    constexpr std::int64_t subpixel = 256, half = subpixel / 2;
+    const std::int64_t ax = c.px[0], ay = c.py[0], bx = c.px[1], by = c.py[1], cx = c.px[2], cy = c.py[2];
+    auto edge = [](std::int64_t px, std::int64_t py, std::int64_t rx, std::int64_t ry, std::int64_t x, std::int64_t y) {
+        return (rx - px) * (y - py) - (ry - py) * (x - px);
+    };
+    // Per-pixel x steps of the three edge functions (bc, ca, ab). A pixel is
+    // inside when every edge value reaches its threshold: 0 on an inclusive
+    // (top-left) edge, 1 on an exclusive one (the values are integers).
+    const std::int64_t step[3] = {-(cy - by) * subpixel, -(ay - cy) * subpixel, -(by - ay) * subpixel};
+    const std::int64_t threshold[3] = {c.bc ? 0 : 1, c.ca ? 0 : 1, c.ab ? 0 : 1};
+    const auto& pr = c.plane[0]; const auto& pg = c.plane[1]; const auto& pb = c.plane[2];
+    const auto& pu = c.plane[3]; const auto& pv = c.plane[4]; const auto& pw = c.plane[5];
+    const TextureSampler texture(band.vram, c.page, c.window, c.textured ? c.clut : 0);
+    const int span = c.x1 - c.x0;
+    // Triangles within +-2^24 sub-pixels (+-65536 target pixels) keep every
+    // edge value, step and k * step product below 2^53.
+    constexpr std::int64_t limit = std::int64_t(1) << 24;
+    bool small = span < 65536;
+    for (int i = 0; i < 3; ++i) small = small && c.px[i] > -limit && c.px[i] < limit && c.py[i] > -limit && c.py[i] < limit;
+    const double dax = double(ax), day = double(ay), dbx = double(bx), dby = double(by), dcx = double(cx), dcy = double(cy);
+    const double dbcx = dcx - dbx, dbcy = dcy - dby, dcax = dax - dcx, dcay = day - dcy, dabx = dbx - dax, daby = dby - day;
+    const double dsx0 = double(c.x0) * subpixel + half;
+    const double dstep[3] = {double(step[0]), double(step[1]), double(step[2])};
+    for (int y = y0; y <= y1; ++y) {
+        // origin: conservative start (edges >= 0), where attributes begin.
+        // first..last: the exact covered run.
+        std::int64_t origin = 0, first = 0, last = span;
+        bool empty = false;
+        if (small) {
+            // Same integer edge arithmetic in doubles: every value here stays
+            // below 2^53, so it is exact, and the 32-bit build avoids its
+            // 64-bit multiply/divide helper calls. Quotients come from one
+            // division and are corrected to the exact integer bound.
+            const double dy = double(y) * subpixel + half;
+            const double ed[3] = {dbcx * (dy - dby) - dbcy * (dsx0 - dbx), dcax * (dy - dcy) - dcay * (dsx0 - dcx),
+                                  dabx * (dy - day) - daby * (dsx0 - dax)};
+            const double cap = double(span) + 1;
+            auto smallest = [&](double need, double s) { // least k >= 0 with k * s >= need (need > 0, s > 0)
+                const double q = need / s;
+                if (q >= cap) return span + 1;
+                int k = int(q);
+                while (k > 0 && (k - 1) * s >= need) --k;
+                while (k * s < need) ++k;
+                return k;
+            };
+            auto largest = [&](double have, double m) { // greatest k with k * m <= have (have >= 0, m > 0)
+                const double q = have / m;
+                if (q >= cap) return span + 1;
+                int k = int(q);
+                while (k > 0 && k * m > have) --k;
+                while ((k + 1) * m <= have) ++k;
+                return k;
+            };
+            for (int i = 0; i < 3 && !empty; ++i) {
+                const double s = dstep[i], t = double(threshold[i]), e = ed[i];
+                if (s > 0) {
+                    if (e < 0) origin = std::max<std::int64_t>(origin, smallest(-e, s));
+                    if (e < t) first = std::max<std::int64_t>(first, smallest(t - e, s));
+                } else if (s < 0) {
+                    if (e < t) empty = true; else last = std::min<std::int64_t>(last, largest(e - t, -s));
+                } else if (e < t) empty = true;
+            }
+        } else {
+            const std::int64_t sx0 = std::int64_t(c.x0) * subpixel + half, sy = std::int64_t(y) * subpixel + half;
+            const std::int64_t e[3] = {edge(bx, by, cx, cy, sx0, sy), edge(cx, cy, ax, ay, sx0, sy), edge(ax, ay, bx, by, sx0, sy)};
+            for (int i = 0; i < 3 && !empty; ++i) {
+                const std::int64_t s = step[i], t = threshold[i];
+                if (s > 0) {
+                    if (e[i] < 0) origin = std::max(origin, (-e[i] + s - 1) / s);
+                    if (e[i] < t) first = std::max(first, (t - e[i] + s - 1) / s);
+                } else if (s < 0) {
+                    if (e[i] < t) empty = true; else last = std::min(last, (e[i] - t) / -s);
+                } else if (e[i] < t) empty = true;
+            }
+        }
+        if (empty || first > last) continue;
+        const int xs = c.x0 + int(origin);
+        const double fy = y + c.sample_y, fx = xs + c.sample_x;
+        double r = 0, g = 0, bl = 0, u = 0, v = 0, w = 0;
+        if constexpr (Gouraud) { r = pr[2] + fx * pr[0] + fy * pr[1]; g = pg[2] + fx * pg[0] + fy * pg[1]; bl = pb[2] + fx * pb[0] + fy * pb[1]; }
+        if constexpr (Textured) {
+            u = pu[2] + fx * pu[0] + fy * pu[1]; v = pv[2] + fx * pv[0] + fy * pv[1];
+            if constexpr (Perspective) w = pw[2] + fx * pw[0] + fy * pw[1];
+        }
+        auto advance = [&] {
+            if constexpr (Gouraud) { r += pr[0]; g += pg[0]; bl += pb[0]; }
+            if constexpr (Textured) { u += pu[0]; v += pv[0]; if constexpr (Perspective) w += pw[0]; }
+        };
+        for (std::int64_t k = origin; k < first; ++k) advance();
+        std::uint16_t* row = band.target + std::size_t(y) * band.width;
+        const int dither_row = y & 3;
+        for (int x = c.x0 + int(first), xe = c.x0 + int(last); x <= xe; ++x, advance()) {
+            int ir = c.r, ig = c.g, ib = c.b;
+            if constexpr (Gouraud) {
+                ir = clamp_int(floor_int(r + 0.5), 0, 255);
+                ig = clamp_int(floor_int(g + 0.5), 0, 255);
+                ib = clamp_int(floor_int(bl + 0.5), 0, 255);
+            }
+            auto& dst = row[x];
+            if constexpr (Textured) {
+                double fu = u, fv = v;
+                if constexpr (Perspective) { if (w > 0) { const double inv = 1.0 / w; fu *= inv; fv *= inv; } }
+                const int tu = clamp_int(floor_int(fu + 0.5), c.umin, c.umax);
+                const int tv = clamp_int(floor_int(fv + 0.5), c.vmin, c.vmax);
+                const auto color = texture(tu, tv);
+                if (color == 0) continue;
+                const auto shaded = c.raw ? color : std::uint16_t((color & 0x8000) | quantize(((color & 31) * ir) >> 4, (((color >> 5) & 31) * ig) >> 4, (((color >> 10) & 31) * ib) >> 4, x, dither_row, c.dither));
+                store(c, dst, shaded, c.blend && (color & 0x8000));
+            } else store(c, dst, quantize(ir, ig, ib, x, dither_row, c.dither), c.blend);
+        }
+    }
+}
+void raster_triangle(const PrimitiveRenderer::TargetCommand& c, const Band& band) {
+    const int y0 = std::max(c.y0, band.y0), y1 = std::min(c.y1, band.y1);
+    if (y0 > y1) return;
+    const bool gouraud = !c.constant_color;
+    if (!c.textured) {
+        if (gouraud) raster_triangle_rows<false, true, false>(c, band, y0, y1);
+        else raster_triangle_rows<false, false, false>(c, band, y0, y1);
+    } else if (c.perspective) {
+        if (gouraud) raster_triangle_rows<true, true, true>(c, band, y0, y1);
+        else raster_triangle_rows<true, false, true>(c, band, y0, y1);
+    } else {
+        if (gouraud) raster_triangle_rows<true, true, false>(c, band, y0, y1);
+        else raster_triangle_rows<true, false, false>(c, band, y0, y1);
+    }
+}
+void raster_rectangle(const PrimitiveRenderer::TargetCommand& c, const Band& band) {
+    const int y0 = std::max(c.y0, band.y0), y1 = std::min(c.y1, band.y1);
+    if (y0 > y1) return;
+    const TextureSampler texture(band.vram, c.page, c.window, c.textured ? c.clut : 0);
+    for (int ty = y0; ty <= y1; ++ty) {
+        const int row = clamp_int(floor_int((ty + 0.5) * c.row_scale + c.row_offset), 0, c.height - 1);
+        std::uint16_t* line = band.target + std::size_t(ty) * band.width;
+        for (int tx = c.x0; tx <= c.x1; ++tx) {
+            const int col = clamp_int(floor_int((tx + 0.5) * c.col_scale + c.col_offset), 0, c.width - 1);
+            std::uint16_t color = c.textured
+                ? texture(c.u + ((c.page & 0x1000) ? -col : col), c.v + ((c.page & 0x2000) ? -row : row))
+                : rgb(c.r >> 3, c.g >> 3, c.b >> 3);
+            if (c.textured && color == 0) continue;
+            bool semi = c.blend && (!c.textured || (color & 0x8000));
+            if (c.textured && !c.raw) color = modulate(color, c.r, c.g, c.b);
+            store(c, line[tx], color, semi);
+        }
+    }
+}
+void raster_line(const PrimitiveRenderer::TargetCommand& c, const Band& band) {
+    const int steps = std::max(1, int(std::ceil(std::max(std::abs(c.lx1 - c.lx0), std::abs(c.ly1 - c.ly0)))));
+    int last_x = INT_MIN, last_y = INT_MIN;
+    for (int i = 0; i <= steps; ++i) {
+        const double t = double(i) / steps;
+        const int cx = int(std::floor(c.lx0 + (c.lx1 - c.lx0) * t - c.thickness * 0.5 + 0.5));
+        const int cy = int(std::floor(c.ly0 + (c.ly1 - c.ly0) * t - c.thickness * 0.5 + 0.5));
+        if (cx == last_x && cy == last_y) continue;
+        last_x = cx; last_y = cy;
+        for (int py = std::max(cy, std::max(c.y0, band.y0)); py < cy + c.thickness && py <= std::min(c.y1, band.y1); ++py)
+            for (int px = std::max(cx, c.x0); px < cx + c.thickness && px <= c.x1; ++px)
+                store(c, band.target[std::size_t(py) * band.width + px],
+                      quantize(c.color & 255, (c.color >> 8) & 255, (c.color >> 16) & 255, px, py, c.dither), c.blend);
+    }
+}
+}
+void PrimitiveRenderer::set_output_target(int width, int height, int logical_width, int logical_height) {
+    if (width <= 0 || height <= 0 || width > 16384 || height > 16384 || logical_width < 320 || logical_width > 1024 || logical_height < 240 || logical_height > 1024)
+        throw std::invalid_argument("Invalid output target");
+    flush_target();
+    if (width != target_width_ || height != target_height_) target_.assign(std::size_t(width) * height, 0);
+    target_width_ = width; target_height_ = height; logical_width_ = logical_width;
+    logical_height_ = logical_height;
+    scale_x_ = double(width) / logical_width; scale_y_ = double(height) / logical_height;
+}
+void PrimitiveRenderer::clear_output_target() {
+    pending_.clear();
+    target_.clear(); target_.shrink_to_fit();
+    target_width_ = target_height_ = 0; logical_width_ = 320; logical_height_ = 240; scale_x_ = scale_y_ = 1;
+    anchor_ = ScreenAnchor::Left; vertical_anchor_ = VerticalAnchor::Top;
+}
+PrimitiveRenderer PrimitiveRenderer::without_target() const {
+    PrimitiveRenderer copy;
+    copy.pixels_ = pixels_;
+    copy.page_ = page_; copy.window_ = window_;
+    copy.clip_left_ = clip_left_; copy.clip_top_ = clip_top_; copy.clip_right_ = clip_right_; copy.clip_bottom_ = clip_bottom_;
+    copy.offset_x_ = offset_x_; copy.offset_y_ = offset_y_;
+    copy.force_mask_ = force_mask_; copy.check_mask_ = check_mask_;
+    return copy;
+}
+double PrimitiveRenderer::map_x(double logical) const {
+    switch (anchor_) {
+    case ScreenAnchor::Center: return (logical + (logical_width_ - 320) * 0.5) * scale_x_;
+    case ScreenAnchor::Right: return (logical + (logical_width_ - 320)) * scale_x_;
+    case ScreenAnchor::Stretch: return logical * target_width_ / 320.0;
+    default: return logical * scale_x_;
+    }
+}
+double PrimitiveRenderer::unmap_x(double target) const {
+    switch (anchor_) {
+    case ScreenAnchor::Center: return target / scale_x_ - (logical_width_ - 320) * 0.5;
+    case ScreenAnchor::Right: return target / scale_x_ - (logical_width_ - 320);
+    case ScreenAnchor::Stretch: return target * 320.0 / target_width_;
+    default: return target / scale_x_;
+    }
+}
+double PrimitiveRenderer::map_y(double logical) const {
+    const double shift = vertical_anchor_ == VerticalAnchor::Middle ? (logical_height_ - 240) * 0.5 : vertical_anchor_ == VerticalAnchor::Bottom ? logical_height_ - 240.0 : 0.0;
+    return (logical + shift) * scale_y_;
+}
+double PrimitiveRenderer::unmap_y(double target) const { return target / scale_y_ - (map_y(0) / scale_y_); }
+double PrimitiveRenderer::unit_x() const {
+    return anchor_ == ScreenAnchor::Stretch ? target_width_ / 320.0 : scale_x_;
+}
+PrimitiveRenderer::TargetBounds PrimitiveRenderer::target_clip() const {
+    auto first = [](double edge) { return int(std::ceil(edge - 0.5)); };
+    TargetBounds b{first(map_x(clip_left_)), first(map_y(clip_top_)),
+                   first(map_x(clip_right_ + 1.0)) - 1, first(map_y(clip_bottom_ + 1.0)) - 1};
+    b.x0 = std::max(b.x0, 0); b.y0 = std::max(b.y0, 0);
+    b.x1 = std::min(b.x1, target_width_ - 1); b.y1 = std::min(b.y1, target_height_ - 1);
+    return b;
+}
+PrimitiveRenderer::TargetCommand PrimitiveRenderer::target_state() const {
+    TargetCommand c;
+    c.page = page_; c.window = window_; c.force_mask = force_mask_; c.check_mask = check_mask_;
+    return c;
+}
+void PrimitiveRenderer::triangle_target(const double* lx, const double* ly, const Vertex* iv, const PreciseVertex* pv,
+                                        unsigned clut, bool textured, bool raw, bool blend, bool dither) {
+    constexpr int subpixel = 256;
+    if (textured && ((page_ >> 7) & 3) == 3) throw std::runtime_error("Reserved texture depth");
+    double X[3], Y[3];
+    std::int64_t qx[3], qy[3];
+    for (int i = 0; i < 3; ++i) {
+        if (!std::isfinite(lx[i]) || !std::isfinite(ly[i])) return;
+        X[i] = map_x(lx[i]); Y[i] = map_y(ly[i]);
+        if (std::abs(X[i]) > 1e6 || std::abs(Y[i]) > 1e6) return;
+        qx[i] = std::llround(X[i] * subpixel); qy[i] = std::llround(Y[i] * subpixel);
+    }
+    auto area = (qx[1] - qx[0]) * (qy[2] - qy[0]) - (qy[1] - qy[0]) * (qx[2] - qx[0]);
+    if (area == 0) return;
+    int order[3] = {0, 1, 2};
+    if (area < 0) std::swap(order[1], order[2]);
+    TargetCommand c = target_state();
+    c.kind = TargetCommand::Kind::Triangle;
+    for (int i = 0; i < 3; ++i) { c.px[i] = qx[order[i]]; c.py[i] = qy[order[i]]; }
+    auto top_left = [&](int p, int r) { return c.py[r] < c.py[p] || (c.py[r] == c.py[p] && c.px[r] > c.px[p]); };
+    c.ab = top_left(0, 1); c.bc = top_left(1, 2); c.ca = top_left(2, 0);
+    const auto bounds = target_clip();
+    auto lowest = [](double v) { return int(std::floor(v - 0.5)); };
+    c.x0 = std::max(bounds.x0, lowest(std::min({X[0], X[1], X[2]})));
+    c.x1 = std::min(bounds.x1, lowest(std::max({X[0], X[1], X[2]})) + 1);
+    c.y0 = std::max(bounds.y0, lowest(std::min({Y[0], Y[1], Y[2]})));
+    c.y1 = std::min(bounds.y1, lowest(std::max({Y[0], Y[1], Y[2]})) + 1);
+    if (c.x0 > c.x1 || c.y0 > c.y1) return;
+    // Attribute planes over target coordinates, from the unrounded positions.
+    const double det = (X[1] - X[0]) * (Y[2] - Y[0]) - (X[2] - X[0]) * (Y[1] - Y[0]);
+    if (det == 0) return;
+    auto plane = [&](double* out, double a0, double a1, double a2) {
+        out[0] = ((a1 - a0) * (Y[2] - Y[0]) - (a2 - a0) * (Y[1] - Y[0])) / det;
+        out[1] = ((a2 - a0) * (X[1] - X[0]) - (a1 - a0) * (X[2] - X[0])) / det;
+        out[2] = a0 - X[0] * out[0] - Y[0] * out[1];
+    };
+    c.clut = clut; c.textured = textured; c.raw = raw; c.blend = blend; c.dither = dither;
+    c.constant_color = (iv[0].r == iv[1].r && iv[0].r == iv[2].r && iv[0].g == iv[1].g && iv[0].g == iv[2].g &&
+                        iv[0].b == iv[1].b && iv[0].b == iv[2].b) || (textured && raw);
+    c.r = iv[0].r; c.g = iv[0].g; c.b = iv[0].b;
+    if (!c.constant_color) {
+        plane(c.plane[0], iv[0].r, iv[1].r, iv[2].r); plane(c.plane[1], iv[0].g, iv[1].g, iv[2].g); plane(c.plane[2], iv[0].b, iv[1].b, iv[2].b);
+    }
+    if (textured) {
+        double u[3], v[3], w[3] = {1, 1, 1};
+        for (int i = 0; i < 3; ++i) { u[i] = pv ? pv[i].u : iv[i].u; v[i] = pv ? pv[i].v : iv[i].v; }
+        if (pv) {
+            for (int i = 0; i < 3; ++i) w[i] = pv[i].inv_z;
+            c.perspective = w[0] > 0 && w[1] > 0 && w[2] > 0 && std::isfinite(w[0] + w[1] + w[2]);
+            if (!c.perspective) w[0] = w[1] = w[2] = 1;
+            else {
+                // Keep w near 1 so the planes stay well conditioned.
+                const double scale = 3.0 / (w[0] + w[1] + w[2]);
+                for (auto& value : w) value *= scale;
+            }
+        }
+        plane(c.plane[3], u[0] * w[0], u[1] * w[1], u[2] * w[2]);
+        plane(c.plane[4], v[0] * w[0], v[1] * w[1], v[2] * w[2]);
+        if (c.perspective) plane(c.plane[5], w[0], w[1], w[2]);
+        c.umin = int(std::floor(std::min({u[0], u[1], u[2]}) + 0.5)); c.umax = int(std::floor(std::max({u[0], u[1], u[2]}) + 0.5));
+        c.vmin = int(std::floor(std::min({v[0], v[1], v[2]}) + 0.5)); c.vmax = int(std::floor(std::max({v[0], v[1], v[2]}) + 0.5));
+    }
+    // Attribute sample offset: half a logical pixel before the target centre.
+    c.sample_x = 0.5 - 0.5 * unit_x(); c.sample_y = 0.5 - 0.5 * scale_y_;
+    pending_.push_back(c);
+}
+void PrimitiveRenderer::rectangle_target(int x, int y, int width, int height, int u, int v, unsigned clut, int r, int g, int b, bool textured, bool raw, bool blend) {
+    if (width <= 0 || height <= 0) return;
+    if (textured && ((page_ >> 7) & 3) == 3) throw std::runtime_error("Reserved texture depth");
+    const auto bounds = target_clip();
+    auto first = [](double edge) { return int(std::ceil(edge - 0.5)); };
+    TargetCommand c = target_state();
+    c.kind = TargetCommand::Kind::Rectangle;
+    c.x0 = std::max(bounds.x0, first(map_x(x))); c.x1 = std::min(bounds.x1, first(map_x(double(x) + width)) - 1);
+    c.y0 = std::max(bounds.y0, first(map_y(y))); c.y1 = std::min(bounds.y1, first(map_y(double(y) + height)) - 1);
+    if (c.x0 > c.x1 || c.y0 > c.y1) return;
+    // unmap_x is affine: logical = target * scale + offset.
+    const double origin = unmap_x(0);
+    c.col_scale = unmap_x(1) - origin; c.col_offset = origin - x;
+    c.row_scale = 1.0 / scale_y_; c.row_offset = unmap_y(0) - y;
+    c.u = u; c.v = v; c.width = width; c.height = height; c.clut = clut;
+    c.r = r; c.g = g; c.b = b; c.textured = textured; c.raw = raw; c.blend = blend;
+    pending_.push_back(c);
+}
+void PrimitiveRenderer::line_target(int x0, int y0, int x1, int y1, unsigned command, bool blend) {
+    // Lines keep a thickness of one logical pixel; endpoints are pixel centres.
+    TargetCommand c = target_state();
+    c.kind = TargetCommand::Kind::Line;
+    c.lx0 = map_x(x0 + 0.5); c.ly0 = map_y(y0 + 0.5); c.lx1 = map_x(x1 + 0.5); c.ly1 = map_y(y1 + 0.5);
+    c.thickness = blend ? 1 : std::max(1, int(std::lround(std::min(unit_x(), scale_y_))));
+    const auto bounds = target_clip();
+    c.x0 = bounds.x0; c.y0 = bounds.y0; c.x1 = bounds.x1; c.y1 = bounds.y1;
+    if (c.x0 > c.x1 || c.y0 > c.y1) return;
+    c.color = command; c.blend = blend; c.dither = (page_ & 0x200) != 0;
+    pending_.push_back(c);
+}
+void PrimitiveRenderer::flush_target() {
+    if (pending_.empty() || !has_output_target()) { pending_.clear(); return; }
+    auto& pool = RasterPool::instance();
+    const unsigned bands = std::min<unsigned>(unsigned(target_height_), pool.size() * 4);
+    const int band_height = (target_height_ + int(bands) - 1) / int(bands);
+    const std::function<void(unsigned)> job = [&](unsigned index) {
+        Band band{target_.data(), target_width_, pixels_.data(), int(index) * band_height,
+                  std::min(target_height_, int(index + 1) * band_height) - 1};
+        if (band.y0 > band.y1) return;
+        for (const auto& c : pending_) {
+            if (c.y1 < band.y0 || c.y0 > band.y1) continue;
+            switch (c.kind) {
+            case TargetCommand::Kind::Triangle: raster_triangle(c, band); break;
+            case TargetCommand::Kind::Rectangle: raster_rectangle(c, band); break;
+            case TargetCommand::Kind::Line: raster_line(c, band); break;
+            }
+        }
+    };
+    pool.run(bands, job);
+    pending_.clear();
+}
+void PrimitiveRenderer::put_display_pixels(int x, int y, int width, int height, std::span<const std::uint16_t> data) {
+    if (!has_output_target()) { upload(x, y, width, height, data); return; }
+    if (width <= 0 || height <= 0 || data.size() != std::size_t(width) * height) throw std::runtime_error("Invalid display image dimensions");
+    flush_target();
+    auto first = [](double edge) { return int(std::ceil(edge - 0.5)); };
+    int x0 = std::max(0, first(map_x(x))), x1 = std::min(target_width_ - 1, first(map_x(double(x) + width)) - 1);
+    int y0 = std::max(0, first(map_y(y))), y1 = std::min(target_height_ - 1, first(map_y(double(y) + height)) - 1);
+    for (int ty = y0; ty <= y1; ++ty) {
+        const int row = std::clamp(int(std::floor(unmap_y(ty + 0.5) - y)), 0, height - 1);
+        for (int tx = x0; tx <= x1; ++tx) {
+            const int col = std::clamp(int(std::floor(unmap_x(tx + 0.5) - x)), 0, width - 1);
+            target_[std::size_t(ty) * target_width_ + tx] = data[std::size_t(row) * width + col];
+        }
+    }
+}
+Image PrimitiveRenderer::read_target() {
+    Image image;
+    read_target(image);
+    return image;
+}
+void PrimitiveRenderer::read_target(Image& image) {
+    if (!has_output_target()) throw std::runtime_error("No output target");
+    flush_target();
+    static const auto palette = [] {
+        std::vector<std::uint32_t> table(32768);
+        auto expand = [](unsigned n) { return (n << 3) | (n >> 2); };
+        for (unsigned color = 0; color < table.size(); ++color)
+            table[color] = 0xff000000u | (expand(color & 31) << 16) | (expand((color >> 5) & 31) << 8) | expand((color >> 10) & 31);
+        return table;
+    }();
+    image.width = target_width_; image.height = target_height_;
+    image.pixels.resize(target_.size()); // every element is overwritten below
+    auto& pool = RasterPool::instance();
+    const unsigned parts = std::min<unsigned>(unsigned(target_height_), pool.size());
+    const std::size_t rows = (std::size_t(target_height_) + parts - 1) / parts;
+    const std::function<void(unsigned)> job = [&](unsigned index) {
+        const std::size_t begin = std::min(target_.size(), index * rows * target_width_);
+        const std::size_t end = std::min(target_.size(), (index + 1) * rows * target_width_);
+        for (std::size_t i = begin; i < end; ++i) image.pixels[i] = palette[target_[i] & 0x7fff];
+    };
+    pool.run(parts, job);
 }
 void PrimitiveRenderer::triangle(Vertex a, Vertex b, Vertex c, unsigned clut, bool textured, bool raw, bool blend,bool dither) {
     // PSX-SPX vertex size restriction, before drawing-area clipping. Quads
@@ -261,8 +786,14 @@ void PrimitiveRenderer::submit(std::span<const std::uint32_t> words, std::span<c
     // Same visibility rule as the integer path: the hardware size limit is
     // judged on the packet the original would have sent.
     if (std::max({vertices[0].x,vertices[1].x,vertices[2].x})-std::min({vertices[0].x,vertices[1].x,vertices[2].x}) > 1023 ||
-        std::max({vertices[0].y,vertices[1].y,vertices[2].y})-std::min({vertices[0].y,vertices[1].y,vertices[2].y}) > 511) return;
+        std::max({vertices[0].y,vertices[1].y,vertices[2].y})-std::min({vertices[0].y,vertices[1].y,vertices[2].y}) > polygon_height_limit()) return;
     bool dither=(page_&0x200) && (textured?!raw:gouraud);
+    if (has_output_target()) {
+        double x[3], y[3];
+        for (int i = 0; i < 3; ++i) { x[i] = precise[i].x + offset_x_; y[i] = precise[i].y + offset_y_; }
+        triangle_target(x, y, vertices, precise.data(), clut, textured, raw, blend, dither);
+        return;
+    }
     triangle_precise(vertices, precise.data(), clut, textured, raw, blend, dither);
 }
 void PrimitiveRenderer::submit(std::span<const std::uint32_t> words) {
@@ -276,8 +807,8 @@ void PrimitiveRenderer::submit(std::span<const std::uint32_t> words) {
         case 0: continue;
         case 0xe1: page_ = command & 0x3fff; continue;
         case 0xe2: window_ = command & 0xfffff; continue;
-        case 0xe3: clip_left_ = command & 1023; clip_top_ = (command >> 10) & 511; continue;
-        case 0xe4: clip_right_ = command & 1023; clip_bottom_ = (command >> 10) & 511; continue;
+        case 0xe3: clip_left_ = command & 1023; clip_top_ = (command >> 10) & (has_output_target() ? 1023 : 511); continue;
+        case 0xe4: clip_right_ = command & 1023; clip_bottom_ = (command >> 10) & (has_output_target() ? 1023 : 511); continue;
         case 0xe5: offset_x_ = sign11(command); offset_y_ = sign11(command >> 11); continue;
         case 0xe6: force_mask_ = (command & 1) != 0; check_mask_ = (command & 2) != 0; continue;
         }
@@ -287,10 +818,11 @@ void PrimitiveRenderer::submit(std::span<const std::uint32_t> words) {
             int x=sign11(a)+offset_x_, y=sign11(a>>16)+offset_y_;
             int end_x=sign11(b)+offset_x_, end_y=sign11(b>>16)+offset_y_;
             int dx=std::abs(end_x-x), dy=-std::abs(end_y-y);
-            if(dx>1023 || -dy>511)continue;
+            if(dx>1023 || -dy>polygon_height_limit())continue;
             int left=std::min(x,end_x),top=std::min(y,end_y);
             int shift_x=sign11(unsigned(left))-left,shift_y=sign11(unsigned(top))-top;
             x+=shift_x;end_x+=shift_x;y+=shift_y;end_y+=shift_y;
+            if(has_output_target()){line_target(x,y,end_x,end_y,command,blend);continue;}
             // Hardware octant captures (psx.wiki, gpuraster_safe/03LIN):
             // reverse endpoints preserve coverage. X half-pixels round down;
             // Y ties follow the slope after ordering endpoints left-to-right.
@@ -324,6 +856,7 @@ void PrimitiveRenderer::submit(std::span<const std::uint32_t> words) {
             default: width = height = 16; break;
             }
             int r = command & 255, g = (command >> 8) & 255, b = (command >> 16) & 255;
+            if (has_output_target()) { rectangle_target(x, y, width, height, u, v, clut, r, g, b, textured, raw, blend); continue; }
             for (int row = 0; row < height; ++row) for (int col = 0; col < width; ++col) {
                 auto color = textured ? sample(u + ((page_ & 0x1000) ? -col : col), v + ((page_ & 0x2000) ? -row : row), clut) : rgb(r >> 3, g >> 3, b >> 3);
                 if (textured && color == 0) continue;
@@ -351,6 +884,22 @@ void PrimitiveRenderer::submit(std::span<const std::uint32_t> words) {
                 }
             }
             bool dither=(page_&0x200) && (textured?!raw:gouraud);
+            if (has_output_target()) {
+                auto draw = [&](int i0, int i1, int i2) {
+                    Vertex tri[3] = {vertices[i0], vertices[i1], vertices[i2]};
+                    // Same size rejection and signed-origin wrap as triangle().
+                    if (std::max({tri[0].x,tri[1].x,tri[2].x})-std::min({tri[0].x,tri[1].x,tri[2].x}) > 1023 ||
+                        std::max({tri[0].y,tri[1].y,tri[2].y})-std::min({tri[0].y,tri[1].y,tri[2].y}) > polygon_height_limit()) return;
+                    int left=std::min({tri[0].x,tri[1].x,tri[2].x}),top=std::min({tri[0].y,tri[1].y,tri[2].y});
+                    int shift_x=sign11(unsigned(left))-left,shift_y=sign11(unsigned(top))-top;
+                    double x[3], y[3];
+                    for (int i = 0; i < 3; ++i) { x[i] = tri[i].x + shift_x; y[i] = tri[i].y + shift_y; }
+                    triangle_target(x, y, tri, nullptr, clut, textured, raw, blend, dither);
+                };
+                draw(0, 1, 2);
+                if (count == 4) draw(1, 3, 2);
+                continue;
+            }
             triangle(vertices[0], vertices[1], vertices[2], clut, textured, raw, blend,dither);
             if (count == 4) triangle(vertices[1], vertices[3], vertices[2], clut, textured, raw, blend,dither);
             continue;

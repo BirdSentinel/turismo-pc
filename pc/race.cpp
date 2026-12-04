@@ -21,6 +21,7 @@
 #include "championship.hpp"
 #include "simulation_courses.hpp"
 #include "license_control.hpp"
+#include "render_settings.hpp"
 #include <algorithm>
 #include <cstring>
 extern "C" void car_set_transmission_mode(CarPhys*,int);
@@ -233,6 +234,7 @@ RaceAction run_race(Platform& platform,const std::filesystem::path& data,const R
     CarOrbitCamera license_orbit;
     ReplayCamera replay_camera;unsigned followed_car=0;ReplayViewControls replay_view;
     DriverCamera replay_driver(options.camera_preset,options.camera_focal,false);
+    Image target_frame; // native-resolution frames reuse one pixel buffer
     for(unsigned frame=1;;++frame){
         if(options.before_frame)options.before_frame(frame);
         if(!platform.poll())return leave(RaceAction::Closed);
@@ -377,8 +379,21 @@ RaceAction run_race(Platform& platform,const std::filesystem::path& data,const R
         view.detailed_far_blocks=replay && view.focal>=387;
         bool in_car=replay?(replay_view.car_view()?replay_driver.in_car():replay_camera.in_car()):!orbit && camera.in_car();
         if(options.observe_camera)options.observe_camera(frame,view,replay && replay_view.car_view()?replay_driver.selected():camera.selected(),in_car);
+        // PC display layout: original 320x240 VRAM frame, or a native-
+        // resolution / widescreen output target. Hor+ widens the viewport
+        // around the same focal length; culling follows the wider viewport,
+        // while LOD distances keep the original 320-column scale.
+        const auto [output_width,output_height]=platform.output_size();
+        const auto layout=race_frame_layout(output_width,output_height);
+        if(layout.target)renderer.set_output_target(layout.width,layout.height,layout.logical_width,layout.logical_height);
+        else if(renderer.has_output_target())renderer.clear_output_target();
+        renderer.set_anchor(ScreenAnchor::Left);renderer.set_vertical_anchor(VerticalAnchor::Top);
+        {const std::uint32_t area[]={0xe3000000u,0xe4000000u|unsigned(layout.logical_width-1)|(unsigned(layout.logical_height-1)<<10)};renderer.submit(area);}
+        if(layout.extension){view.center_x+=layout.extension;view.viewport_width=layout.logical_width;view.lod_width=320;}
+        // Vert+ (portrait): same focal length, rows added above and below.
+        if(layout.extension_y){view.center_y+=layout.extension_y;view.viewport_height=layout.logical_height;view.lod_width=320;}
         ModelView sky_view;sky_view.rotation=view.rotation;sky_view.focal=view.focal;sky_view.center_x=view.center_x;sky_view.center_y=view.center_y;
-        sky_view.clip_planes=course_clip_planes(view);draw_sky(renderer,sky,sky_view);
+        sky_view.clip_planes=course_clip_planes(view);draw_sky(renderer,sky,sky_view,layout.logical_width,layout.logical_height);
         ModelDrawQueue queue;append_road(queue,course,view);
         for(unsigned i=0;i<count;++i){if(i==followed_car && in_car)continue;
             append_race_car(queue,assets[i].model,cars[i].phys,poses[i],view,i==followed_car && !orbit,textures[i]);}
@@ -432,7 +447,9 @@ RaceAction run_race(Platform& platform,const std::filesystem::path& data,const R
         auto music_pcm=music.render(44100/rate);platform.queue_music(music_pcm);
         if(options.observe_music)options.observe_music(frame,music_pcm);
         if(options.observe_audio)options.observe_audio(frame,pcm);
-        auto image=renderer.read_display(0,0,320,240);platform.present(image);
+        renderer.set_anchor(ScreenAnchor::Left);renderer.set_vertical_anchor(VerticalAnchor::Top);
+        Image display_frame;if(layout.target)renderer.read_target(target_frame);else display_frame=renderer.read_display(0,0,320,240);
+        const Image& image=layout.target?target_frame:display_frame;platform.present(image,layout.display_aspect);
         if(options.practice_timing)options.practice_timing->countdown_frames=timing.countdown_frames();
         if(options.observe)options.observe(frame,player,image);
         if(options.observe_cars)options.observe_cars(frame,cars);

@@ -29,7 +29,11 @@ public:
     Platform& operator=(const Platform&) = delete;
     bool poll();
     PadState pad(unsigned player = 0) const;
-    void present(const Image& image);
+    // display_aspect: shape of the picture on screen. Menus and the original
+    // PS1 frames are 4:3 (pillarboxed); a widescreen race frame passes its own.
+    void present(const Image& image, double display_aspect = 4.0 / 3.0);
+    // Current drawable size of the window in pixels.
+    std::pair<int,int> output_size() const;
     void queue_audio(std::span<const std::int16_t> stereo_pcm);
     void queue_music(std::span<const std::int16_t> stereo_pcm);
     void clear_music() noexcept;
@@ -75,6 +79,7 @@ private:
     std::array<int,2> gamepad_slots_{0,1};
     std::array<bool, SDL_SCANCODE_COUNT> keys_{};
     int width_{}, height_{};
+    double display_aspect_{4.0 / 3.0};
     std::vector<std::uint32_t> frame_; // last presented framebuffer, for save_frame
     bool running_{true};
     bool focused_{true};

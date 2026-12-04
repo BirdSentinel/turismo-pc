@@ -506,7 +506,7 @@ ModelDrawStats append_road(ModelDrawQueue& queue,const RaceCourseAssets& assets,
         LongVector delta;
         for(unsigned j=0;j<3;++j)delta[j]=object.position[j]-view.position[j];
         const auto& lods=assets.models.at(object.model);
-        auto level=select_scene_lod(lods,delta,object.size,view.focal,view.viewport_width);
+        auto level=select_scene_lod(lods,delta,object.size,view.focal,view.detail_width());
         if(level<0 || lods[level].mesh_index<0)continue;
         auto mesh=decode_scene_mesh(assets,assets.scene_meshes.at(lods[level].mesh_index));
         if(view.billboards)append_course_billboards(mesh,assets,assets.scene_meshes.at(lods[level].mesh_index),yaw,false);

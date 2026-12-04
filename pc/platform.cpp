@@ -70,7 +70,9 @@ void Platform::open_audio() {
 Platform::~Platform() { release(); }
 void Platform::update_title() {
     if (!window_) return;
-    auto text = title_ + (geometry_mode() == GeometryMode::Fixed ? " [geometry: fixed, F9]" : " [geometry: PS1, F9]");
+    auto text = title_ + (geometry_mode() == GeometryMode::Fixed ? " [geometry: fixed, F9]" : " [geometry: PS1, F9]") +
+        " [race resolution: " + race_resolution_name(race_resolution()) + ", F10]" +
+        " [race aspect: " + aspect_mode_name(aspect_mode()) + ", F11]";
     SDL_SetWindowTitle(window_, text.c_str());
 }
 void Platform::release() {
@@ -122,6 +124,20 @@ bool Platform::poll() {
                 save_render_settings();
                 update_title();
                 SDL_Log("Geometry mode: %s", geometry_mode_name(mode));
+            }
+            // F10: race resolution PS1 (320x240) <-> native window resolution.
+            // F11: race aspect 4:3 <-> widescreen (Hor+). Both saved.
+            if (event.key.down && !event.key.repeat && event.key.scancode == SDL_SCANCODE_F10) {
+                auto lines = toggle_race_resolution();
+                save_render_settings();
+                update_title();
+                SDL_Log("Race resolution: %s", race_resolution_name(lines).c_str());
+            }
+            if (event.key.down && !event.key.repeat && event.key.scancode == SDL_SCANCODE_F11) {
+                auto mode = toggle_aspect_mode();
+                save_render_settings();
+                update_title();
+                SDL_Log("Race aspect: %s", aspect_mode_name(mode));
             }
             break;
         case SDL_EVENT_WINDOW_FOCUS_LOST: keys_.fill(false);focused_=false;stop_rumble();break;
@@ -211,10 +227,17 @@ PadState Platform::pad(unsigned player) const {
     }
     return state;
 }
-void Platform::present(const Image& image) {
+std::pair<int,int> Platform::output_size() const {
+    int w = 0, h = 0;
+    checked(SDL_GetCurrentRenderOutputSize(renderer_, &w, &h));
+    return {w, h};
+}
+void Platform::present(const Image& image, double display_aspect) {
     if (image.width <= 0 || image.height <= 0 ||
-        image.pixels.size() != std::size_t(image.width) * image.height)
+        image.pixels.size() != std::size_t(image.width) * image.height ||
+        !(display_aspect > 0.1 && display_aspect < 10))
         throw std::runtime_error("Invalid framebuffer");
+    display_aspect_ = display_aspect;
     if (width_ != image.width || height_ != image.height) {
         SDL_DestroyTexture(texture_);
         texture_ = nullptr;
@@ -236,13 +259,15 @@ void Platform::present(const Image& image) {
 }
 // The PS1 always showed its framebuffer as a 4:3 TV picture, whatever the
 // display mode (256/320/368/512/640 wide, 240 or 480 lines). Fit that 4:3
-// picture into the window, centered, with black bars around it.
+// picture (or a widescreen race frame's own aspect) into the window,
+// centered, with black bars around it.
 SDL_FRect Platform::display_rect() const {
     int out_w = 0, out_h = 0;
     checked(SDL_GetCurrentRenderOutputSize(renderer_, &out_w, &out_h));
+    const float aspect = float(display_aspect_);
     float w = float(out_w), h = float(out_h);
-    if (w * 3.0f > h * 4.0f) w = h * 4.0f / 3.0f;
-    else h = w * 3.0f / 4.0f;
+    if (w > h * aspect) w = h * aspect;
+    else h = w / aspect;
     w = SDL_floorf(w);
     h = SDL_floorf(h);
     return {SDL_floorf((float(out_w) - w) * 0.5f), SDL_floorf((float(out_h) - h) * 0.5f), w, h};

@@ -49,13 +49,13 @@ void update_race_car_pose(RaceCarPose& out,CarSlot& slot,const CarModel& model){
     }
 }
 unsigned race_environment_level(const RaceCarPose& pose,const CourseView& camera){
-    if(camera.focal<=0 || camera.viewport_width<=0)throw std::invalid_argument("Invalid reflection projection");
+    if(camera.focal<=0 || camera.detail_width()<=0)throw std::invalid_argument("Invalid reflection projection");
     std::array<std::int64_t,3> distance;
     for(unsigned i=0;i<3;++i)distance[i]=std::abs(std::int64_t(pose.position[i])-camera.position[i]);
     std::sort(distance.begin(),distance.end(),std::greater<>());
     auto approximate=(distance[0]+(distance[1]>>1)+(distance[2]>>2))>>8;
     // car_body_render consumes camera_set_frustum's squared Q12 scale.
-    const auto scale=std::int64_t(camera.focal)*8192/camera.viewport_width;
+    const auto scale=std::int64_t(camera.focal)*8192/camera.detail_width();
     const auto denominator=((((scale*scale)>>12)*16)>>8)*10;
     if(!denominator)return 0;
     const auto q=(approximate*4096)/denominator;
@@ -63,8 +63,8 @@ unsigned race_environment_level(const RaceCarPose& pose,const CourseView& camera
     return static_cast<unsigned>(std::clamp<std::int64_t>(((80-((q*80)>>12))*fade)>>12,0,64));
 }
 RaceCarDetail select_race_car_detail(const CarModel& model,const RaceCarPose& pose,const CourseView& camera,bool followed){
-    if(camera.focal<=0 || camera.viewport_width<=0)throw std::invalid_argument("Invalid car LOD projection");
-    const auto scale=std::int64_t(camera.focal)*8192/camera.viewport_width,scale_sq=(scale*scale)>>12;
+    if(camera.focal<=0 || camera.detail_width()<=0)throw std::invalid_argument("Invalid car LOD projection");
+    const auto scale=std::int64_t(camera.focal)*8192/camera.detail_width(),scale_sq=(scale*scale)>>12;
     RaceCarDetail result;if(!scale_sq)return result;
     std::array<std::int64_t,3> magnitude;std::uint32_t sum=0;
     for(unsigned i=0;i<3;++i){
