@@ -1,0 +1,5 @@
+/build/
+/generated/
+/vendor/
+/test-output/
+__pycache__/
