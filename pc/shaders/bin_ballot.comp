@@ -1,0 +1,51 @@
+#version 460
+#extension GL_GOOGLE_include_directive : require
+#extension GL_KHR_shader_subgroup_basic : require
+#extension GL_KHR_shader_subgroup_ballot : require
+// Binning with subgroup ballots: same output as bin.comp (each 32x32 tile
+// lists, in submission order, the commands whose bounds touch it), but the
+// in-order compaction costs two barriers per 256 commands instead of 17.
+#include "common.glsl"
+layout(local_size_x = 256) in;
+
+layout(push_constant) uniform Push {
+    uint64_t bounds; // ivec4 x0, y0, x1, y1 per command
+    uint64_t bins;
+    uint64_t offsets;
+    uint count;
+    int origin_x, origin_y, region_w, region_h;
+    int bins_x, pad0, pad1;
+} pc;
+
+shared uint subgroup_counts[256];
+
+void main() {
+    Bounds B = Bounds(pc.bounds);
+    Uints bins = Uints(pc.bins), offsets = Uints(pc.offsets);
+    uint bin = gl_WorkGroupID.y * uint(pc.bins_x) + gl_WorkGroupID.x, lane = gl_LocalInvocationID.x;
+    int bx = int(gl_WorkGroupID.x), by = int(gl_WorkGroupID.y);
+    int rx0 = pc.origin_x + bx * 32, ry0 = pc.origin_y + by * 32;
+    int rx1 = min(rx0 + 31, pc.origin_x + pc.region_w - 1), ry1 = min(ry0 + 31, pc.origin_y + pc.region_h - 1);
+    uint out_index = offsets.v[bin];
+    for (uint first = 0u; first < pc.count; first += 256u) {
+        uint i = first + lane;
+        bool flag = false;
+        if (i < pc.count) {
+            ivec4 b = B.b[i];
+            flag = b.x <= rx1 && b.z >= rx0 && b.y <= ry1 && b.w >= ry0;
+        }
+        uvec4 ballot = subgroupBallot(flag);
+        uint before = subgroupBallotExclusiveBitCount(ballot);
+        if (subgroupElect()) subgroup_counts[gl_SubgroupID] = subgroupBallotBitCount(ballot);
+        barrier();
+        uint prefix = 0u, total = 0u;
+        for (uint s = 0u; s < gl_NumSubgroups; ++s) {
+            uint n = subgroup_counts[s];
+            prefix += s < gl_SubgroupID ? n : 0u;
+            total += n;
+        }
+        if (flag) bins.v[out_index + prefix + before] = i;
+        out_index += total;
+        barrier();
+    }
+}

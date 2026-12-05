@@ -1,4 +1,5 @@
 #include "options_screen.hpp"
+#include "render_settings.hpp"
 #include "race.hpp"
 #include "save_game.hpp"
 #include "title.hpp"
@@ -54,6 +55,13 @@ int main(int argc,char** argv){try{
     race.observe_camera=[](unsigned,const CourseView&,unsigned preset,bool){check(preset==1,"Saved camera preset ignored");};
     check(run_race(platform,argv[1],request,race)==RaceAction::FrameLimit,"Options race handoff");
     race.show_map=true;race.observe=[&](unsigned,const CarSlot&,const Image& image){with_map=image;};run_race(platform,argv[1],request,race);
+    {   // Race pause menu shows the PC Options row before Exit.
+        RaceOptions paused=race;paused.max_frames=8;Image pause_frame;
+        paused.before_frame=[&](unsigned f){if(f==2 || f==3)key(SDL_SCANCODE_RETURN,f==2);if(f==4 || f==5)key(SDL_SCANCODE_DOWN,f==4);};
+        paused.observe=[&](unsigned f,const CarSlot&,const Image& image){if(f==7)pause_frame=image;};
+        check(run_race(platform,argv[1],request,paused)==RaceAction::FrameLimit && !pause_frame.pixels.empty(),"Pause Options race");
+        platform.save_frame(std::filesystem::path(argv[2])/"race-pause-options.bmp");
+    }
     bool changed_map=false;for(unsigned y=160;y<240;++y)for(unsigned x=0;x<96;++x)changed_map|=no_map.pixels[y*320+x]!=with_map.pixels[y*320+x];
     check(changed_map,"Map visibility setting has no rendered effect");
     title_options.before_frame={};title_options.max_frames=2;
@@ -61,7 +69,7 @@ int main(int argc,char** argv){try{
     previous=SDL_SCANCODE_UNKNOWN;options.max_frames=40;
     options.before_frame=[&](unsigned f){if(previous!=SDL_SCANCODE_UNKNOWN){key(previous,false);previous=SDL_SCANCODE_UNKNOWN;}
         SDL_Scancode code=SDL_SCANCODE_UNKNOWN;
-        if(f==2 || f==4)code=SDL_SCANCODE_RIGHT;
+        if(f==2)code=SDL_SCANCODE_LEFT; // wraps to Controller Configuration (last page)
         if(f==6 || f==14)code=SDL_SCANCODE_X;
         if(f==8 || f==10 || f==12)code=SDL_SCANCODE_DOWN;
         if(f==16)code=SDL_SCANCODE_C;
@@ -72,6 +80,31 @@ int main(int argc,char** argv){try{
     check(settings.controllers.profile(0)[4]==13 && settings.controllers.profile(0)[9]==14,"Controller page did not swap accelerator/handbrake");
     check(GameOptions(state).controllers.profile(0)[4]==13 && GameOptions(state).controllers.profile(1)[4]==14,"Controller page save state/player independence");
     key(SDL_SCANCODE_V,false);platform.poll();
+    {   // Configuration 3 (graphics): RIGHT twice from Configuration 1, edit rows with LEFT/RIGHT.
+        previous=SDL_SCANCODE_UNKNOWN;options.max_frames=40;
+        options.before_frame=[&](unsigned f){if(previous!=SDL_SCANCODE_UNKNOWN){key(previous,false);previous=SDL_SCANCODE_UNKNOWN;}
+            SDL_Scancode code=SDL_SCANCODE_UNKNOWN;
+            if(f==2 || f==4 || f==10 || f==16)code=SDL_SCANCODE_RIGHT;
+            if(f==6)code=SDL_SCANCODE_X;
+            if(f==8 || f==12 || f==14 || f==18 || f==20 || f==22)code=SDL_SCANCODE_DOWN;
+            if(f==24)code=SDL_SCANCODE_LEFT;
+            if(f==26 || f==28)code=SDL_SCANCODE_V;
+            if(code!=SDL_SCANCODE_UNKNOWN){key(code,true);previous=code;}};
+        options.observe=[&](unsigned f,unsigned page,unsigned row,bool editing,const Image&){
+            if(f==5)check(page==3 && !editing,"Configuration 3 follows Configuration 2");
+            if(f==25){check(page==3 && row==6 && editing,"Configuration 3 navigation");platform.save_frame(std::filesystem::path(argv[2])/"options-graphics.bmp");}};
+        set_vsync_enabled(true);
+        check(run_options_screen(platform,argv[1],settings,options)==OptionsAction::Back,"Configuration 3 exit");
+        check(geometry_mode()==GeometryMode::Fixed && aspect_mode()==AspectMode::Wide && !vsync_enabled() && race_resolution()==240 && frame_rate_mode()==FrameRateMode::Locked,"Configuration 3 did not apply graphics settings");
+        // Pause-menu entry: the page alone, already editing; Triangle returns.
+        options.before_frame=[&](unsigned f){if(previous!=SDL_SCANCODE_UNKNOWN){key(previous,false);previous=SDL_SCANCODE_UNKNOWN;}
+            SDL_Scancode code=f==2 || f==4?SDL_SCANCODE_DOWN:f==6?SDL_SCANCODE_RIGHT:f==8?SDL_SCANCODE_V:SDL_SCANCODE_UNKNOWN;
+            if(code!=SDL_SCANCODE_UNKNOWN){key(code,true);previous=code;}};
+        options.observe=[&](unsigned f,unsigned page,unsigned row,bool editing,const Image&){if(f==7){check(page==3 && row==2 && editing,"Pause graphics page");platform.save_frame(std::filesystem::path(argv[2])/"options-graphics-pause.bmp");}};
+        check(run_graphics_options_screen(platform,argv[1],options)==OptionsAction::Back && race_resolution()==480,"Pause graphics page edit/exit");
+        set_geometry_mode(GeometryMode::Ps1);set_aspect_mode(AspectMode::Original);set_vsync_enabled(true);set_race_resolution(240);
+        key(SDL_SCANCODE_V,false);platform.poll();
+    }
     SDL_VirtualJoystickDesc desc{};desc.version=sizeof(desc);desc.type=SDL_JOYSTICK_TYPE_GAMEPAD;
     desc.naxes=SDL_GAMEPAD_AXIS_COUNT;desc.nbuttons=SDL_GAMEPAD_BUTTON_COUNT;desc.axis_mask=(1u<<SDL_GAMEPAD_AXIS_COUNT)-1;desc.button_mask=(1u<<SDL_GAMEPAD_BUTTON_COUNT)-1;desc.name="Options controller";
     auto id=SDL_AttachVirtualJoystick(&desc);check(id!=0,"Attach options controller");auto* stick=SDL_OpenJoystick(id);check(stick!=nullptr,"Open options controller");platform.poll();

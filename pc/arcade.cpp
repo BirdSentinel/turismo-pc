@@ -221,14 +221,14 @@ ArcadeAction run_arcade(Platform& platform,const std::filesystem::path& data,con
         const std::uint32_t clear[]={0x60000000,0,0x00f00140};
         renderer.submit(clear);
         stack.draw([&](auto& screen,int x,int y,bool){render_screen(drawing,screen,x,y);});
-        auto image=renderer.read_display(0,0,320,240);platform.present(image);
+        platform.present_display(renderer,0,0,320,240);Image image;auto shown=[&]()->const Image&{if(image.pixels.empty())image=renderer.read_display(0,0,320,240);return image;};
         auto* screen=stack.context.screens[stack.context.depth];
         int cursor=screen==&g_gtos_course_select_screen?(g_gtos_menu_cmd_mode==6?g_gtos_course_list_hifi_west.selected:g_gtos_course_list_normal_west.selected):
             screen==&k_gtos_clear_info_screen_desc?clear_information_selection[0]:
             screen==&g_gtos_machine_select_screen?g_gtos_machine_select_list.selected:
             screen==&g_gtos_maker_select_screen?g_gtos_maker_scroll_menu_us.selected:
             screen==&g_gtos_arcade_difficulty_screen?g_gtos_arcade_difficulty_menu.selected:g_gtos_quick_arcade_menu.selected;
-        if(options.observe) options.observe(frame,stack.context.depth,cursor,image);
+        if(options.observe) options.observe(frame,stack.context.depth,cursor,shown());
         if(options.max_frames && frame>=options.max_frames) return ArcadeAction::FrameLimit;
         if(!options.fast) {
             deadline+=16683333;auto now=SDL_GetTicksNS();

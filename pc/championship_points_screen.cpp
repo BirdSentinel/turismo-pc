@@ -24,8 +24,8 @@ ChampionshipPointsAction run_championship_points_screen(Platform& platform,const
             if(sequence.prompt()){bmp_font_select(2);bmp_font_draw_string(16,256-drawing.font.width(2,next),209,next);}});
         auto pcm=audio.frame(),second=audio.frame();pcm.insert(pcm.end(),second.begin(),second.end());
         if(platform.queued_audio_frames()>4410)platform.clear_effects();platform.queue_audio(pcm);
-        auto image=renderer.read_display(0,0,320,240);platform.present(image);
-        if(options.observe)options.observe(frame,sequence,image);
+        platform.present_display(renderer,0,0,320,240);Image image;auto shown=[&]()->const Image&{if(image.pixels.empty())image=renderer.read_display(0,0,320,240);return image;};
+        if(options.observe)options.observe(frame,sequence,shown());
         if(step.action==ChampionshipFinishAction::Next)return ChampionshipPointsAction::Next;
         if(options.max_frames && frame>=options.max_frames)return ChampionshipPointsAction::FrameLimit;
         if(!options.fast){deadline+=33366666;auto now=SDL_GetTicksNS();if(deadline>now)SDL_DelayNS(deadline-now);else deadline=now;}

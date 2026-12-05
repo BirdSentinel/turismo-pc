@@ -58,8 +58,8 @@ MovieAction run_ending_movie(Platform& platform,const std::filesystem::path& dat
             renderer.submit(quad);
         }else if(number)--show_delay;
         for(auto it=credits.text.rbegin();it!=credits.text.rend();++it)font.draw(it->font,it->x,it->y,it->text,it->color);
-        auto display=renderer.read_display(0,0,640,480);platform.present(display);
-        if(options.observe)options.observe(tick,number,credits,display);
+        platform.present_display(renderer,0,0,640,480);Image display;auto shown=[&]()->const Image&{if(display.pixels.empty())display=renderer.read_display(0,0,640,480);return display;};
+        if(options.observe)options.observe(tick,number,credits,shown());
         if(credits.done)return skipped?MovieAction::Skipped:MovieAction::Finished;
         if(options.max_ticks && tick>=options.max_ticks)return MovieAction::TickLimit;
         if(!options.fast){deadline+=33366667;auto now=SDL_GetTicksNS();if(deadline>now)SDL_DelayNS(deadline-now);else deadline=now;}

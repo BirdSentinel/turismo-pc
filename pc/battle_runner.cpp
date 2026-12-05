@@ -1,5 +1,7 @@
 #include "race_vibration.hpp"
 #include "battle_runner.hpp"
+#include "frame_interpolation.hpp"
+#include "render_settings.hpp"
 #include "player_engine_audio.hpp"
 #include "race_music.hpp"
 #include "music_shuffle.hpp"
@@ -38,7 +40,20 @@ RaceAction run_battle_race(Platform& platform,const std::filesystem::path& data,
     auto deadline=SDL_GetTicksNS();
     std::array<std::uint16_t,2> previous{platform.pad(0).buttons,platform.pad(1).buttons};
     std::array<SDL_JoystickID,2> controller_ids{platform.gamepad_id(0),platform.gamepad_id(1)};
-    for(unsigned frame=1;;++frame){
+    // Unlocked frame rate: the race keeps its 30 Hz tick (logic, audio and
+    // input), frames in between are drawn interpolated (see race.cpp).
+    FixedTickClock clock(30);bool was_unlocked=false;unsigned frame=0;
+    for(;;){
+      const bool unlocked=frame_rate_mode()==FrameRateMode::Unlocked && !options.fast;
+      if(unlocked!=was_unlocked){clock.reset();deadline=SDL_GetTicksNS();was_unlocked=unlocked;}
+      const unsigned ticks=unlocked?clock.due():1;
+      if(!ticks){
+          if(!platform.poll())return leave(RaceAction::Closed);
+          platform.present_display(race.render_frame(&pause,frame,clock.alpha()),0,0,320,240);
+          clock.wait_frame(frame_rate_limit());continue;
+      }
+      for(unsigned tick=0;tick<ticks;++tick){
+        ++frame;race.begin_tick();
         if(options.before_frame)options.before_frame(frame);
         if(!platform.poll())return leave(RaceAction::Closed);
         std::array<PadState,2> pads{platform.pad(0),platform.pad(1)};
@@ -90,10 +105,12 @@ RaceAction run_battle_race(Platform& platform,const std::filesystem::path& data,
         auto music_pcm=music.render(1470);platform.queue_music(music_pcm);
         if(options.observe_music)options.observe_music(frame,music_pcm);
         if(options.observe_audio)options.observe_audio(frame,pcm);
-        auto image=race.render(&pause,frame);platform.present(image);
-        if(options.observe)options.observe(frame,race,image,pause.active());
-        if(options.max_frames && frame>=options.max_frames)return leave(RaceAction::FrameLimit);
-        if(!options.fast){deadline+=1000000000ull/30;auto now=SDL_GetTicksNS();if(deadline>now)SDL_DelayNS(deadline-now);else deadline=now;}
+      }
+      auto& shown=race.render_frame(&pause,frame,unlocked?clock.alpha():1.0);platform.present_display(shown,0,0,320,240);
+      if(options.observe)options.observe(frame,race,shown.read_display(0,0,320,240),pause.active());
+      if(options.max_frames && frame>=options.max_frames)return leave(RaceAction::FrameLimit);
+      if(unlocked)clock.wait_frame(frame_rate_limit());
+      else if(!options.fast){deadline+=1000000000ull/30;auto now=SDL_GetTicksNS();if(deadline>now)SDL_DelayNS(deadline-now);else deadline=now;}
     }
 }
 }

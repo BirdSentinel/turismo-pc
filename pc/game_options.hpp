@@ -2,6 +2,7 @@
 #include "formats.hpp"
 #include "controller_profiles.hpp"
 #include <array>
+#include <filesystem>
 #include <span>
 namespace turismo {
 struct OptionChange {std::vector<unsigned> sounds;bool volume_changed=false;};
@@ -28,4 +29,12 @@ private:
     std::array<std::uint8_t,byte_count> bytes_;
     OptionChange edit(unsigned row,std::uint16_t pressed,std::uint16_t repeated,bool view);
 };
+// PC extension: the Options block and both controller profiles persist in
+// their own small file (options.dat beside the game save), so settings and
+// button remaps survive restarts without a memory-card save. The file wins
+// over the copy inside a loaded game save.
+inline constexpr unsigned options_file_bytes=GameOptions::byte_count+2*ControllerProfiles::profile_size;
+// A missing file returns false; a malformed file throws without changing state.
+bool load_options_file(const std::filesystem::path&,std::span<std::uint8_t> state);
+void write_options_file(const std::filesystem::path&,std::span<const std::uint8_t> state);
 }

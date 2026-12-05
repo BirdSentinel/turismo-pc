@@ -127,13 +127,13 @@ TradeScreenAction run_simulation_trade_screen(Platform& platform,const std::file
         }
         font.amount(0,310,416,game.credits());
         if(game.current_car()>=0)font.draw(0,400,416,db.model_name(game.car(game.current_car())));
-        auto image=gpu.read_display(0,0,640,480);platform.present(image);
+        platform.present_display(gpu,0,0,640,480);Image image;auto shown=[&]()->const Image&{if(image.pixels.empty())image=gpu.read_display(0,0,640,480);return image;};
         auto pcm=audio.frame();if(platform.queued_audio_frames()>4410)platform.clear_effects();platform.queue_audio(pcm);
         if(options.observe_audio)options.observe_audio(frame,pcm);
         if(options.music){auto song=options.music->render(unsigned(pcm.size()/2));
             if(options.observe_music)options.observe_music(frame,song);
             if(platform.queued_music_frames()>4410)platform.clear_music();platform.queue_music(song);}
-        if(options.observe)options.observe(frame,page,selected,image);
+        if(options.observe)options.observe(frame,page,selected,shown());
         if(options.max_frames && frame>=options.max_frames)return TradeScreenAction::FrameLimit;
         if(!options.fast){deadline+=16666667;auto now=SDL_GetTicksNS();if(deadline>now)SDL_DelayNS(deadline-now);else deadline=now;}
     }

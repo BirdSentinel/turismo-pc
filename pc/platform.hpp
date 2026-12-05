@@ -1,6 +1,8 @@
 #pragma once
 #include "formats.hpp"
 #include "negcon_adapter.hpp"
+#include "gpu.hpp"
+#include "vulkan_renderer.hpp"
 #include <SDL3/SDL.h>
 #include <array>
 #include <span>
@@ -8,6 +10,7 @@
 #include <string>
 
 namespace turismo {
+enum class RendererKind; // render_settings.hpp
 enum PadButton : std::uint16_t {
     Select = 1 << 0, L3 = 1 << 1, R3 = 1 << 2, Start = 1 << 3,
     Up = 1 << 4, Right = 1 << 5, Down = 1 << 6, Left = 1 << 7,
@@ -32,6 +35,14 @@ public:
     // display_aspect: shape of the picture on screen. Menus and the original
     // PS1 frames are 4:3 (pillarboxed); a widescreen race frame passes its own.
     void present(const Image& image, double display_aspect = 4.0 / 3.0);
+    // Presents a renderer's VRAM display area (15-bit, or 24-bit with x in
+    // 16-bit words). With the Vulkan renderer the picture goes from the
+    // graphics card straight to the screen; otherwise it is read back.
+    void present_display(PrimitiveRenderer& renderer, int x, int y, int width, int height, bool rgb24 = false, double display_aspect = 4.0 / 3.0);
+    // Presents a renderer's output target (native-resolution/widescreen race).
+    void present_target(PrimitiveRenderer& renderer, double display_aspect);
+    // True while frames are presented through Vulkan.
+    bool vulkan() const noexcept { return vulkan_ != nullptr; }
     // Current drawable size of the window in pixels.
     std::pair<int,int> output_size() const;
     void queue_audio(std::span<const std::int16_t> stereo_pcm);
@@ -64,14 +75,33 @@ private:
     void release();
     SDL_FRect display_rect() const;
     void redraw();
+    void create_window(bool vulkan);
+    void destroy_window() noexcept;
+    void switch_renderer();
+    void present_source(const PresentSource&, double display_aspect);
+    std::pair<int,int> window_pixels() const;
 public:
-    // Re-applies the window title with the current geometry mode suffix.
+    // Re-applies the window title with the current graphics settings.
     void update_title();
+    // Graphics settings (Options > Configuration 3, also reachable from the
+    // race pause menu). Each applies live and is saved to graphics.cfg.
+    // set_renderer falls back to software when Vulkan is unavailable, so
+    // read renderer_kind() afterwards for the effective renderer.
+    RendererKind active_renderer() const;
+    void set_renderer(RendererKind);
+    void set_vsync(bool);
+    void set_fullscreen(bool); // off = resizable window
+    // Saves graphics.cfg and refreshes the title after a geometry,
+    // resolution, aspect or frame-rate change (those apply on the next frame).
+    void graphics_settings_changed();
 private:
     std::string title_;
     SDL_Window* window_{};
     SDL_Renderer* renderer_{};
     SDL_Texture* texture_{};
+    std::unique_ptr<VulkanRenderer> vulkan_;
+    PresentSource last_source_{};   // Vulkan: what the window shows
+    Image presented_;               // Vulkan: last CPU image presented
     SDL_AudioStream* audio_{};
     SDL_AudioStream* music_{};
     std::array<SDL_Gamepad*, 2> gamepads_{};

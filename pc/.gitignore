@@ -1,4 +1,5 @@
 /build/
+/build-prof/
 /generated/
 /vendor/
 /test-output/

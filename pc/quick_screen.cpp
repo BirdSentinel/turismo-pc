@@ -76,10 +76,10 @@ QuickScreenResult run_quick_screen(Platform& platform,const std::filesystem::pat
         if(platform.queued_music_frames()>4410)platform.clear_music();platform.queue_music(music_pcm);
         if(options.observe_music)options.observe_music(frame,music_pcm);
         if(options.observe_audio)options.observe_audio(frame,pcm);
-        auto image=renderer.read_display(0,0,320,240);platform.present(image);
-        if(options.observe)options.observe(frame,menu.state(),image);
-        if(grid && options.observe_grid)options.observe_grid(frame,grid->selected(),image);
-        if(rankings && options.observe_rankings)options.observe_rankings(frame,rankings->course(),image);
+        platform.present_display(renderer,0,0,320,240);Image image;auto shown=[&]()->const Image&{if(image.pixels.empty())image=renderer.read_display(0,0,320,240);return image;};
+        if(options.observe)options.observe(frame,menu.state(),shown());
+        if(grid && options.observe_grid)options.observe_grid(frame,grid->selected(),shown());
+        if(rankings && options.observe_rankings)options.observe_rankings(frame,rankings->course(),shown());
         if(time_records && options.observe_time_records)options.observe_time_records(frame,time_records->course(),image);
         if(speed_records && options.observe_speed_records)options.observe_speed_records(frame,speed_records->center_row(),image);
         if(step.action!=QuickAction::None)return {QuickScreenStatus::Command,step.action};

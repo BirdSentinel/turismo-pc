@@ -13,6 +13,12 @@ std::atomic<GeometryMode> mode{GeometryMode::Ps1};
 std::atomic<int> resolution{240};
 std::atomic<int> last_enhanced_resolution{0};
 std::atomic<AspectMode> aspect{AspectMode::Original};
+std::atomic<RendererKind> renderer{RendererKind::Vulkan};
+std::atomic<FrameRateMode> frame_rate{FrameRateMode::Locked};
+std::atomic<bool> vsync{true};
+std::atomic<bool> fullscreen{true};
+std::atomic<int> fps_limit{0};
+std::atomic<int> draw_distance{0};
 std::filesystem::path settings_path;
 constexpr int minimum_lines=240,maximum_lines=4320;
 std::string trim(std::string text){
@@ -58,6 +64,19 @@ bool parse_race_resolution(std::string_view text,int& out) noexcept {
     if(error!=std::errc{} || end!=value.data()+value.size() || lines<minimum_lines || lines>maximum_lines)return false;
     out=lines;return true;
 }
+RendererKind renderer_kind() noexcept {return renderer.load(std::memory_order_relaxed);}
+void set_renderer_kind(RendererKind value) noexcept {renderer.store(value,std::memory_order_relaxed);}
+RendererKind toggle_renderer_kind() noexcept {
+    auto next=renderer_kind()==RendererKind::Vulkan?RendererKind::Software:RendererKind::Vulkan;
+    set_renderer_kind(next);return next;
+}
+const char* renderer_kind_name(RendererKind value) noexcept {return value==RendererKind::Software?"software":"vulkan";}
+bool parse_renderer_kind(std::string_view text,RendererKind& out) noexcept {
+    auto value=lower(trim(std::string(text)));
+    if(value=="vulkan" || value=="gpu" || value=="hardware"){out=RendererKind::Vulkan;return true;}
+    if(value=="software" || value=="cpu"){out=RendererKind::Software;return true;}
+    return false;
+}
 AspectMode aspect_mode() noexcept {return aspect.load(std::memory_order_relaxed);}
 void set_aspect_mode(AspectMode value) noexcept {aspect.store(value,std::memory_order_relaxed);}
 AspectMode toggle_aspect_mode() noexcept {
@@ -71,6 +90,34 @@ bool parse_aspect_mode(std::string_view text,AspectMode& out) noexcept {
     if(value=="wide" || value=="window" || value=="hor+" || value=="widescreen"){out=AspectMode::Wide;return true;}
     return false;
 }
+FrameRateMode frame_rate_mode() noexcept {return frame_rate.load(std::memory_order_relaxed);}
+void set_frame_rate_mode(FrameRateMode value) noexcept {frame_rate.store(value,std::memory_order_relaxed);}
+FrameRateMode toggle_frame_rate_mode() noexcept {
+    auto next=frame_rate_mode()==FrameRateMode::Locked?FrameRateMode::Unlocked:FrameRateMode::Locked;
+    set_frame_rate_mode(next);return next;
+}
+const char* frame_rate_mode_name(FrameRateMode value) noexcept {return value==FrameRateMode::Unlocked?"unlocked":"locked";}
+bool parse_frame_rate_mode(std::string_view text,FrameRateMode& out) noexcept {
+    auto value=lower(trim(std::string(text)));
+    if(value=="locked" || value=="original" || value=="ps1"){out=FrameRateMode::Locked;return true;}
+    if(value=="unlocked" || value=="high" || value=="interpolated"){out=FrameRateMode::Unlocked;return true;}
+    return false;
+}
+bool vsync_enabled() noexcept {return vsync.load(std::memory_order_relaxed);}
+void set_vsync_enabled(bool value) noexcept {vsync.store(value,std::memory_order_relaxed);}
+bool toggle_vsync() noexcept {const bool next=!vsync_enabled();set_vsync_enabled(next);return next;}
+bool fullscreen_enabled() noexcept {return fullscreen.load(std::memory_order_relaxed);}
+void set_fullscreen_enabled(bool value) noexcept {fullscreen.store(value,std::memory_order_relaxed);}
+bool render_settings_file_active() noexcept {return !settings_path.empty();}
+int draw_distance_setting() noexcept {return draw_distance.load(std::memory_order_relaxed);}
+void set_draw_distance_setting(int value) noexcept {draw_distance.store(std::clamp(value,0,8),std::memory_order_relaxed);}
+int race_draw_distance(int output_height) noexcept {
+    if(race_resolution()==minimum_lines)return 1; // PS1 resolution: original distances
+    if(const int fixed=draw_distance_setting())return fixed;
+    return std::clamp((output_height+120)/240,2,4);
+}
+int frame_rate_limit() noexcept {return fps_limit.load(std::memory_order_relaxed);}
+void set_frame_rate_limit(int value) noexcept {fps_limit.store(std::clamp(value,0,1000),std::memory_order_relaxed);}
 RaceFrameLayout race_frame_layout(int window_width,int window_height) noexcept {
     RaceFrameLayout layout;
     window_width=std::max(window_width,1);window_height=std::max(window_height,1);
@@ -117,7 +164,11 @@ void load_render_settings(const std::filesystem::path& path){
         auto where=[&]{return path.string()+":"+std::to_string(number)+": ";};
         if(equals==std::string::npos)throw std::runtime_error(where()+"expected key = value");
         auto key=lower(trim(line.substr(0,equals))),value=line.substr(equals+1);
-        if(key=="geometry"){
+        if(key=="renderer"){
+            RendererKind parsed;
+            if(!parse_renderer_kind(value,parsed))throw std::runtime_error(where()+"renderer must be vulkan or software");
+            set_renderer_kind(parsed);
+        }else if(key=="geometry"){
             GeometryMode parsed;
             if(!parse_geometry_mode(value,parsed))throw std::runtime_error(where()+"geometry must be ps1 or fixed");
             set_geometry_mode(parsed);
@@ -129,6 +180,31 @@ void load_render_settings(const std::filesystem::path& path){
             AspectMode parsed;
             if(!parse_aspect_mode(value,parsed))throw std::runtime_error(where()+"aspect must be 4:3 or wide");
             set_aspect_mode(parsed);
+        }else if(key=="framerate"){
+            FrameRateMode parsed;
+            if(!parse_frame_rate_mode(value,parsed))throw std::runtime_error(where()+"framerate must be locked or unlocked");
+            set_frame_rate_mode(parsed);
+        }else if(key=="vsync"){
+            auto text=lower(trim(value));
+            if(text=="on" || text=="1" || text=="true" || text=="yes")set_vsync_enabled(true);
+            else if(text=="off" || text=="0" || text=="false" || text=="no")set_vsync_enabled(false);
+            else throw std::runtime_error(where()+"vsync must be on or off");
+        }else if(key=="fullscreen"){
+            auto text=lower(trim(value));
+            if(text=="on" || text=="1" || text=="true" || text=="yes")set_fullscreen_enabled(true);
+            else if(text=="off" || text=="0" || text=="false" || text=="no")set_fullscreen_enabled(false);
+            else throw std::runtime_error(where()+"fullscreen must be on or off");
+        }else if(key=="fps_limit"){
+            auto text=trim(value);int parsed=0;auto [end,error]=std::from_chars(text.data(),text.data()+text.size(),parsed);
+            if(error!=std::errc{} || end!=text.data()+text.size() || parsed<0 || parsed>1000)throw std::runtime_error(where()+"fps_limit must be 0..1000");
+            set_frame_rate_limit(parsed);
+        }else if(key=="draw_distance"){
+            auto text=lower(trim(value));int parsed=0;
+            if(text!="auto"){
+                auto [end,error]=std::from_chars(text.data(),text.data()+text.size(),parsed);
+                if(error!=std::errc{} || end!=text.data()+text.size() || parsed<1 || parsed>8)throw std::runtime_error(where()+"draw_distance must be auto or 1..8");
+            }
+            set_draw_distance_setting(parsed);
         }else throw std::runtime_error(where()+"unknown setting '"+key+"'");
     }
 }
@@ -136,7 +212,9 @@ void save_render_settings() noexcept {
     if(settings_path.empty())return;
     try{
         std::ofstream file(settings_path,std::ios::trunc);
-        file<<"# Turismo graphics settings (written by the game; F9/F10/F11 toggle in game).\n"
+        file<<"# Turismo graphics settings (written by the game; Options > Configuration 3 changes them in game).\n"
+              "# renderer = vulkan   everything is drawn on the graphics card (Vulkan)\n"
+              "# renderer = software the original CPU renderer\n"
               "# geometry = ps1      original integer vertices (PS1 wobble, affine textures)\n"
               "# geometry = fixed    sub-pixel vertices, perspective-correct textures\n"
               "# resolution = ps1    races render the original 320x240 frame\n"
@@ -144,9 +222,21 @@ void save_render_settings() noexcept {
               "# resolution = 720    races render 720 lines, scaled to the window\n"
               "# aspect = 4:3        original picture, pillarboxed\n"
               "# aspect = wide       races fill the window (wider view, Hor+); menus stay 4:3\n"
+              "# framerate = locked  original pacing, one picture per game tick (30 fps races)\n"
+              "# framerate = unlocked races draw at the display rate, interpolated; game speed unchanged\n"
+              "# fullscreen = on | off  on: borderless fullscreen at the display resolution (default); off: resizable window\n"
+              "# vsync = on | off    wait for the display refresh (off: unlocked races may exceed it)\n"
+              "# fps_limit = 0       frame cap for unlocked races (0 = none)\n"
+              "# draw_distance = auto  race LOD/draw distance multiplier above PS1 resolution (auto or 1..8)\n"
+              "renderer = "<<renderer_kind_name(renderer_kind())<<"\n"
               "geometry = "<<geometry_mode_name(geometry_mode())<<"\n"
               "resolution = "<<race_resolution_name(race_resolution())<<"\n"
-              "aspect = "<<aspect_mode_name(aspect_mode())<<"\n";
+              "aspect = "<<aspect_mode_name(aspect_mode())<<"\n"
+              "framerate = "<<frame_rate_mode_name(frame_rate_mode())<<"\n"
+              "vsync = "<<(vsync_enabled()?"on":"off")<<"\n"
+              "fullscreen = "<<(fullscreen_enabled()?"on":"off")<<"\n"
+              "fps_limit = "<<frame_rate_limit()<<"\n"
+              "draw_distance = "<<(draw_distance_setting()?std::to_string(draw_distance_setting()):std::string("auto"))<<"\n";
     }catch(...){}
 }
 }

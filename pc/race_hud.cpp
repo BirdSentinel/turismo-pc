@@ -70,7 +70,7 @@ RaceHud::RaceHud(PrimitiveRenderer& renderer,const std::filesystem::path& data):
     for(unsigned i=0;i<2;++i){auto start=menu.begin()+i*5;ghost_settings_[i]=std::string(start,std::find(start,menu.end(),0));}
     renderer_.upload_tim(unpack_gtzip(wheel_icon_tim),0x7c01a0,0x6201a0);
 }
-void RaceHud::draw_pause(unsigned selected,unsigned blink_frame,bool ghost_menu,bool ghost_visible,bool qualifying,PracticePauseMode practice){
+void RaceHud::draw_pause(unsigned selected,unsigned blink_frame,bool ghost_menu,bool ghost_visible,bool qualifying,PracticePauseMode practice,bool options_item){
     // Original US qualifying list is {Continue, Skip Qualify, Exit}.
     std::array<std::string,5> labels;unsigned count=ghost_menu || qualifying?3:2;
     std::array<unsigned,5> offsets={0x6b,qualifying?0x22au:ghost_menu?0xd5u:0xc5u,0xc5};int maximum=0;
@@ -80,12 +80,15 @@ void RaceHud::draw_pause(unsigned selected,unsigned blink_frame,bool ghost_menu,
         if(maximum<int(labels[i].size()))maximum=static_cast<int>(labels[i].size())-1;}
     // Box sizing uses the original base label, before appending Off/On.
     if(ghost_menu)labels[1]+=" "+ghost_settings_[ghost_visible?1:0];
+    // PC extension (RacePause::set_options_menu): Options before the last row.
+    std::array<std::string,6> rows;std::copy_n(labels.begin(),count,rows.begin());
+    if(options_item){rows[count]=rows[count-1];rows[count-1]="Options";++count;maximum=std::max(maximum,6);}
     int width=maximum*9+4,height=count*10+4,x=(320-width)/2,y=(240-height)/2;
     place(ScreenAnchor::Center,VerticalAnchor::Middle);
     const std::uint32_t mode=0xe1000040;renderer_.submit({&mode,1});
     const std::uint32_t background[]={0x62606060u,unsigned(x)|(unsigned(y)<<16),unsigned(width+1)|(unsigned(height+1)<<16)};
     renderer_.submit(background);
-    for(unsigned i=0;i<count;++i)font_.draw(1,x+(width-font_.width(1,labels[i]))/2,y+3+i*10,labels[i],(blink_frame&1)&&i==selected?0x80:0x808080);
+    for(unsigned i=0;i<count;++i)font_.draw(1,x+(width-font_.width(1,rows[i]))/2,y+3+i*10,rows[i],(blink_frame&1)&&i==selected?0x80:0x808080);
 }
 void RaceHud::draw_map(std::span<const CarSlot> cars){
     // US course_map: the course texture already contains the 96x96 map.

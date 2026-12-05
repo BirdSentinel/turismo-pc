@@ -67,11 +67,11 @@ LicenseMenuScreenResult run_license_menu_screen(Platform& platform,const std::fi
         const char* groups[]={"B","A","IA"};
         auto license_title=std::string(text(hud,0x136))+"/"+groups[std::min<unsigned>(state.group,2)]+"-"+std::to_string(state.test+1);
         if(records)records->draw(painter,frame);else {painter.render([&]{draw_menu_header(painter,license_title.c_str(),0,18);native_lic_view_draw(32,0,0,0,255);});menu.retain_scroll_animation(native_lic_view_menu);}
-        auto pcm=audio.frame();if(platform.queued_audio_frames()>4410)platform.clear_audio();platform.queue_audio(pcm);auto image=renderer.read_display(0,0,320,240);platform.present(image);
+        auto pcm=audio.frame();if(platform.queued_audio_frames()>4410)platform.clear_audio();platform.queue_audio(pcm);platform.present_display(renderer,0,0,320,240);Image image;auto shown=[&]()->const Image&{if(image.pixels.empty())image=renderer.read_display(0,0,320,240);return image;};
         auto music_pcm=music.render(static_cast<unsigned>(pcm.size()/2));
         if(platform.queued_music_frames()>4410)platform.clear_music();platform.queue_music(music_pcm);
         if(options.observe_music)options.observe_music(frame,music_pcm);
-        if(records){if(options.observe_records)options.observe_records(frame,*records,image);}else if(options.observe)options.observe(frame,menu,image);
+        if(records){if(options.observe_records)options.observe_records(frame,*records,shown());}else if(options.observe)options.observe(frame,menu,shown());
         if(step.action!=LicenseMenuAction::None)return {LicenseMenuScreenStatus::Command,step.action,step.test};
         if(options.max_frames && frame>=options.max_frames)return {LicenseMenuScreenStatus::FrameLimit};
         if(!options.fast){deadline+=16683333;auto now=SDL_GetTicksNS();if(deadline>now)SDL_DelayNS(deadline-now);else deadline=now;}

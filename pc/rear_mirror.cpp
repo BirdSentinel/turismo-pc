@@ -33,9 +33,11 @@ void draw_rear_mirror(PrimitiveRenderer& output,const SkyAssets& sky,const RaceC
     // The full sky mesh belongs exclusively to the main viewport pass.
     draw_sky_backdrop(renderer,sky,sky_view,mirror.width,mirror.height);
     ModelDrawQueue queue;append_road(queue,course,view);if(cars)cars(queue,view);queue.draw(renderer);
-    std::array<std::uint16_t,RearMirrorView::width*RearMirrorView::height> pixels{};
-    for(int y=2;y<mirror.height-2;++y)for(int x=2;x<mirror.width-2;++x)pixels[y*mirror.width+x]=renderer.pixel(x,y);
-    // Original two black outlines: (0,0)-(109,31), (1,1)-(108,30).
-    output.upload(mirror.x,mirror.y,mirror.width,mirror.height,pixels);
+    // Original two black outlines: (0,0)-(109,31), (1,1)-(108,30), around
+    // the interior copied from the local draw area (on the graphics card
+    // when the renderers run there).
+    const std::array<std::uint16_t,RearMirrorView::width*RearMirrorView::height> black{};
+    output.upload(mirror.x,mirror.y,mirror.width,mirror.height,black);
+    output.copy_vram(renderer,2,2,mirror.width-4,mirror.height-4,mirror.x+2,mirror.y+2);
 }
 }

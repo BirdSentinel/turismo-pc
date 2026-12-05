@@ -1,5 +1,7 @@
 #include "game_options.hpp"
+#include "save_game.hpp"
 #include <algorithm>
+#include <fstream>
 #include <cstring>
 #include <stdexcept>
 extern "C" {
@@ -43,5 +45,33 @@ OptionChange GameOptions::edit(unsigned row,std::uint16_t pressed,std::uint16_t 
     if(view){native_options_g_gtos_opt_view_status_cursor=row;native_options_option_edit_view_status(reinterpret_cast<int>(&input));}
     else {native_options_g_gtos_opt_cfg1_cursor=static_cast<signed char>(row);native_options_option_edit_general(&input);}
     std::memcpy(bytes_.data(),&storage,sizeof(storage));return change;
+}
+}
+namespace turismo {
+namespace {
+constexpr char options_magic[8]={'T','G','T','1','O','P','T','1'};
+static_assert(ControllerProfiles::state_offset==GameOptions::state_offset+GameOptions::byte_count);
+void check_options_state(std::size_t size){if(size<GameOptions::state_offset+options_file_bytes)throw std::invalid_argument("Game state lacks options block");}
+}
+bool load_options_file(const std::filesystem::path& path,std::span<std::uint8_t> state){
+    check_options_state(state.size());
+    if(!std::filesystem::exists(path))return false;
+    std::ifstream file(path,std::ios::binary|std::ios::ate);
+    if(!file || file.tellg()!=std::streamoff(sizeof(options_magic)+options_file_bytes))throw std::runtime_error("Cannot read a complete options file: "+path.string());
+    std::array<std::uint8_t,sizeof(options_magic)+options_file_bytes> bytes{};file.seekg(0);file.read(reinterpret_cast<char*>(bytes.data()),bytes.size());
+    if(!file || !std::equal(std::begin(options_magic),std::end(options_magic),bytes.begin()))throw std::runtime_error("Invalid options file: "+path.string());
+    // Validate on a copy; the option and binding checks throw on bad data.
+    std::vector<std::uint8_t> trial(state.begin(),state.end());
+    std::copy(bytes.begin()+sizeof(options_magic),bytes.end(),trial.begin()+GameOptions::state_offset);
+    GameOptions options(trial);options.battle_laps();
+    for(unsigned player=0;player<2;++player)for(bool analog:{false,true}){PadState pad;pad.analog_steering=analog;options.controllers.map(player,pad);}
+    std::copy(bytes.begin()+sizeof(options_magic),bytes.end(),state.begin()+GameOptions::state_offset);
+    return true;
+}
+void write_options_file(const std::filesystem::path& path,std::span<const std::uint8_t> state){
+    check_options_state(state.size());
+    std::vector<std::uint8_t> bytes(std::begin(options_magic),std::end(options_magic));
+    bytes.insert(bytes.end(),state.begin()+GameOptions::state_offset,state.begin()+GameOptions::state_offset+options_file_bytes);
+    write_file_atomically(path,bytes);
 }
 }

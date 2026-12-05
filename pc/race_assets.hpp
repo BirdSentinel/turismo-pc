@@ -4,6 +4,7 @@
 #include "gpu.hpp"
 #include "car_database.hpp"
 #include <array>
+#include <memory>
 namespace turismo {
 struct RaceRequest {
     ArcadeRaceSelection selection;
@@ -15,6 +16,9 @@ RaceRequest resolve_simulation_time_trial(const SystemData&,const CarDatabase&,c
 struct RaceCarSpecification {CarSettings settings;CarSpecification specification;};
 RaceCarSpecification load_race_car_specification(const CarDatabase&,const RaceRequest&);
 RaceCarSpecification load_garage_car_specification(const CarDatabase&,const RaceRequest&,const CarSettings&);
+struct CourseMeshCache;
+struct RaceCourseAssets;
+std::shared_ptr<CourseMeshCache> make_course_mesh_cache(const RaceCourseAssets&);
 struct RaceCourseAssets {
     Bytes geometry,textures;
     std::array<std::uint16_t,4192> fog{};
@@ -63,6 +67,8 @@ struct RaceCourseAssets {
     struct LineSegment {std::array<std::int32_t,10> words;};
     std::array<std::vector<LineSegment>,7> driving_lines;
     std::size_t line_table{};
+    // Decoded road/scene meshes, filled on first use (course_renderer.cpp).
+    std::shared_ptr<struct CourseMeshCache> mesh_cache;
     RaceCourseAssets(const std::filesystem::path&,unsigned course_id);
     void upload_textures(PrimitiveRenderer&) const;
 };

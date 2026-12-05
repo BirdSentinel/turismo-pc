@@ -56,8 +56,8 @@ ResultMenuAction run_result_menu(Platform& platform,const std::filesystem::path&
         if(platform.queued_music_frames()>4410)platform.clear_music();platform.queue_music(music_pcm);
         if(options.observe_music)options.observe_music(frame,music_pcm);
         if(options.observe_audio)options.observe_audio(frame,pcm);
-        auto image=renderer.read_display(0,0,320,240);platform.present(image);
-        if(options.observe)options.observe(frame,sequence.state(),image);
+        platform.present_display(renderer,0,0,320,240);Image image;auto shown=[&]()->const Image&{if(image.pixels.empty())image=renderer.read_display(0,0,320,240);return image;};
+        if(options.observe)options.observe(frame,sequence.state(),shown());
         if(name_done){if(options.name_entered)options.name_entered(name_entry->name());return ResultMenuAction::Exit;}
         if(step.destination==ResultDestination::Exit)return ResultMenuAction::Exit;
         if(options.max_frames && frame>=options.max_frames)return ResultMenuAction::FrameLimit;

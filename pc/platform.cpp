@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <stdexcept>
 #include <string>
+#include <tuple>
 
 namespace turismo {
 namespace {
@@ -20,15 +21,18 @@ Platform::Platform(const char* title) {
     // usable audio backend can fall back to silence instead of failing here.
     checked(SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD));
     try {
-        // The window is user-resizable but never smaller than 640x480 (2x
-        // the native 320x240 framebuffer). present() letterboxes every
-        // framebuffer size to the window, keeping its aspect ratio.
-        checked(SDL_CreateWindowAndRenderer(title, minimum_window_width, minimum_window_height,
-                                            SDL_WINDOW_RESIZABLE, &window_, &renderer_));
-        checked(SDL_SetWindowMinimumSize(window_, minimum_window_width, minimum_window_height));
         title_ = title;
+        // The dummy/offscreen video drivers (tests) have no Vulkan.
+        const char* driver = SDL_GetCurrentVideoDriver();
+        const bool headless = driver && (SDL_strcmp(driver, "dummy") == 0 || SDL_strcmp(driver, "offscreen") == 0);
+        const char* forced = SDL_getenv("TURISMO_RENDERER");
+        bool vulkan = renderer_kind() == RendererKind::Vulkan && !headless;
+        if (forced) vulkan = SDL_strcasecmp(forced, "software") != 0 && !headless;
+        create_window(vulkan);
+        // The game (graphics.cfg in use) starts borderless fullscreen at the
+        // display resolution unless fullscreen = off; tests keep a window.
+        if (!headless && render_settings_file_active() && fullscreen_enabled()) SDL_SetWindowFullscreen(window_, true);
         update_title();
-        SDL_SetRenderVSync(renderer_, 1);
         open_audio();
         int count = 0;
         SDL_JoystickID* ids = SDL_GetGamepads(&count);
@@ -68,12 +72,116 @@ void Platform::open_audio() {
     audio_silent_ = true;
 }
 Platform::~Platform() { release(); }
+void Platform::create_window(bool vulkan) {
+    // The window is user-resizable but never smaller than 640x480 (2x the
+    // native 320x240 framebuffer). Frames are letterboxed to the window,
+    // keeping their aspect ratio.
+    if (vulkan) {
+        try {
+            window_ = SDL_CreateWindow(title_.c_str(), minimum_window_width, minimum_window_height, SDL_WINDOW_RESIZABLE | SDL_WINDOW_VULKAN);
+            checked(window_ != nullptr);
+            checked(SDL_SetWindowMinimumSize(window_, minimum_window_width, minimum_window_height));
+            vulkan_ = std::make_unique<VulkanRenderer>(window_);
+            set_gpu_backend(vulkan_.get());
+            set_gpu_raster_enabled(true);
+            SDL_Log("Renderer: Vulkan (%s)", vulkan_->device_name().c_str());
+            return;
+        } catch (const std::exception& error) {
+            SDL_Log("Vulkan renderer unavailable (%s); using the software renderer.", error.what());
+            vulkan_.reset();
+            if (window_) SDL_DestroyWindow(window_);
+            window_ = nullptr;
+        }
+    }
+    set_gpu_backend(nullptr);
+    checked(SDL_CreateWindowAndRenderer(title_.c_str(), minimum_window_width, minimum_window_height,
+                                        SDL_WINDOW_RESIZABLE, &window_, &renderer_));
+    checked(SDL_SetWindowMinimumSize(window_, minimum_window_width, minimum_window_height));
+    SDL_SetRenderVSync(renderer_, vsync_enabled() ? 1 : 0);
+    SDL_Log("Renderer: software");
+}
+void Platform::destroy_window() noexcept {
+    set_gpu_backend(nullptr);
+    vulkan_.reset();
+    SDL_DestroyTexture(texture_);
+    SDL_DestroyRenderer(renderer_);
+    SDL_DestroyWindow(window_);
+    texture_ = nullptr; renderer_ = nullptr; window_ = nullptr;
+    width_ = height_ = 0;
+}
+// Renderer switch (Options > Configuration 3). With Vulkan presenting, the switch moves every renderer between the
+// graphics card and the CPU rasterizer in place (the next draw migrates its
+// VRAM). A game started with the software renderer recreates its window
+// for Vulkan, keeping size, position and fullscreen state.
+void Platform::switch_renderer() {
+    const auto kind = toggle_renderer_kind();
+    save_render_settings();
+    if (vulkan_) {
+        set_gpu_raster_enabled(kind == RendererKind::Vulkan);
+    } else if (kind == RendererKind::Vulkan) {
+        int x = 0, y = 0, w = 0, h = 0;
+        SDL_GetWindowPosition(window_, &x, &y);
+        SDL_GetWindowSize(window_, &w, &h);
+        const auto flags = SDL_GetWindowFlags(window_);
+        auto frame = frame_; const int frame_width = width_, frame_height = height_;
+        destroy_window();
+        create_window(true);
+        SDL_SetWindowSize(window_, w, h);
+        SDL_SetWindowPosition(window_, x, y);
+        if (flags & SDL_WINDOW_MAXIMIZED) SDL_MaximizeWindow(window_);
+        if (flags & SDL_WINDOW_FULLSCREEN) SDL_SetWindowFullscreen(window_, true);
+        if (!vulkan_) set_renderer_kind(RendererKind::Software), save_render_settings();
+        if (!frame.empty()) present(Image{frame_width, frame_height, std::move(frame)}, display_aspect_);
+    }
+    SDL_Log("Renderer: %s%s", renderer_kind_name(renderer_kind()),
+            vulkan_ && kind == RendererKind::Software ? " (CPU rasterizer, Vulkan presentation)" : "");
+}
 void Platform::update_title() {
     if (!window_) return;
-    auto text = title_ + (geometry_mode() == GeometryMode::Fixed ? " [geometry: fixed, F9]" : " [geometry: PS1, F9]") +
-        " [race resolution: " + race_resolution_name(race_resolution()) + ", F10]" +
-        " [race aspect: " + aspect_mode_name(aspect_mode()) + ", F11]";
+    auto text = title_ + " [renderer: " + renderer_kind_name(vulkan_ || renderer_kind() == RendererKind::Software ? renderer_kind() : RendererKind::Software) + "]" +
+        (geometry_mode() == GeometryMode::Fixed ? " [geometry: fixed]" : " [geometry: PS1]") +
+        " [race resolution: " + race_resolution_name(race_resolution()) + "]" +
+        " [race aspect: " + aspect_mode_name(aspect_mode()) + "]" +
+        " [frame rate: " + frame_rate_mode_name(frame_rate_mode()) + "]" +
+        " [vsync: " + (vsync_enabled() ? "on" : "off") + "]";
     SDL_SetWindowTitle(window_, text.c_str());
+}
+RendererKind Platform::active_renderer() const {
+    return vulkan_ && renderer_kind() == RendererKind::Vulkan ? RendererKind::Vulkan : RendererKind::Software;
+}
+void Platform::set_renderer(RendererKind kind) {
+    if (kind != active_renderer()) {
+        // switch_renderer toggles the saved kind; without a Vulkan window the
+        // saved kind may still say Vulkan (startup fallback), so start from
+        // Software to make the toggle recreate the window for Vulkan.
+        if (!vulkan_) set_renderer_kind(RendererKind::Software);
+        switch_renderer();
+    }
+    update_title();
+}
+void Platform::set_vsync(bool on) {
+    // Vulkan recreates its swapchain on the next present; the software
+    // presenter switches right away. Game pacing never depends on vsync.
+    set_vsync_enabled(on);
+    if (renderer_) SDL_SetRenderVSync(renderer_, on ? 1 : 0);
+    save_render_settings();
+    update_title();
+}
+void Platform::set_fullscreen(bool on) {
+    // SDL3 default fullscreen mode = borderless desktop at the display's own
+    // resolution; leaving it restores the previous (resizable) window size.
+    set_fullscreen_enabled(on);
+    if (window_) {
+        SDL_SetWindowFullscreen(window_, on);
+        if (!on) SDL_SetWindowPosition(window_, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
+        SDL_SyncWindow(window_);
+    }
+    save_render_settings();
+    update_title();
+}
+void Platform::graphics_settings_changed() {
+    save_render_settings();
+    update_title();
 }
 void Platform::release() {
     stop_rumble();
@@ -81,9 +189,7 @@ void Platform::release() {
     for (auto pad : gamepads_) if (pad) SDL_CloseGamepad(pad);
     SDL_DestroyAudioStream(audio_);
     SDL_DestroyAudioStream(music_);
-    SDL_DestroyTexture(texture_);
-    SDL_DestroyRenderer(renderer_);
-    SDL_DestroyWindow(window_);
+    destroy_window();
     SDL_Quit();
 }
 void Platform::add_gamepad(SDL_JoystickID id) {
@@ -117,28 +223,6 @@ bool Platform::poll() {
             if (event.key.scancode > SDL_SCANCODE_UNKNOWN && event.key.scancode < SDL_SCANCODE_COUNT)
                 keys_[event.key.scancode] = event.key.down;
             if (event.key.down && event.key.scancode == SDL_SCANCODE_ESCAPE) running_ = false;
-            // F9: PS1 integer geometry <-> fixed sub-pixel geometry. Takes
-            // effect on the next frame and is saved to graphics.cfg.
-            if (event.key.down && !event.key.repeat && event.key.scancode == SDL_SCANCODE_F9) {
-                auto mode = toggle_geometry_mode();
-                save_render_settings();
-                update_title();
-                SDL_Log("Geometry mode: %s", geometry_mode_name(mode));
-            }
-            // F10: race resolution PS1 (320x240) <-> native window resolution.
-            // F11: race aspect 4:3 <-> widescreen (Hor+). Both saved.
-            if (event.key.down && !event.key.repeat && event.key.scancode == SDL_SCANCODE_F10) {
-                auto lines = toggle_race_resolution();
-                save_render_settings();
-                update_title();
-                SDL_Log("Race resolution: %s", race_resolution_name(lines).c_str());
-            }
-            if (event.key.down && !event.key.repeat && event.key.scancode == SDL_SCANCODE_F11) {
-                auto mode = toggle_aspect_mode();
-                save_render_settings();
-                update_title();
-                SDL_Log("Race aspect: %s", aspect_mode_name(mode));
-            }
             break;
         case SDL_EVENT_WINDOW_FOCUS_LOST: keys_.fill(false);focused_=false;stop_rumble();break;
         case SDL_EVENT_WINDOW_FOCUS_GAINED: focused_=true;break;
@@ -227,9 +311,11 @@ PadState Platform::pad(unsigned player) const {
     }
     return state;
 }
-std::pair<int,int> Platform::output_size() const {
+std::pair<int,int> Platform::output_size() const { return window_pixels(); }
+std::pair<int,int> Platform::window_pixels() const {
     int w = 0, h = 0;
-    checked(SDL_GetCurrentRenderOutputSize(renderer_, &w, &h));
+    if (vulkan_) SDL_GetWindowSizeInPixels(window_, &w, &h);
+    else checked(SDL_GetCurrentRenderOutputSize(renderer_, &w, &h));
     return {w, h};
 }
 void Platform::present(const Image& image, double display_aspect) {
@@ -238,6 +324,13 @@ void Platform::present(const Image& image, double display_aspect) {
         !(display_aspect > 0.1 && display_aspect < 10))
         throw std::runtime_error("Invalid framebuffer");
     display_aspect_ = display_aspect;
+    if (vulkan_) {
+        presented_.width = image.width; presented_.height = image.height; presented_.pixels = image.pixels;
+        PresentSource source;
+        source.image = &presented_; source.width = image.width; source.height = image.height;
+        present_source(source, display_aspect);
+        return;
+    }
     if (width_ != image.width || height_ != image.height) {
         SDL_DestroyTexture(texture_);
         texture_ = nullptr;
@@ -261,9 +354,38 @@ void Platform::present(const Image& image, double display_aspect) {
 // display mode (256/320/368/512/640 wide, 240 or 480 lines). Fit that 4:3
 // picture (or a widescreen race frame's own aspect) into the window,
 // centered, with black bars around it.
+void Platform::present_source(const PresentSource& source, double display_aspect) {
+    display_aspect_ = display_aspect;
+    last_source_ = source;
+    const SDL_FRect dst = display_rect();
+    vulkan_->present(source, dst.x, dst.y, dst.w, dst.h);
+}
+void Platform::present_display(PrimitiveRenderer& renderer, int x, int y, int width, int height, bool rgb24, double display_aspect) {
+    if (vulkan_ && renderer.on_gpu()) {
+        renderer.flush_target();
+        PresentSource source;
+        source.format = rgb24 ? PresentSource::Format::Rgb24 : PresentSource::Format::Bgr555;
+        source.surface = renderer.gpu_vram_surface();
+        source.x = x; source.y = y; source.width = width; source.height = height;
+        present_source(source, display_aspect);
+        return;
+    }
+    present(rgb24 ? renderer.read_display24(x, y, width, height) : renderer.read_display(x, y, width, height), display_aspect);
+}
+void Platform::present_target(PrimitiveRenderer& renderer, double display_aspect) {
+    if (vulkan_ && renderer.on_gpu() && renderer.gpu_target_surface()) {
+        renderer.flush_target();
+        PresentSource source;
+        source.format = PresentSource::Format::Bgr555;
+        source.surface = renderer.gpu_target_surface();
+        std::tie(source.width, source.height) = vulkan_->surface_size(source.surface);
+        present_source(source, display_aspect);
+        return;
+    }
+    present(renderer.read_target(), display_aspect);
+}
 SDL_FRect Platform::display_rect() const {
-    int out_w = 0, out_h = 0;
-    checked(SDL_GetCurrentRenderOutputSize(renderer_, &out_w, &out_h));
+    auto [out_w, out_h] = window_pixels();
     const float aspect = float(display_aspect_);
     float w = float(out_w), h = float(out_h);
     if (w > h * aspect) w = h * aspect;
@@ -273,6 +395,11 @@ SDL_FRect Platform::display_rect() const {
     return {SDL_floorf((float(out_w) - w) * 0.5f), SDL_floorf((float(out_h) - h) * 0.5f), w, h};
 }
 void Platform::redraw() {
+    if (vulkan_) {
+        if (last_source_.image ? !presented_.pixels.empty() : vulkan_->has_surface(last_source_.surface))
+            present_source(last_source_, display_aspect_);
+        return;
+    }
     if (!texture_) return;
     checked(SDL_SetRenderDrawColor(renderer_, 0, 0, 0, 255));
     checked(SDL_RenderClear(renderer_));
@@ -289,6 +416,42 @@ void Platform::save_frame(const std::filesystem::path& path) {
     // Captures are the presented framebuffer at its native size, not the
     // scaled/letterboxed window contents. Alpha is compositing metadata and
     // is ignored on screen (blend mode none), so it is ignored here too.
+    if (vulkan_) {
+        Image image;
+        if (last_source_.image) image = presented_;
+        else if (vulkan_->has_surface(last_source_.surface)) {
+            const auto& s = last_source_;
+            image.width = s.width; image.height = s.height; image.pixels.resize(std::size_t(s.width) * s.height);
+            auto expand = [](unsigned n) { return (n << 3) | (n >> 2); };
+            if (s.format == PresentSource::Format::Rgb24) {
+                const int words = (s.width * 3 + 1) / 2 + 1;
+                std::vector<std::uint16_t> vram(std::size_t(words) * s.height);
+                vulkan_->read(s.surface, s.x, s.y, words, s.height, vram.data());
+                for (int y = 0; y < s.height; ++y) for (int x = 0; x < s.width; ++x) {
+                    unsigned color = 0xff000000u;
+                    for (int c = 0; c < 3; ++c) {
+                        const int byte = x * 3 + c;
+                        color |= ((vram[std::size_t(y) * words + byte / 2] >> ((byte & 1) * 8)) & 255u) << (16 - c * 8);
+                    }
+                    image.pixels[std::size_t(y) * s.width + x] = color;
+                }
+            } else {
+                std::vector<std::uint16_t> pixels(image.pixels.size());
+                vulkan_->read(s.surface, s.x, s.y, s.width, s.height, pixels.data());
+                for (std::size_t i = 0; i < pixels.size(); ++i) {
+                    const unsigned c = pixels[i];
+                    image.pixels[i] = 0xff000000u | (expand(c & 31) << 16) | (expand((c >> 5) & 31) << 8) | expand((c >> 10) & 31);
+                }
+            }
+        }
+        checked(!image.pixels.empty());
+        auto surface = SDL_CreateSurfaceFrom(image.width, image.height, SDL_PIXELFORMAT_XRGB8888, image.pixels.data(), image.width * 4);
+        checked(surface != nullptr);
+        bool saved = SDL_SaveBMP(surface, path.string().c_str());
+        SDL_DestroySurface(surface);
+        checked(saved);
+        return;
+    }
     checked(texture_ != nullptr && frame_.size() == std::size_t(width_) * height_);
     auto surface = SDL_CreateSurfaceFrom(width_, height_, SDL_PIXELFORMAT_XRGB8888, frame_.data(), width_ * 4);
     checked(surface != nullptr);

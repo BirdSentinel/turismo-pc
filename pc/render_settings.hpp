@@ -46,12 +46,65 @@ struct RaceFrameLayout {
     double display_aspect=4.0/3.0;
 };
 RaceFrameLayout race_frame_layout(int window_width,int window_height) noexcept;
+// Graphics renderer. Vulkan: every draw runs on the graphics card (compute
+// rasterizer with the software rules) and frames are presented through a
+// Vulkan swapchain. Software: the CPU rasterizer and SDL's presenter, the
+// original path. Vulkan falls back to software when it is unavailable.
+enum class RendererKind {Vulkan,Software};
+RendererKind renderer_kind() noexcept;
+void set_renderer_kind(RendererKind) noexcept;
+RendererKind toggle_renderer_kind() noexcept;
+const char* renderer_kind_name(RendererKind) noexcept;
+bool parse_renderer_kind(std::string_view,RendererKind&) noexcept;
+// Frame rate (PC extension). Locked: one picture per game tick, the
+// original pacing (30 fps races, 60 fps menus). Unlocked: races keep the
+// game logic on its original fixed tick (physics, AI, timers, audio and
+// input sampling are unchanged), but draw as many frames as the display
+// allows, interpolating cars and camera between the last two ticks.
+// Menus, FMV and other screens always run at their original rate.
+enum class FrameRateMode {Locked,Unlocked};
+FrameRateMode frame_rate_mode() noexcept;
+void set_frame_rate_mode(FrameRateMode) noexcept;
+FrameRateMode toggle_frame_rate_mode() noexcept;
+const char* frame_rate_mode_name(FrameRateMode) noexcept;
+bool parse_frame_rate_mode(std::string_view,FrameRateMode&) noexcept;
+// Wait for the display refresh when presenting (default on). Off lets an
+// unlocked race run above the refresh rate (Vulkan mailbox/immediate).
+bool vsync_enabled() noexcept;
+void set_vsync_enabled(bool) noexcept;
+bool toggle_vsync() noexcept; // returns the new state
+// Fullscreen (default on): borderless fullscreen at the display's own
+// resolution. Off: a resizable window (at least 640x480). Applied by the
+// game's Platform only when graphics.cfg is in use (tests keep a window).
+bool fullscreen_enabled() noexcept;
+void set_fullscreen_enabled(bool) noexcept;
+bool render_settings_file_active() noexcept; // load_render_settings was called
+// Optional cap for unlocked races in frames per second; 0 = no cap.
+int frame_rate_limit() noexcept;
+void set_frame_rate_limit(int) noexcept;
+// Race draw distance / level-of-detail multiplier (PC extension). The PS1
+// picks LODs, drops distant objects and cars and replaces far course blocks
+// with light flares based on projected size in its 320-column frame. Above
+// the PS1 resolution those distances look coarse, so every LOD/cut-off
+// distance is multiplied by this factor and the far course blocks draw their
+// full geometry. Setting 0 = auto from the output height (2x at 480 lines,
+// 3x at 720, 4x at 1080 and above). At the PS1 resolution the factor is
+// always 1: original distances, original far-block flares.
+int draw_distance_setting() noexcept;           // 0 = auto, else 1..8
+void set_draw_distance_setting(int) noexcept;
+int race_draw_distance(int output_height) noexcept; // effective factor
 // graphics.cfg ('#' comments):
+//   renderer = vulkan | software
 //   geometry = ps1 | fixed
 //   resolution = ps1 | native | <lines>
 //   aspect = 4:3 | wide
+//   framerate = locked | unlocked
+//   vsync = on | off
+//   fullscreen = on | off
+//   fps_limit = 0 | <frames per second>
+//   draw_distance = auto | 1..8
 // Loading a missing file keeps the current settings. The path is remembered
-// so runtime toggles (F9/F10/F11) can write the choice back.
+// so in-game changes (Options > Configuration 3) can write the choice back.
 void load_render_settings(const std::filesystem::path&);
 void save_render_settings() noexcept;
 }

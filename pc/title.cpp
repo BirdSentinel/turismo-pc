@@ -74,9 +74,8 @@ TitleAction run_title(Platform& platform, const TitleAssets& assets, const Title
         if(options.observe_audio)options.observe_audio(frame,pcm);
         bool done = title_screen_done() != 0;
         if (!done) title_blink_cursor();
-        auto image = runtime.renderer.read_display24(0,0,640,480);
-        platform.present(image);
-        if (options.observe) options.observe(frame,g_gtos_title_cursor_index,done,image);
+        platform.present_display(runtime.renderer,0,0,640,480,true);
+        if (options.observe) options.observe(frame,g_gtos_title_cursor_index,done,runtime.renderer.read_display24(0,0,640,480));
         if (done) return g_gtos_title_idle_demo_timer == 0 ? TitleAction::Demo : static_cast<TitleAction>(g_gtos_title_cursor_index);
         if (options.max_frames && frame >= options.max_frames) return TitleAction::FrameLimit;
         if (!options.fast) {

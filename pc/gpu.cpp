@@ -6,11 +6,15 @@
 #include <climits>
 #include <cstdlib>
 #include <condition_variable>
+#include <exception>
+#include <execution>
+#include <memory>
 #include <functional>
 #include <mutex>
 #include <thread>
 
 namespace turismo {
+void read_gpu_target(GpuBackend&, GpuBackend::Surface, int width, int height, Image&); // gpu_device.cpp
 namespace {
 int sign11(unsigned value) { return static_cast<int>((value & 2047) ^ 1024) - 1024; }
 std::uint16_t le16(std::span<const std::uint8_t> bytes, std::size_t offset) {
@@ -52,12 +56,14 @@ void PrimitiveRenderer::reset() {
     force_mask_ = check_mask_ = false;
 }
 std::uint16_t PrimitiveRenderer::pixel(int x, int y) const {
+    sync_vram();
     return pixels_[std::size_t(y & 511) * 1024 + (x & 1023)];
 }
 void PrimitiveRenderer::upload(int x, int y, int width, int height, std::span<const std::uint16_t> data) {
     flush_target(); // queued target draws sample the VRAM as it was when they were submitted
     if (width <= 0 || height <= 0 || width > 1024 || height > 512 || data.size() != std::size_t(width) * height)
         throw std::runtime_error("Invalid VRAM image dimensions");
+    if (on_gpu()) gpu_.backend->write(gpu_.vram, x & 1023, y & 511, width, height, data.data());
     for (int row = 0; row < height; ++row)
         for (int col = 0; col < width; ++col)
             pixels_[std::size_t((y + row) & 511) * 1024 + ((x + col) & 1023)] = data[std::size_t(row) * width + col];
@@ -83,16 +89,17 @@ void PrimitiveRenderer::upload_tim(std::span<const std::uint8_t> tim, int clut_x
     block(image_xy);
 }
 std::uint16_t PrimitiveRenderer::sample(int u, int v, unsigned clut) const {
+    auto texel_at = [&](int x, int y) { return pixels_[std::size_t(y & 511) * 1024 + (x & 1023)]; };
     int mask_x = (window_ & 31) * 8, mask_y = ((window_ >> 5) & 31) * 8;
     u = ((u & 255) & ~mask_x) | (((window_ >> 10) & 31) * 8 & mask_x);
     v = ((v & 255) & ~mask_y) | (((window_ >> 15) & 31) * 8 & mask_y);
     int base_x = (page_ & 15) * 64, base_y = (page_ & 16) * 16;
     int depth = (page_ >> 7) & 3;
-    if (depth == 2) return pixel(base_x + u, base_y + v);
+    if (depth == 2) return texel_at(base_x + u, base_y + v);
     if (depth > 2) throw std::runtime_error("Reserved texture depth");
-    auto texel = pixel(base_x + (u >> (depth == 0 ? 2 : 1)), base_y + v);
+    auto texel = texel_at(base_x + (u >> (depth == 0 ? 2 : 1)), base_y + v);
     unsigned index = depth == 0 ? (texel >> ((u & 3)*4)) & 15 : (texel >> ((u & 1)*8)) & 255;
-    return pixel(static_cast<int>((clut & 63) * 16 + index), static_cast<int>((clut >> 6) & 511));
+    return texel_at(static_cast<int>((clut & 63) * 16 + index), static_cast<int>((clut >> 6) & 511));
 }
 namespace {
 TURISMO_INLINE std::uint16_t blend_color(std::uint16_t dst, std::uint16_t color, unsigned page) {
@@ -404,6 +411,19 @@ void PrimitiveRenderer::set_output_target(int width, int height, int logical_wid
     if (width <= 0 || height <= 0 || width > 16384 || height > 16384 || logical_width < 320 || logical_width > 1024 || logical_height < 240 || logical_height > 1024)
         throw std::invalid_argument("Invalid output target");
     flush_target();
+    if (on_gpu()) {
+        // The target lives on the graphics card only; same size keeps it.
+        if (!gpu_.target || gpu_.target_width != width || gpu_.target_height != height) {
+            if (gpu_.target) gpu_.backend->destroy_surface(gpu_.target);
+            gpu_.target = gpu_.backend->create_surface(width, height);
+            gpu_.target_width = width; gpu_.target_height = height;
+        }
+        target_.clear();
+        target_width_ = width; target_height_ = height; logical_width_ = logical_width;
+        logical_height_ = logical_height;
+        scale_x_ = double(width) / logical_width; scale_y_ = double(height) / logical_height;
+        return;
+    }
     if (width != target_width_ || height != target_height_) target_.assign(std::size_t(width) * height, 0);
     target_width_ = width; target_height_ = height; logical_width_ = logical_width;
     logical_height_ = logical_height;
@@ -411,11 +431,16 @@ void PrimitiveRenderer::set_output_target(int width, int height, int logical_wid
 }
 void PrimitiveRenderer::clear_output_target() {
     pending_.clear();
+    if (gpu_.target) {
+        if (gpu_.alive()) gpu_.backend->destroy_surface(gpu_.target);
+        gpu_.target = 0; gpu_.target_width = gpu_.target_height = 0;
+    }
     target_.clear(); target_.shrink_to_fit();
     target_width_ = target_height_ = 0; logical_width_ = 320; logical_height_ = 240; scale_x_ = scale_y_ = 1;
     anchor_ = ScreenAnchor::Left; vertical_anchor_ = VerticalAnchor::Top;
 }
 PrimitiveRenderer PrimitiveRenderer::without_target() const {
+    sync_vram();
     PrimitiveRenderer copy;
     copy.pixels_ = pixels_;
     copy.page_ = page_; copy.window_ = window_;
@@ -463,6 +488,7 @@ PrimitiveRenderer::TargetCommand PrimitiveRenderer::target_state() const {
 }
 void PrimitiveRenderer::triangle_target(const double* lx, const double* ly, const Vertex* iv, const PreciseVertex* pv,
                                         unsigned clut, bool textured, bool raw, bool blend, bool dither) {
+    if (dry_) return;
     constexpr int subpixel = 256;
     if (textured && ((page_ >> 7) & 3) == 3) throw std::runtime_error("Reserved texture depth");
     double X[3], Y[3];
@@ -528,6 +554,7 @@ void PrimitiveRenderer::triangle_target(const double* lx, const double* ly, cons
     pending_.push_back(c);
 }
 void PrimitiveRenderer::rectangle_target(int x, int y, int width, int height, int u, int v, unsigned clut, int r, int g, int b, bool textured, bool raw, bool blend) {
+    if (dry_) return;
     if (width <= 0 || height <= 0) return;
     if (textured && ((page_ >> 7) & 3) == 3) throw std::runtime_error("Reserved texture depth");
     const auto bounds = target_clip();
@@ -546,6 +573,7 @@ void PrimitiveRenderer::rectangle_target(int x, int y, int width, int height, in
     pending_.push_back(c);
 }
 void PrimitiveRenderer::line_target(int x0, int y0, int x1, int y1, unsigned command, bool blend) {
+    if (dry_) return;
     // Lines keep a thickness of one logical pixel; endpoints are pixel centres.
     TargetCommand c = target_state();
     c.kind = TargetCommand::Kind::Line;
@@ -557,8 +585,75 @@ void PrimitiveRenderer::line_target(int x0, int y0, int x1, int y1, unsigned com
     c.color = command; c.blend = blend; c.dither = (page_ & 0x200) != 0;
     pending_.push_back(c);
 }
+void PrimitiveRenderer::copy_target_setup(const PrimitiveRenderer& s) {
+    target_width_ = s.target_width_; target_height_ = s.target_height_;
+    logical_width_ = s.logical_width_; logical_height_ = s.logical_height_;
+    scale_x_ = s.scale_x_; scale_y_ = s.scale_y_; anchor_ = s.anchor_; vertical_anchor_ = s.vertical_anchor_;
+    page_ = s.page_; window_ = s.window_;
+    clip_left_ = s.clip_left_; clip_top_ = s.clip_top_; clip_right_ = s.clip_right_; clip_bottom_ = s.clip_bottom_;
+    offset_x_ = s.offset_x_; offset_y_ = s.offset_y_; force_mask_ = s.force_mask_; check_mask_ = s.check_mask_;
+}
+bool PrimitiveRenderer::parallel_draw() noexcept {
+    static const bool parallel = [] { const char* serial = std::getenv("TURISMO_SERIAL_DRAW"); return !(serial && *serial == '1'); }();
+    return parallel;
+}
+void PrimitiveRenderer::submit_batch(std::span<const BatchItem> items) {
+    auto run = [](PrimitiveRenderer& r, std::span<const BatchItem> part) {
+        for (const auto& item : part) {
+            if (item.precise.empty()) r.submit(item.words);
+            else r.submit(item.words, item.precise);
+        }
+    };
+    // Target primitives are set up independently of each other: only the
+    // drawing state (texture page, clip, offset, mask) carries from one
+    // packet to the next. A dry pass tracks that state to each chunk start,
+    // workers set the chunks up in parallel, and their queued commands are
+    // appended in submission order, so the result equals the serial loop.
+    constexpr std::size_t min_chunk = 256;
+    static const unsigned threads = std::max(1u, std::thread::hardware_concurrency());
+    const std::size_t chunks = std::min<std::size_t>(threads, items.size() / min_chunk);
+    if (worker_ || !has_output_target() || chunks < 2 || !parallel_draw()) { run(*this, items); return; }
+    on_gpu(); // attach before workers read the setup
+    struct Workers { std::mutex lock; std::vector<std::unique_ptr<PrimitiveRenderer>> list; };
+    static Workers pool;
+    std::lock_guard guard(pool.lock);
+    while (pool.list.size() < chunks + 1) {
+        pool.list.push_back(std::unique_ptr<PrimitiveRenderer>(new PrimitiveRenderer(WorkerTag{})));
+        pool.list.back()->worker_ = true;
+    }
+    std::vector<std::span<const BatchItem>> parts(chunks);
+    const std::size_t per = (items.size() + chunks - 1) / chunks;
+    for (std::size_t k = 0; k < chunks; ++k) parts[k] = items.subspan(std::min(items.size(), k * per)).first(std::min(per, items.size() - std::min(items.size(), k * per)));
+    PrimitiveRenderer& tracker = *pool.list[chunks];
+    tracker.copy_target_setup(*this); tracker.dry_ = true;
+    for (std::size_t k = 0; k < chunks; ++k) {
+        auto& worker = *pool.list[k];
+        worker.copy_target_setup(tracker); worker.dry_ = false; worker.pending_.clear();
+        run(tracker, parts[k]);
+    }
+    std::vector<std::exception_ptr> errors(chunks);
+    std::vector<std::size_t> order(chunks);
+    for (std::size_t k = 0; k < chunks; ++k) order[k] = k;
+    std::for_each(std::execution::par, order.begin(), order.end(), [&](std::size_t k) {
+        try { run(*pool.list[k], parts[k]); } catch (...) { errors[k] = std::current_exception(); }
+    });
+    // A serial loop stops at the first failing packet: keep everything queued
+    // before it, then report it.
+    for (std::size_t k = 0; k < chunks; ++k) {
+        auto& queued = pool.list[k]->pending_;
+        pending_.insert(pending_.end(), queued.begin(), queued.end());
+        if (errors[k]) std::rethrow_exception(errors[k]);
+    }
+    page_ = tracker.page_; window_ = tracker.window_;
+    clip_left_ = tracker.clip_left_; clip_top_ = tracker.clip_top_; clip_right_ = tracker.clip_right_; clip_bottom_ = tracker.clip_bottom_;
+    offset_x_ = tracker.offset_x_; offset_y_ = tracker.offset_y_; force_mask_ = tracker.force_mask_; check_mask_ = tracker.check_mask_;
+}
 void PrimitiveRenderer::flush_target() {
-    if (pending_.empty() || !has_output_target()) { pending_.clear(); return; }
+    if (on_gpu()) { flush_gpu(); return; }
+    flush_cpu_target();
+}
+void PrimitiveRenderer::flush_cpu_target() {
+    if (pending_.empty() || !has_output_target() || gpu_.backend) { pending_.clear(); return; }
     auto& pool = RasterPool::instance();
     const unsigned bands = std::min<unsigned>(unsigned(target_height_), pool.size() * 4);
     const int band_height = (target_height_ + int(bands) - 1) / int(bands);
@@ -582,6 +677,22 @@ void PrimitiveRenderer::put_display_pixels(int x, int y, int width, int height, 
     if (!has_output_target()) { upload(x, y, width, height, data); return; }
     if (width <= 0 || height <= 0 || data.size() != std::size_t(width) * height) throw std::runtime_error("Invalid display image dimensions");
     flush_target();
+    if (gpu_.backend && gpu_.alive() && gpu_.target) {
+        auto first = [](double edge) { return int(std::ceil(edge - 0.5)); };
+        int x0 = std::max(0, first(map_x(x))), x1 = std::min(target_width_ - 1, first(map_x(double(x) + width)) - 1);
+        int y0 = std::max(0, first(map_y(y))), y1 = std::min(target_height_ - 1, first(map_y(double(y) + height)) - 1);
+        if (x0 > x1 || y0 > y1) return;
+        std::vector<std::uint16_t> block(std::size_t(x1 - x0 + 1) * (y1 - y0 + 1));
+        for (int ty = y0; ty <= y1; ++ty) {
+            const int row = std::clamp(int(std::floor(unmap_y(ty + 0.5) - y)), 0, height - 1);
+            for (int tx = x0; tx <= x1; ++tx) {
+                const int col = std::clamp(int(std::floor(unmap_x(tx + 0.5) - x)), 0, width - 1);
+                block[std::size_t(ty - y0) * (x1 - x0 + 1) + (tx - x0)] = data[std::size_t(row) * width + col];
+            }
+        }
+        gpu_.backend->write(gpu_.target, x0, y0, x1 - x0 + 1, y1 - y0 + 1, block.data());
+        return;
+    }
     auto first = [](double edge) { return int(std::ceil(edge - 0.5)); };
     int x0 = std::max(0, first(map_x(x))), x1 = std::min(target_width_ - 1, first(map_x(double(x) + width)) - 1);
     int y0 = std::max(0, first(map_y(y))), y1 = std::min(target_height_ - 1, first(map_y(double(y) + height)) - 1);
@@ -601,6 +712,7 @@ Image PrimitiveRenderer::read_target() {
 void PrimitiveRenderer::read_target(Image& image) {
     if (!has_output_target()) throw std::runtime_error("No output target");
     flush_target();
+    if (gpu_.backend && gpu_.alive() && gpu_.target) { read_gpu_target(*gpu_.backend, gpu_.target, target_width_, target_height_, image); return; }
     static const auto palette = [] {
         std::vector<std::uint32_t> table(32768);
         auto expand = [](unsigned n) { return (n << 3) | (n >> 2); };
@@ -788,6 +900,7 @@ void PrimitiveRenderer::submit(std::span<const std::uint32_t> words, std::span<c
     if (std::max({vertices[0].x,vertices[1].x,vertices[2].x})-std::min({vertices[0].x,vertices[1].x,vertices[2].x}) > 1023 ||
         std::max({vertices[0].y,vertices[1].y,vertices[2].y})-std::min({vertices[0].y,vertices[1].y,vertices[2].y}) > polygon_height_limit()) return;
     bool dither=(page_&0x200) && (textured?!raw:gouraud);
+    if (!has_output_target() && on_gpu()) { gpu_triangle_precise(vertices, precise.data(), clut, textured, raw, blend, dither); return; }
     if (has_output_target()) {
         double x[3], y[3];
         for (int i = 0; i < 3; ++i) { x[i] = precise[i].x + offset_x_; y[i] = precise[i].y + offset_y_; }
@@ -798,6 +911,7 @@ void PrimitiveRenderer::submit(std::span<const std::uint32_t> words, std::span<c
 }
 void PrimitiveRenderer::submit(std::span<const std::uint32_t> words) {
     if (words.empty()) throw std::runtime_error("Empty primitive");
+    const bool gpu = on_gpu();
     std::size_t pos = 0;
     auto next = [&]() { if (pos == words.size()) throw std::runtime_error("Truncated primitive"); return words[pos++]; };
     while (pos < words.size()) {
@@ -829,6 +943,17 @@ void PrimitiveRenderer::submit(std::span<const std::uint32_t> words) {
             // Keep the full segment while clipping so its phase cannot shift.
             if(x>end_x){std::swap(x,end_x);std::swap(y,end_y);}
             const int steps=std::max(dx,-dy);
+            if(gpu){
+                GpuCommand line;
+                line.set_int(GpuCommand::X0,std::max({0,clip_left_,x}));line.set_int(GpuCommand::X1,std::min({1023,clip_right_,end_x}));
+                line.set_int(GpuCommand::Y0,std::max({0,clip_top_,std::min(y,end_y)}));line.set_int(GpuCommand::Y1,std::min({511,clip_bottom_,std::max(y,end_y)}));
+                line.w[GpuCommand::Flags]=GpuCommand::LineVram|(blend?GpuCommand::Blend:0u)|((page_&0x200)?GpuCommand::Dither:0u);
+                line.w[GpuCommand::Page]=page_;line.w[GpuCommand::Color]=command;
+                line.set_int(GpuCommand::Data,x);line.set_int(GpuCommand::Data+1,y);line.set_int(GpuCommand::Data+2,end_x);
+                line.set_int(GpuCommand::Data+3,end_y);line.set_int(GpuCommand::Data+4,steps);
+                queue_vram(line,false,0);
+                continue;
+            }
             auto floor_div=[](int n,int d){int q=n/d;return q-(n%d<0);};
             for(int i=0;i<=steps;++i){
                 int px=x,py=y;
@@ -857,6 +982,22 @@ void PrimitiveRenderer::submit(std::span<const std::uint32_t> words) {
             }
             int r = command & 255, g = (command >> 8) & 255, b = (command >> 16) & 255;
             if (has_output_target()) { rectangle_target(x, y, width, height, u, v, clut, r, g, b, textured, raw, blend); continue; }
+            if (gpu) {
+                if (width <= 0 || height <= 0) continue;
+                if (textured && ((page_ >> 7) & 3) == 3) throw std::runtime_error("Reserved texture depth");
+                GpuCommand rect;
+                rect.set_int(GpuCommand::X0, std::max({0, clip_left_, x})); rect.set_int(GpuCommand::X1, std::min({1023, clip_right_, x + width - 1}));
+                rect.set_int(GpuCommand::Y0, std::max({0, clip_top_, y})); rect.set_int(GpuCommand::Y1, std::min({511, clip_bottom_, y + height - 1}));
+                rect.w[GpuCommand::Flags] = GpuCommand::Rectangle | (textured ? GpuCommand::Textured : 0u) | (raw ? GpuCommand::Raw : 0u) | (blend ? GpuCommand::Blend : 0u);
+                rect.w[GpuCommand::Page] = page_; rect.w[GpuCommand::Window] = window_; rect.w[GpuCommand::Clut] = clut;
+                rect.set_int(GpuCommand::R, r); rect.set_int(GpuCommand::G, g); rect.set_int(GpuCommand::B, b);
+                rect.set_int(GpuCommand::A0, u); rect.set_int(GpuCommand::A1, v); rect.set_int(GpuCommand::A2, width); rect.set_int(GpuCommand::A3, height);
+                // col = x - rect x exactly: (X - x0) * 1 + (x0 - x) + 0.5, floored.
+                rect.set_float(GpuCommand::Data, 1.0f); rect.set_float(GpuCommand::Data + 1, float(rect.x0() - x) + 0.5f);
+                rect.set_float(GpuCommand::Data + 2, 1.0f); rect.set_float(GpuCommand::Data + 3, float(rect.y0() - y) + 0.5f);
+                queue_vram(rect, textured, clut);
+                continue;
+            }
             for (int row = 0; row < height; ++row) for (int col = 0; col < width; ++col) {
                 auto color = textured ? sample(u + ((page_ & 0x1000) ? -col : col), v + ((page_ & 0x2000) ? -row : row), clut) : rgb(r >> 3, g >> 3, b >> 3);
                 if (textured && color == 0) continue;
@@ -900,6 +1041,11 @@ void PrimitiveRenderer::submit(std::span<const std::uint32_t> words) {
                 if (count == 4) draw(1, 3, 2);
                 continue;
             }
+            if (gpu) {
+                gpu_triangle(vertices[0], vertices[1], vertices[2], clut, textured, raw, blend, dither);
+                if (count == 4) gpu_triangle(vertices[1], vertices[3], vertices[2], clut, textured, raw, blend, dither);
+                continue;
+            }
             triangle(vertices[0], vertices[1], vertices[2], clut, textured, raw, blend,dither);
             if (count == 4) triangle(vertices[1], vertices[3], vertices[2], clut, textured, raw, blend,dither);
             continue;
@@ -909,6 +1055,7 @@ void PrimitiveRenderer::submit(std::span<const std::uint32_t> words) {
 }
 Image PrimitiveRenderer::read_display(int x, int y, int width, int height) const {
     if (width <= 0 || height <= 0 || width > 1024 || height > 512) throw std::runtime_error("Invalid display rectangle");
+    sync_vram();
     Image image{width, height, std::vector<std::uint32_t>(std::size_t(width) * height)};
     auto expand = [](unsigned n) { return (n << 3) | (n >> 2); };
     for (int row = 0; row < height; ++row) for (int col = 0; col < width; ++col) {
@@ -920,6 +1067,29 @@ Image PrimitiveRenderer::read_display(int x, int y, int width, int height) const
 void PrimitiveRenderer::upload_rgb24(int word_x, int y, const Image& image) {
     if (image.width <= 0 || image.height <= 0 || image.width*3 > 2048 || image.height > 512 || image.pixels.size() != std::size_t(image.width)*image.height)
         throw std::runtime_error("Invalid RGB24 upload");
+    if (on_gpu()) {
+        flush_gpu();
+        // Whole 16-bit words (an even byte count) overwrite VRAM without
+        // reading it; otherwise merge into an up-to-date CPU copy first.
+        const bool whole_words = (image.width * 3) % 2 == 0;
+        if (!whole_words) sync_vram();
+        for (int row = 0; row < image.height; ++row) for (int x = 0; x < image.width; ++x) {
+            auto color = image.pixels[std::size_t(row)*image.width+x];
+            for (int component = 0; component < 3; ++component) {
+                int byte = (word_x*2 + x*3 + component) & 2047;
+                auto& dst = pixels_[std::size_t((y+row)&511)*1024 + byte/2];
+                int shift = (byte&1)*8;
+                unsigned value = (color >> (16-component*8)) & 255;
+                dst = static_cast<std::uint16_t>((dst & ~(255 << shift)) | (value << shift));
+            }
+        }
+        const int words = (image.width * 3 + 1) / 2 + (whole_words ? 0 : 1);
+        std::vector<std::uint16_t> block(std::size_t(words) * image.height);
+        for (int row = 0; row < image.height; ++row) for (int i = 0; i < words; ++i)
+            block[std::size_t(row) * words + i] = pixels_[std::size_t((y + row) & 511) * 1024 + ((word_x + i) & 1023)];
+        gpu_.backend->write(gpu_.vram, word_x & 1023, y & 511, words, image.height, block.data());
+        return;
+    }
     for (int row = 0; row < image.height; ++row) for (int x = 0; x < image.width; ++x) {
         auto color = image.pixels[std::size_t(row)*image.width+x];
         for (int component = 0; component < 3; ++component) {
@@ -933,6 +1103,7 @@ void PrimitiveRenderer::upload_rgb24(int word_x, int y, const Image& image) {
 }
 Image PrimitiveRenderer::read_display24(int word_x, int y, int width, int height) const {
     if (width <= 0 || height <= 0 || width*3 > 2048 || height > 512) throw std::runtime_error("Invalid RGB24 display");
+    sync_vram();
     Image image{width,height,std::vector<std::uint32_t>(std::size_t(width)*height)};
     for (int row = 0; row < height; ++row) for (int x = 0; x < width; ++x) {
         unsigned color = 0xff000000u;

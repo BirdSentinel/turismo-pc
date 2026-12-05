@@ -206,6 +206,7 @@ RaceCourseAssets::RaceCourseAssets(const std::filesystem::path& data,unsigned co
             driving_lines[i].push_back(segment);advance(40);
         }
     }
+    mesh_cache=make_course_mesh_cache(*this);
 }
 void RaceCourseAssets::upload_textures(PrimitiveRenderer& renderer) const {
     for(auto& texture:texture_entries)renderer.upload_tim(std::span(textures).subspan(texture.offset));

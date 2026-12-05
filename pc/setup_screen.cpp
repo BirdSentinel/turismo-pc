@@ -23,8 +23,8 @@ SetupScreenResult run_setup_screen(Platform& platform,const std::filesystem::pat
         const std::uint32_t clear[]={0x60000000,0,320|(240<<16)};renderer.submit(clear);drawing.draw(editor.sliders(),title,frame);
         auto pcm=audio.frame();if(platform.queued_audio_frames()>4410)platform.clear_audio();platform.queue_audio(pcm);
         if(options.observe_audio)options.observe_audio(frame,pcm);
-        auto image=renderer.read_display(0,0,320,240);platform.present(image);
-        if(options.observe)options.observe(frame,editor.sliders(),image);
+        platform.present_display(renderer,0,0,320,240);Image image;auto shown=[&]()->const Image&{if(image.pixels.empty())image=renderer.read_display(0,0,320,240);return image;};
+        if(options.observe)options.observe(frame,editor.sliders(),shown());
         if(step.action==SetupSliderAction::Apply)return SetupScreenResult::Applied;
         if(step.action==SetupSliderAction::Cancel)return SetupScreenResult::Cancelled;
         if(options.max_frames && frame>=options.max_frames)return SetupScreenResult::FrameLimit;

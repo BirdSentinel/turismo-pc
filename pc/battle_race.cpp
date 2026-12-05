@@ -3,6 +3,7 @@
 #include "player_physics.hpp"
 #include "wall_collision.hpp"
 #include "ai_controls.hpp"
+#include "frame_interpolation.hpp"
 #include <algorithm>
 #include <stdexcept>
 namespace turismo {
@@ -73,8 +74,22 @@ void BattleRace::step_recorded(const std::array<PlayerPad,2>& recorded,const std
     rules_.update_battle(cars_,course_.lap_length);
 }
 Image BattleRace::render(const RacePause* pause,unsigned blink){
-    Image image{320,240,std::vector<std::uint32_t>(320*240)};
-    for(unsigned player=0;player<2;++player){auto& renderer=renderers_[player];auto view=this->view(player);
+    return render_frame(pause,blink).read_display(0,0,320,240);
+}
+void BattleRace::begin_tick(){
+    for(unsigned i=0;i<2;++i){previous_poses_[i]=poses_[i];previous_phys_[i]=cars_[i].phys;previous_views_[i]=view(i);hud_states_[i].reset();}
+    have_previous_=true;
+}
+PrimitiveRenderer& BattleRace::render_frame(const RacePause* pause,unsigned blink,double alpha){
+    // Unlocked frame rate: blended copies of the car poses and cameras; the
+    // race state itself is never modified by drawing.
+    const bool blend=have_previous_ && alpha<1.0;
+    std::array<RaceCarPose,2> poses=poses_;std::array<CarPhys,2> phys{cars_[0].phys,cars_[1].phys};
+    if(blend)for(unsigned i=0;i<2;++i){poses[i]=interpolate_pose(previous_poses_[i],poses_[i],alpha);phys[i]=interpolate_wheels(previous_phys_[i],cars_[i].phys,alpha);}
+    for(unsigned player=0;player<2;++player){auto& renderer=renderers_[player];
+        auto view=blend?interpolate_view(previous_views_[player],this->view(player),previous_poses_[player].position,poses_[player].position,alpha):this->view(player);
+        // Redraws of one tick restart from the HUD state its first draw saw.
+        if(have_previous_){if(hud_states_[player])hud_[player]->restore_draw_state(*hud_states_[player]);else hud_states_[player]=hud_[player]->draw_state();}
         if(!replay_ || replay_car_view(player))view.sector=cars_[player].phys.course_sector;
         view.detailed_far_blocks=replay_ && view.focal>=387;
         const std::uint32_t clip=0xe4000000u|319|(119<<10);renderer.submit({&clip,1});
@@ -83,28 +98,28 @@ Image BattleRace::render(const RacePause* pause,unsigned blink){
         sky_view.clip_planes=course_clip_planes(view);
         draw_sky(renderer,sky_,sky_view,320,120,player);ModelDrawQueue queue;append_road(queue,course_,view);
         for(unsigned i=0;i<2;++i){if(i==player && in_car(player))continue;RaceCarTexture texture{7+i,0x4014+i*0x1000};
-            append_race_car(queue,assets_[i].model,cars_[i].phys,poses_[i],view,i==player,texture);}
+            append_race_car(queue,assets_[i].model,phys[i],poses[i],view,i==player,texture);}
         queue.draw(renderer);if(show_hud(player))hud_[player]->draw_split(cars_[player],timing_,laps_,player,finish_.phase());
         if(finish_.mirror_enabled() && (!replay_ || replay_car_view(player)) && cameras_[player].forward_bumper()){
             draw_rear_mirror(renderer,sky_,course_,view,[&](ModelDrawQueue& mirror_queue,const CourseView& mirror_view){
                 const unsigned rival=1-player;std::array<std::int64_t,3> distance;
-                for(unsigned j=0;j<3;++j)distance[j]=std::abs(std::int64_t(poses_[rival].position[j])-view.position[j]);
+                for(unsigned j=0;j<3;++j)distance[j]=std::abs(std::int64_t(poses[rival].position[j])-view.position[j]);
                 std::sort(distance.begin(),distance.end(),std::greater<>());
                 if(distance[0]+(distance[1]>>1)+(distance[2]>>2)<=0x95ffff)
-                    append_race_car(mirror_queue,assets_[rival].model,cars_[rival].phys,poses_[rival],mirror_view,false,{7+rival,0x4014+rival*0x1000});
+                    append_race_car(mirror_queue,assets_[rival].model,phys[rival],poses[rival],mirror_view,false,{7+rival,0x4014+rival*0x1000});
             });
         }
-        auto half=renderer.read_display(0,0,320,120);
-        std::copy(half.pixels.begin(),half.pixels.end(),image.pixels.begin()+player*320*120);
     }
+    // The two 320x120 viewports become one 320x240 frame in the first
+    // renderer's display area: the second viewport is copied below the
+    // first in native 15-bit precision (on the graphics card with Vulkan),
+    // and the shared pause overlay is drawn over both.
+    auto& renderer=renderers_[0];
+    renderer.copy_vram(renderers_[1],0,0,320,120,0,120);
     if(pause && pause->active()){
-        // Copy the second viewport in native 15-bit precision before the shared overlay.
-        std::vector<std::uint16_t> bottom(320*120);
-        for(unsigned y=0;y<120;++y)for(unsigned x=0;x<320;++x)bottom[y*320+x]=renderers_[1].pixel(x,y);
-        auto& renderer=renderers_[0];renderer.upload(0,120,320,120,bottom);
         const std::uint32_t clip=0xe4000000u|319|(239<<10);renderer.submit({&clip,1});
-        hud_[0]->draw_pause(pause->selected(),blink);image=renderer.read_display(0,0,320,240);
+        hud_[0]->draw_pause(pause->selected(),blink);
     }
-    return image;
+    return renderer;
 }
 }

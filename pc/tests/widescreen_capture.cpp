@@ -75,6 +75,9 @@ int main(int argc,char** argv){try{
     const unsigned frames[]={200u,330u,450u};
     // TURISMO_WIDESCREEN_CASE=<name> runs one layout only (quick benchmarking).
     const char* only=std::getenv("TURISMO_WIDESCREEN_CASE");
+    // TURISMO_DRAW_DISTANCE=1..8 fixes the draw-distance factor (default auto).
+    if(const char* factor=std::getenv("TURISMO_DRAW_DISTANCE"))set_draw_distance_setting(std::atoi(factor));
+    check(race_draw_distance(1080)==1,"PS1 resolution must keep the original draw distance");
     for(const auto& c:cases){
         if(only && std::string(only)!=c.name)continue;
         resize(platform,c.window_w,c.window_h);

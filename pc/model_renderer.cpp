@@ -1,9 +1,11 @@
-#include "model_renderer.hpp"
+﻿#include "model_renderer.hpp"
 #include "sky_projection.hpp"
 #include "polygon_clip.hpp"
 #include "model_backface.hpp"
 #include "render_settings.hpp"
+#include "frame_profile.hpp"
 #include <algorithm>
+#include <optional>
 #include <cmath>
 #include <limits>
 #include <stdexcept>
@@ -60,7 +62,9 @@ ModelDrawStats ModelDrawQueue::append(const CarModelLod& model,const ModelView& 
     if(view.near_z<=0 || view.focal<=0 || view.texture_page>31 || view.clut>65535)
         throw std::invalid_argument("Invalid model view");
     for(auto scale:view.vertex_scale)if(!std::isfinite(scale))throw std::invalid_argument("Invalid model scale");
-    std::vector<std::array<double,3>> transformed;
+    // Per-thread scratch buffers keep their capacity between calls.
+    thread_local std::vector<std::array<double,3>> transformed_scratch,precise_scratch;
+    auto& transformed=transformed_scratch;transformed.clear();
     auto transform=[&](const ModelVector& p)->std::array<double,3> {
         if(view.sky_projection || view.wheel_projection || view.road_projection || view.scene_projection || view.body_projection){
             // Sky RTPT consumes signed-short vertices directly. The original
@@ -95,7 +99,7 @@ ModelDrawStats ModelDrawQueue::append(const CarModelLod& model,const ModelView& 
     // Precise geometry: the same affine transform without the Q12 floor and
     // (when the builder supplied it) without the normalization shifts.
     const bool precise=geometry_mode()==GeometryMode::Fixed;
-    std::vector<std::array<double,3>> precise_transformed;
+    auto& precise_transformed=precise_scratch;precise_transformed.clear();
     if(precise){
         precise_transformed.reserve(model.vertices.size());
         for(auto& p:model.vertices){
@@ -116,7 +120,8 @@ ModelDrawStats ModelDrawQueue::append(const CarModelLod& model,const ModelView& 
     ModelDrawStats stats;
     // Scratch lists reused for every primitive (cleared, capacity kept):
     // a race frame appends thousands of primitives.
-    std::vector<std::array<Vertex,4>> pieces;std::vector<Vertex> clipped,output;
+    thread_local std::vector<std::array<Vertex,4>> pieces;thread_local std::vector<Vertex> clipped,output;
+    pieces.clear();clipped.clear();output.clear();
     for(auto& primitive:model.primitives) {
         if(primitive.group>7 || primitive.vertex_count!=((primitive.group&1)?4u:3u))
             throw std::runtime_error("Invalid native primitive");
@@ -200,7 +205,7 @@ ModelDrawStats ModelDrawQueue::append(const CarModelLod& model,const ModelView& 
             }
             auto magnitude=quad?std::abs(area(xy[1],xy[3],xy[0]))+std::abs(area(xy[3],xy[0],xy[2])):
                 std::abs(area(xy[2],xy[1],xy[0]));
-            if(magnitude<=primitive.texture_area_threshold){
+            if(magnitude*view.texture_lod_scale<=primitive.texture_area_threshold){
                 const auto& far=primitive.far_texture;
                 unsigned coords[]={far[0]&65535,far[1]&65535,quad?far[2]>>16:far[2]&65535,far[2]&65535};
                 for(unsigned i=0;i<primitive.vertex_count;++i){vertices[i].u=vertices[i].pu=coords[i]&255;vertices[i].v=vertices[i].pv=coords[i]>>8;}
@@ -409,7 +414,7 @@ ModelDrawStats ModelDrawQueue::append(const CarModelLod& model,const ModelView& 
             subdivide(subdivide,root,0,extent<3136 && !view.road_clipped && !view.model_subdivision);
         }else if(quad){pieces.push_back({vertices[0],vertices[1],vertices[3],vertices[2]});piece_vertices=4;}
         else pieces.push_back({vertices[0],vertices[1],vertices[2]});
-        Job chain{depth,{},{}};
+        Job chain{depth,std::uint32_t(words_.size()),0,std::uint32_t(sizes_.size()),0,std::uint32_t(precise_.size())};
         for(const auto& piece:pieces) {
             auto input=piece;clipped.clear();
             // Direct packets use SZ (unsigned 16-bit) depth. Only the
@@ -533,13 +538,13 @@ ModelDrawStats ModelDrawQueue::append(const CarModelLod& model,const ModelView& 
                         out[k]={sx,sy,1.0/p.pz,p.pu,p.pv};
                     }
                     if(!usable)out[0].x=std::numeric_limits<double>::quiet_NaN();
-                    chain.precise.insert(chain.precise.end(),out.begin(),out.end());
+                    precise_.insert(precise_.end(),out.begin(),out.end());
                 }
                 // One source primitive is one OT entry. Its internal GPU
                 // triangles/clipping packets retain forward order even though
                 // separate primitives at equal depth are prepended.
-                chain.packet_sizes.push_back(static_cast<unsigned>(words));
-                chain.packet.insert(chain.packet.end(),packet.begin(),packet.begin()+words);
+                sizes_.push_back(static_cast<unsigned>(words));
+                words_.insert(words_.end(),packet.begin(),packet.begin()+words);
                 ++stats.triangles;
             };
             if(clipped.size()>=3)for(unsigned front=0,back=unsigned(clipped.size())-1;front+1<back;++front,--back){
@@ -547,7 +552,8 @@ ModelDrawStats ModelDrawQueue::append(const CarModelLod& model,const ModelView& 
                 if(front+2<back)emit(front+1,back,back-1);
             }
         }
-        if(!chain.packet.empty())jobs_.push_back(std::move(chain));
+        chain.word_count=std::uint32_t(words_.size())-chain.word_begin;
+        if(chain.word_count){chain.size_count=std::uint32_t(sizes_.size())-chain.size_begin;chain.precise_count=std::uint32_t(precise_.size())-chain.precise_begin;jobs_.push_back(chain);}
     }
     return stats;
 }
@@ -571,34 +577,56 @@ void ModelDrawQueue::append_light_flare(int x,int y,int radius,int facing,std::u
     };
     auto fade=[&](unsigned factor){unsigned result=0;for(unsigned shift=0;shift<24;shift+=8)result|=((((rgb>>shift)&255)*factor)>>12)<<shift;return result;};
     auto middle=fade(4096-1638),half=fade(2048);rgb&=0xffffff;
-    std::vector<std::uint32_t> packet{0xe1000220u}; // additive blend, original dither
+    const auto word_begin=std::uint32_t(words_.size()),size_begin=std::uint32_t(sizes_.size());
+    auto& packet=words_;packet.push_back(0xe1000220u); // additive blend, original dither
     for(unsigned i=0;i<6;++i){unsigned next=(i+1)%6;
         packet.insert(packet.end(),{0x3b000000u|rgb,xy(x,y),middle,rotate(core[next]),middle,rotate(core[i]),0,rotate(outer[i])});
     }
     for(unsigned i=0;i<6;++i){unsigned next=(i+1)%6;
         packet.insert(packet.end(),{0x33000000u|half,rotate(core[next]),0,rotate(outer[i]),0,rotate(outer[next])});
     }
-    jobs_.push_back({depth,std::move(packet),{1,8,8,8,8,8,8,6,6,6,6,6,6}});
+    sizes_.insert(sizes_.end(),{1,8,8,8,8,8,8,6,6,6,6,6,6});
+    jobs_.push_back({depth,word_begin,std::uint32_t(words_.size())-word_begin,size_begin,13,std::uint32_t(precise_.size()),0});
+}
+void ModelDrawQueue::append_queue(ModelDrawQueue&& other) {
+    const auto words=std::uint32_t(words_.size()),sizes=std::uint32_t(sizes_.size()),precise=std::uint32_t(precise_.size());
+    jobs_.reserve(jobs_.size()+other.jobs_.size());
+    for(auto job:other.jobs_){job.word_begin+=words;job.size_begin+=sizes;job.precise_begin+=precise;jobs_.push_back(job);}
+    words_.insert(words_.end(),other.words_.begin(),other.words_.end());
+    sizes_.insert(sizes_.end(),other.sizes_.begin(),other.sizes_.end());
+    precise_.insert(precise_.end(),other.precise_.begin(),other.precise_.end());
+    other.clear();
+}
+void ModelDrawQueue::clear() {
+    jobs_.clear();words_.clear();sizes_.clear();precise_.clear();
 }
 void ModelDrawQueue::draw(PrimitiveRenderer& renderer) {
     // Original ordering tables prepend. Reverse first to preserve that order
     // for equal depths, then sort back to front without changing ties.
+    std::optional<ProfileScope> section(std::in_place,ProfileSection::DrawSort);
+    frame_profile_count(ProfileSection::CountJobs,jobs_.size());
     std::reverse(jobs_.begin(),jobs_.end());
-    std::stable_sort(jobs_.begin(),jobs_.end(),[](auto& a,auto& b){return a.depth>b.depth;});
-    for(auto& job:jobs_) {
-        if(job.packet_sizes.empty())renderer.submit(job.packet);
-        else {
-            const bool precise=job.precise.size()==job.packet_sizes.size()*3;
-            std::size_t offset=0,index=0;
-            for(auto size:job.packet_sizes){
-                auto words=std::span(job.packet).subspan(offset,size);
-                if(precise && std::isfinite(job.precise[index*3].x))renderer.submit(words,std::span(job.precise).subspan(index*3,3));
-                else renderer.submit(words);
-                offset+=size;++index;
-            }
+    std::stable_sort(jobs_.begin(),jobs_.end(),[](const Job& a,const Job& b){return a.depth>b.depth;});
+    section.emplace(ProfileSection::DrawSubmit);
+    const std::span<const std::uint32_t> words(words_);
+    const std::span<const PreciseVertex> precise_vertices(precise_);
+    thread_local std::vector<PrimitiveRenderer::BatchItem> items;items.clear();items.reserve(sizes_.size()+jobs_.size());
+    for(const auto& job:jobs_) {
+        auto packet=words.subspan(job.word_begin,job.word_count);
+        if(!job.size_count){items.push_back({packet,{}});continue;}
+        const bool precise=job.precise_count==job.size_count*3;
+        std::size_t offset=0;
+        for(std::uint32_t index=0;index<job.size_count;++index){
+            const auto size=sizes_[job.size_begin+index];
+            auto primitive=packet.subspan(offset,size);
+            if(precise && std::isfinite(precise_[job.precise_begin+index*3].x))items.push_back({primitive,precise_vertices.subspan(job.precise_begin+index*3,3)});
+            else items.push_back({primitive,{}});
+            offset+=size;
         }
     }
-    jobs_.clear();
+    frame_profile_count(ProfileSection::CountPrimitives,items.size());
+    renderer.submit_batch(items);
+    clear();
 }
 ModelDrawStats draw_model_body(PrimitiveRenderer& renderer,const CarModelLod& model,const ModelView& view) {
     ModelDrawQueue queue;auto stats=queue.append(model,view);queue.draw(renderer);return stats;

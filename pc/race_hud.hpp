@@ -39,7 +39,13 @@ public:
     void draw_speed_test(const CarSlot&,const RaceTiming&,unsigned kind,unsigned max_speed,unsigned best_time,int finish_phase,int rate=30);
     void draw_split(const CarSlot&,const RaceTiming&,unsigned lap_limit,unsigned player,int finish_phase=0);
     void draw_finish(const RaceFinish&,std::span<const CarSlot>,const SystemData&);
-    void draw_pause(unsigned selected,unsigned blink_frame,bool ghost_menu=false,bool ghost_visible=true,bool qualifying=false,PracticePauseMode practice=PracticePauseMode::None);
+    void draw_pause(unsigned selected,unsigned blink_frame,bool ghost_menu=false,bool ghost_visible=true,bool qualifying=false,PracticePauseMode practice=PracticePauseMode::None,bool options_item=false);
+    // State the draw calls advance (per-drawn-frame blink, speed-test split).
+    // Unlocked frame rate redraws one game tick several times: restoring the
+    // state before each redraw keeps the original once-per-tick behaviour.
+    struct DrawState {unsigned blink=0,speed_checkpoint=0,speed_split_time=0,speed_split_expires=0;};
+    DrawState draw_state() const{return {blink_,speed_checkpoint_,speed_split_time_,speed_split_expires_};}
+    void restore_draw_state(const DrawState& s){blink_=s.blink;speed_checkpoint_=s.speed_checkpoint;speed_split_time_=s.speed_split_time;speed_split_expires_=s.speed_split_expires;}
 private:
     BitmapFont font_;
     PrimitiveRenderer& renderer_;

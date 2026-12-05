@@ -18,6 +18,11 @@ RearMirrorView rear_mirror_view(const CourseView& active){
     view.sector=active.sector;
     // Original mirror draws course blocks, not the separate scene-object pass.
     view.scene_objects=false;view.light_flares=false;
+    // PC draw-distance extension follows the main view (1 = original).
+    if(active.draw_distance>1){
+        view.draw_distance=active.draw_distance;view.ordering_bucket_limit=active.ordering_bucket_limit;
+        view.lod_width=std::max(1,view.viewport_width/active.draw_distance);
+    }
     return result;
 }
 void CarOrbitCamera::update(const LongVector& position){

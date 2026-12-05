@@ -30,6 +30,9 @@ struct ModelView {
     const std::array<std::uint16_t,4192>* course_fog=nullptr;
     std::array<double,3> vertex_scale{1,1,1};
     unsigned ordering_bucket_size=0,ordering_bucket_limit=4095;
+    // PC draw-distance extension: road far textures switch in at
+    // 1/texture_lod_scale of the original projected area (1 = original).
+    int texture_lod_scale=1;
     double ordering_bias=0;
     // Camera-space inward Q12 normals, in left/right/top/bottom order.
     // Zero normals disable side clipping for callers without a frustum.
@@ -55,10 +58,20 @@ public:
     // its six quads and six triangles together at the light's depth.
     void append_light_flare(int x,int y,int radius,int facing_q12,std::uint32_t color,double depth,int focal=160);
     void draw(PrimitiveRenderer&);
+    // Moves other's jobs to the end of this queue, as if they had been
+    // appended here (lets independent meshes be built on worker threads).
+    void append_queue(ModelDrawQueue&& other);
+    void clear();
 private:
-    // precise: empty, or three vertices per entry of packet_sizes.
-    struct Job {double depth;std::vector<std::uint32_t> packet;std::vector<unsigned> packet_sizes;std::vector<PreciseVertex> precise{};};
+    // One ordering-table entry: a run of packet words in words_, split into
+    // primitives by sizes_ (size_count 0 = one packet stream). precise_ holds
+    // either nothing or three vertices per primitive. Flat pools avoid one
+    // heap allocation per primitive.
+    struct Job {double depth;std::uint32_t word_begin,word_count,size_begin,size_count,precise_begin,precise_count;};
     std::vector<Job> jobs_;
+    std::vector<std::uint32_t> words_;
+    std::vector<unsigned> sizes_;
+    std::vector<PreciseVertex> precise_;
 };
 // Native body geometry pass. Wheel meshes, environment-map overlays, shadows
 // and the showroom reflection are separate passes, not synthesized here.

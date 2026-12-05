@@ -16,6 +16,11 @@ struct OptionsScreenOptions {
     std::function<void(const GameOptions&)> changed;
     std::function<void(unsigned,unsigned,unsigned,bool,const Image&)> observe;
     NegconScreenOptions calibration;
+    // Only Configuration 3 (graphics), already in edit mode; Triangle returns.
+    // Used by the race pause menu's Options entry.
+    bool graphics_only=false;
 };
 OptionsAction run_options_screen(Platform&,const std::filesystem::path&,GameOptions&,const OptionsScreenOptions& = {});
+// Configuration 3 alone (graphics_only), for screens without game options.
+OptionsAction run_graphics_options_screen(Platform&,const std::filesystem::path&,OptionsScreenOptions = {});
 }

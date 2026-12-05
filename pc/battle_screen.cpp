@@ -36,8 +36,8 @@ BattleScreenResult BattleScreen::run(const BattleScreenOptions& options){
             if(platform_.queued_music_frames()>4410)platform_.clear_music();platform_.queue_music(music);
             if(options.observe_sequence)options.observe_sequence(frame,music);}
         if(options.observe_audio)options.observe_audio(frame,pcm);
-        auto image=renderer_.read_display(0,0,320,240);platform_.present(image);
-        if(options.observe)options.observe(frame,selection_,image);
+        platform_.present_display(renderer_,0,0,320,240);Image image;auto shown=[&]()->const Image&{if(image.pixels.empty())image=renderer_.read_display(0,0,320,240);return image;};
+        if(options.observe)options.observe(frame,selection_,shown());
         if(step.action==BattleSelectionAction::Ready)return done(BattleScreenAction::Ready);
         if(step.action==BattleSelectionAction::Back)return done(BattleScreenAction::Back);
         if(options.max_frames && frame>=options.max_frames)return done(BattleScreenAction::FrameLimit);

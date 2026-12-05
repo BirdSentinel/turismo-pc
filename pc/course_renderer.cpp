@@ -3,9 +3,17 @@
 #include "course_surface.hpp"
 #include "sky_projection.hpp"
 #include "generated/native/gtmain_scene_strides.h"
+#include "frame_profile.hpp"
+#include <mutex>
+#include <atomic>
+#include <memory>
+#include <thread>
+#include <optional>
 #include <algorithm>
 #include <bit>
 #include <cmath>
+#include <cstdlib>
+#include <execution>
 #include <stdexcept>
 extern "C" {
 int atan2_short(int,int);
@@ -235,6 +243,17 @@ unsigned append_course_flares(ModelDrawQueue& queue,const RaceCourseAssets& asse
         ++drawn;
     }return drawn;
 }
+void apply_race_draw_distance(CourseView& view,int factor){
+    if(factor<=1)return;
+    // The original LOD tests compare (distance * width / focal)^2 against
+    // per-model thresholds; a width divided by N moves every switch N times
+    // further away. Far blocks (visibility kind 3) normally draw flares only;
+    // their full meshes exist (original replay zooms draw them).
+    view.draw_distance=factor;
+    view.lod_width=std::max(1,view.detail_width()/factor);
+    view.detailed_far_blocks=true;
+    view.ordering_bucket_limit=1u<<20;
+}
 int select_scene_lod(const std::vector<RaceCourseAssets::Lod>& lods,const LongVector& relative,int size,int focal,int width) {
     if(width<=0 || focal<=0 || size<=0)return -1;
     // gtmain_select_lod's camera field at offset 28 is scale_sq, as set
@@ -317,9 +336,41 @@ CourseVisibility select_course_visibility(const RaceCourseAssets& assets,const C
         auto visibility=classify_course_block(assets,block,view);
         if(visibility==CourseBlockVisibility::Outside)continue;
         unsigned batch=kind==3?2:visibility==CourseBlockVisibility::Clipped?1:0;
-        if(batches[batch].size()<64)batches[batch].push_back(block);
+        if(batches[batch].size()<(view.draw_distance>1?4096u:64u))batches[batch].push_back(block);
     }
     result.clipped_blocks=batches[1];
+    if(view.draw_distance>1 && !view.mirrored){
+        // PC draw-distance extension. The per-sector list above is the PS1's
+        // hand-made potentially-visible set, sized for its fog and polygon
+        // budget, so pieces of track appear just ahead of the car. Add every
+        // other block within draw_distance times the list's own reach that
+        // survives the frustum test. They join the far batch (depth-sorted
+        // per primitive like the original far blocks); clipped ones also get
+        // side clipping so their vertices stay inside the GPU range.
+        auto center_distance=[&](unsigned block){
+            const auto at=assets.blocks[block].header;double sum=0;
+            for(unsigned axis=0;axis<3;++axis){
+                const double d=double(std::int32_t(word(assets.geometry,at+48+axis*4)-std::uint32_t(view.position[axis])));
+                sum+=d*d;
+            }
+            return std::sqrt(sum);
+        };
+        std::vector<bool> listed(assets.blocks.size(),false);double reach=0;
+        for(auto entry:entries){unsigned block=entry&0x3fff;listed[block]=true;
+            reach=std::max(reach,center_distance(block)+double(std::int32_t(word(assets.geometry,assets.blocks[block].header+44))));}
+        const double limit=reach*view.draw_distance;
+        for(unsigned block=0;block<assets.blocks.size();++block){
+            if(listed[block])continue;
+            const double radius=double(std::int32_t(word(assets.geometry,assets.blocks[block].header+44)));
+            if(center_distance(block)-radius>limit)continue;
+            auto visibility=classify_course_block(assets,block,view);
+            if(visibility==CourseBlockVisibility::Outside)continue;
+            result.object_mask|=word(assets.geometry,assets.blocks[block].header+12);
+            batches[2].push_back(block);
+        }
+        for(auto block:batches[2])
+            if(classify_course_block(assets,block,view)==CourseBlockVisibility::Clipped)result.clipped_blocks.push_back(block);
+    }
     // Original draw_course_blocks emits the clipped list first, then the
     // fully inside list. Equal OT buckets retain this prepend order.
     for(unsigned batch:{1u,0u,2u}){
@@ -469,18 +520,64 @@ CourseBlockVisibility classify_model_bounds(const ShortVector& low,const ShortVe
     if(result==ModelBoxVisibility::Outside)return CourseBlockVisibility::Outside;
     return result==ModelBoxVisibility::Inside?CourseBlockVisibility::Inside:CourseBlockVisibility::Clipped;
 }
+// Decoded meshes depend only on the course data: decode each one once.
+struct CourseMeshCache {
+    std::vector<std::atomic<const CarModelLod*>> road,scene;
+    CourseMeshCache(std::size_t blocks,std::size_t scenes):road(blocks*2),scene(scenes){}
+    ~CourseMeshCache(){for(auto& p:road)delete p.load();for(auto& p:scene)delete p.load();}
+    template<class Decode> static const CarModelLod& get(std::atomic<const CarModelLod*>& slot,Decode decode){
+        if(auto p=slot.load(std::memory_order_acquire))return *p;
+        auto made=std::make_unique<const CarModelLod>(decode());
+        const CarModelLod* expected=nullptr;
+        if(slot.compare_exchange_strong(expected,made.get(),std::memory_order_acq_rel))return *made.release();
+        return *expected;
+    }
+};
+std::shared_ptr<CourseMeshCache> make_course_mesh_cache(const RaceCourseAssets& assets){
+    return std::make_shared<CourseMeshCache>(assets.blocks.size(),assets.scene_meshes.size());
+}
+namespace {
+const CarModelLod& cached_road_mesh(const RaceCourseAssets& assets,unsigned block,bool mirrored){
+    const auto& source=assets.blocks.at(block).meshes[mirrored?1:0];
+    if(!assets.mesh_cache)throw std::logic_error("Course mesh cache missing");
+    return CourseMeshCache::get(assets.mesh_cache->road.at(std::size_t(block)*2+(mirrored?1:0)),[&]{return decode_road_mesh(assets,source);});
+}
+const CarModelLod& cached_scene_mesh(const RaceCourseAssets& assets,unsigned index){
+    if(!assets.mesh_cache)throw std::logic_error("Course mesh cache missing");
+    return CourseMeshCache::get(assets.mesh_cache->scene.at(index),[&]{return decode_scene_mesh(assets,assets.scene_meshes.at(index));});
+}
+// Appends a cached mesh plus its camera-facing billboards. The billboards
+// only use their own four vertices each and come after the mesh's own
+// primitives, so a separate append of a billboard-only mesh queues exactly
+// what one append of the combined mesh did.
+ModelDrawStats append_with_billboards(ModelDrawQueue& queue,const CarModelLod& mesh,const RaceCourseAssets& assets,const RaceCourseAssets::Mesh& source,bool billboards,int yaw,bool road,const ModelView& view){
+    auto stats=queue.append(mesh,view);
+    if(!billboards || !source.billboard_count)return stats;
+    CarModelLod extra;append_course_billboards(extra,assets,source,yaw,road);
+    auto more=queue.append(extra,view);
+    stats.primitives+=more.primitives;stats.triangles+=more.triangles;stats.near_clipped+=more.near_clipped;
+    stats.environment_surfaces+=more.environment_surfaces;stats.culled+=more.culled;
+    return stats;
+}
+// Per-thread-chunk queues reused across frames (their buffers keep their
+// capacity); a nested or concurrent call simply allocates its own.
+struct QueuePool {std::mutex lock;std::vector<ModelDrawQueue> queues;};
+QueuePool& road_queue_pool(){static QueuePool pool;return pool;}
+}
 ModelDrawStats append_road(ModelDrawQueue& queue,const RaceCourseAssets& assets,const CourseView& view) {
     // All blocks share a packet queue: intersecting depth ranges must not
     // become separate draw calls ordered only by their block centers.
     ModelDrawStats total;
+    std::optional<ProfileScope> section(std::in_place,ProfileSection::RoadVisibility);
     auto visibility=select_course_visibility(assets,view);
     auto clip_planes=course_clip_planes(view);
     int yaw=course_billboard_yaw(view.rotation);
-    if(view.road_surface || view.light_flares)for(unsigned i:visibility.flare_blocks) {
+    auto road_block=[&](unsigned i,ModelDrawQueue& queue)->ModelDrawStats {
         auto model_view=course_block_model_view(assets,i,view);
         model_view.flip_cull=view.mirrored;
         model_view.focal=view.focal;model_view.center_x=view.center_x;model_view.center_y=view.center_y;
-        model_view.ordering_bucket_size=32;
+        model_view.ordering_bucket_size=32;model_view.ordering_bucket_limit=view.ordering_bucket_limit;
+        model_view.texture_lod_scale=view.draw_distance*view.draw_distance;
         model_view.road_subdivision=true;
         model_view.road_clipped=std::find(visibility.clipped_blocks.begin(),visibility.clipped_blocks.end(),i)!=visibility.clipped_blocks.end();
         if(model_view.road_clipped){model_view.clip_planes=clip_planes;model_view.clipped_texture_subdivision=ClippedTextureSubdivision::Road;}
@@ -492,37 +589,68 @@ ModelDrawStats append_road(ModelDrawQueue& queue,const RaceCourseAssets& assets,
         ModelDrawStats stats;
         if(view.road_surface && std::find(visibility.geometry_blocks.begin(),visibility.geometry_blocks.end(),i)!=visibility.geometry_blocks.end()){
             const auto& source=assets.blocks[i].meshes[view.mirrored?1:0];
-            auto mesh=decode_road_mesh(assets,source);
-            if(view.billboards)append_course_billboards(mesh,assets,source,yaw,true);
-            stats=queue.append(mesh,model_view);
+            stats=append_with_billboards(queue,cached_road_mesh(assets,i,view.mirrored),assets,source,view.billboards,yaw,true,model_view);
         }
         if(view.light_flares){auto flares=append_course_flares(queue,assets,assets.blocks[i].meshes[0],model_view,true);
             stats.primitives+=flares*12;stats.triangles+=flares*18;}
-        total.primitives+=stats.primitives;total.triangles+=stats.triangles;total.near_clipped+=stats.near_clipped;total.culled+=stats.culled;
-    }
+        return stats;
+    };
+    // Scene objects in the original draw order (group, then list order).
+    std::vector<const RaceCourseAssets::Object*> objects;
     if(view.scene_objects)for(unsigned group=0;group<33;++group){
-    if(group<32 && !(visibility.object_mask&(1u<<group)))continue;
-    for(const auto& object:assets.objects[group]) {
+        if(group<32 && !(visibility.object_mask&(1u<<group)))continue;
+        for(const auto& object:assets.objects[group])objects.push_back(&object);
+    }
+    auto scene_object=[&](const RaceCourseAssets::Object& object,ModelDrawQueue& queue)->ModelDrawStats {
         LongVector delta;
         for(unsigned j=0;j<3;++j)delta[j]=object.position[j]-view.position[j];
         const auto& lods=assets.models.at(object.model);
         auto level=select_scene_lod(lods,delta,object.size,view.focal,view.detail_width());
-        if(level<0 || lods[level].mesh_index<0)continue;
-        auto mesh=decode_scene_mesh(assets,assets.scene_meshes.at(lods[level].mesh_index));
-        if(view.billboards)append_course_billboards(mesh,assets,assets.scene_meshes.at(lods[level].mesh_index),yaw,false);
+        if(level<0 || lods[level].mesh_index<0)return {};
+        const auto mesh_index=unsigned(lods[level].mesh_index);
+        const auto& source=assets.scene_meshes.at(mesh_index);
+        const auto& mesh=cached_scene_mesh(assets,mesh_index);
         auto geometry_view=scene_object_model_view(object,mesh.shift,view);
-        auto classification=classify_scene_object(assets,assets.scene_meshes.at(lods[level].mesh_index),geometry_view,view);
-        if(classification==CourseBlockVisibility::Outside)continue;
-        geometry_view.course_fog=&assets.fog;
+        auto classification=classify_scene_object(assets,source,geometry_view,view);
+        if(classification==CourseBlockVisibility::Outside)return {};
+        geometry_view.course_fog=&assets.fog;geometry_view.ordering_bucket_limit=view.ordering_bucket_limit;
         geometry_view.scene_subdivision=classification==CourseBlockVisibility::Inside;
         if(classification==CourseBlockVisibility::Clipped){geometry_view.clip_planes=clip_planes;geometry_view.clipped_texture_subdivision=ClippedTextureSubdivision::Scene;}
         geometry_view.subdivision_width=view.viewport_width;geometry_view.subdivision_height=view.viewport_height;
-        auto stats=queue.append(mesh,geometry_view);
-        if(view.light_flares){auto flares=append_course_flares(queue,assets,assets.scene_meshes.at(lods[level].mesh_index),geometry_view,false);
+        auto stats=append_with_billboards(queue,mesh,assets,source,view.billboards,yaw,false,geometry_view);
+        if(view.light_flares){auto flares=append_course_flares(queue,assets,source,geometry_view,false);
             stats.primitives+=flares*12;stats.triangles+=flares*18;}
-        total.primitives+=stats.primitives;total.triangles+=stats.triangles;total.near_clipped+=stats.near_clipped;total.culled+=stats.culled;
-    }
-    }return total;
+        return stats;
+    };
+    auto add=[&](const ModelDrawStats& stats){total.primitives+=stats.primitives;total.triangles+=stats.triangles;total.near_clipped+=stats.near_clipped;total.culled+=stats.culled;};
+    section.emplace(ProfileSection::RoadBlocks);
+    const std::size_t block_count=(view.road_surface || view.light_flares)?visibility.flare_blocks.size():0;
+    const std::size_t items=block_count+objects.size();
+    auto item=[&](std::size_t k,ModelDrawQueue& target)->ModelDrawStats {
+        return k<block_count?road_block(visibility.flare_blocks[k],target):scene_object(*objects[k-block_count],target);
+    };
+    auto& pool=road_queue_pool();
+    std::unique_lock pooled(pool.lock,std::try_to_lock);
+    if(view.draw_distance>1 && items>16 && PrimitiveRenderer::parallel_draw()){
+        // Extended draw distance multiplies the block and object count: build
+        // contiguous runs of them on worker threads, then append the runs in
+        // the original order so ties sort exactly as in the serial path.
+        static const std::size_t threads=std::max(1u,std::thread::hardware_concurrency());
+        const std::size_t chunks=std::min(items,threads*4),per=(items+chunks-1)/chunks;
+        std::vector<ModelDrawQueue> local;
+        auto& queues=pooled.owns_lock()?pool.queues:local;
+        if(queues.size()<chunks)queues.resize(chunks);
+        std::vector<ModelDrawStats> stats(chunks);
+        std::vector<std::size_t> order(chunks);for(std::size_t c=0;c<chunks;++c)order[c]=c;
+        std::for_each(std::execution::par,order.begin(),order.end(),[&](std::size_t c){
+            queues[c].clear();
+            for(std::size_t k=c*per;k<std::min(items,(c+1)*per);++k){auto s=item(k,queues[c]);
+                stats[c].primitives+=s.primitives;stats[c].triangles+=s.triangles;stats[c].near_clipped+=s.near_clipped;stats[c].culled+=s.culled;}
+        });
+        section.emplace(ProfileSection::RoadConcat);
+        for(std::size_t c=0;c<chunks;++c){queue.append_queue(std::move(queues[c]));add(stats[c]);}
+    }else for(std::size_t k=0;k<items;++k)add(item(k,queue));
+    return total;
 }
 ModelDrawStats draw_road(PrimitiveRenderer& renderer,const RaceCourseAssets& assets,const CourseView& view) {
     ModelDrawQueue queue;auto stats=append_road(queue,assets,view);queue.draw(renderer);return stats;

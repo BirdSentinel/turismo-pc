@@ -1,5 +1,6 @@
 #pragma once
 #include "formats.hpp"
+#include "gpu_backend.hpp"
 #include <array>
 #include <span>
 
@@ -14,8 +15,28 @@ enum class ScreenAnchor {Left,Center,Right,Stretch};
 // Vertical placement of 240-line 2D layout inside a taller logical frame.
 // Top also places tall 3D, which is laid out in the full logical height.
 enum class VerticalAnchor {Top,Middle,Bottom};
-// Native software primitive renderer. Receives draw packets from the ported
-// game; does not execute CPU instructions or emulate GPU registers/timing/DMA.
+// GPU-side state of one renderer (gpu_backend.hpp). Copying a renderer copies
+// its surfaces on the graphics card; a surface of a backend that has since
+// gone away is simply forgotten.
+struct GpuSurfaces {
+    GpuBackend* backend{};
+    unsigned epoch{};
+    GpuBackend::Surface vram{}, target{};
+    int target_width{}, target_height{};
+    bool vram_stale{};   // the CPU VRAM copy is older than the surface
+    bool alive() const noexcept;
+    void release() noexcept;
+    GpuSurfaces() = default;
+    GpuSurfaces(const GpuSurfaces&);
+    GpuSurfaces(GpuSurfaces&&) noexcept;
+    GpuSurfaces& operator=(const GpuSurfaces&);
+    GpuSurfaces& operator=(GpuSurfaces&&) noexcept;
+    ~GpuSurfaces() { release(); }
+};
+// Primitive renderer. Receives draw packets from the ported game; does not
+// execute CPU instructions or emulate GPU registers/timing/DMA. Draws run on
+// the CPU (software rasterizer) or, while a GPU backend is active, on the
+// graphics card with the same per-pixel rules (gpu_backend.hpp).
 class PrimitiveRenderer {
 public:
     PrimitiveRenderer();
@@ -28,6 +49,15 @@ public:
     // packet's integer vertices still decide validity (size limit), color,
     // texture page and CLUT; positions/UVs come from the precise data.
     void submit(std::span<const std::uint32_t> words, std::span<const PreciseVertex> precise);
+    // One primitive of a batch: a packet and optional precise vertices
+    // (see the two submit overloads).
+    struct BatchItem { std::span<const std::uint32_t> words; std::span<const PreciseVertex> precise; };
+    // Same result as submitting every item in order. With an output target,
+    // large batches set their primitives up on worker threads (PC extension).
+    void submit_batch(std::span<const BatchItem> items);
+    // False when TURISMO_SERIAL_DRAW=1: draw setup stays on one thread (to
+    // check that the parallel paths produce identical frames).
+    static bool parallel_draw() noexcept;
     Image read_display(int x, int y, int width, int height) const;
     void upload_rgb24(int word_x, int y, const Image& image);
     Image read_display24(int word_x, int y, int width, int height) const;
@@ -59,6 +89,16 @@ public:
     void put_display_pixels(int x, int y, int width, int height, std::span<const std::uint16_t> pixels);
     // Copy of the VRAM and drawing state without the output target.
     PrimitiveRenderer without_target() const;
+    // Copies a VRAM rectangle of another renderer into this one (on the
+    // graphics card when both run there, without a CPU round trip).
+    void copy_vram(const PrimitiveRenderer& source, int sx, int sy, int width, int height, int dx, int dy);
+    // GPU execution: true while draws run on the graphics card (attaching
+    // now if a backend became active). The surfaces are for presentation
+    // (Platform); flush_target() makes them current.
+    bool on_gpu();
+    GpuBackend::Surface gpu_vram_surface() const { return gpu_.vram; }
+    GpuBackend::Surface gpu_target_surface() const { return gpu_.target; }
+    GpuBackend* gpu_surface_backend() const { return gpu_.backend; }
 private:
     struct Vertex { int x{}, y{}, u{}, v{}, r{}, g{}, b{}; };
     std::vector<std::uint16_t> target_;
@@ -96,7 +136,30 @@ public:
     };
 private:
     std::vector<TargetCommand> pending_;
+    // Target-setup workers of submit_batch: no VRAM, never attach to the
+    // graphics card; dry workers only track the drawing state.
+    struct WorkerTag {};
+    explicit PrimitiveRenderer(WorkerTag) {}
+    bool worker_{}, dry_{};
+    void copy_target_setup(const PrimitiveRenderer& source);
     TargetCommand target_state() const;
+    // GPU execution state (on_gpu()): VRAM draws queued as shader commands,
+    // plus the VRAM areas this batch writes and samples, so that a command
+    // reading an area an earlier one writes (or the reverse) starts a new
+    // batch and the serial result is kept.
+    mutable GpuSurfaces gpu_;
+    std::vector<GpuCommand> gpu_pending_;
+    std::vector<GpuCommand> gpu_converted_;
+    std::vector<GpuRect> gpu_written_, gpu_sampled_;
+    GpuRect gpu_region_;
+    void attach_gpu(GpuBackend*);
+    void detach_gpu();
+    void flush_gpu();
+    void sync_vram() const;
+    void flush_cpu_target();
+    void queue_vram(GpuCommand&, bool textured, unsigned clut);
+    void gpu_triangle(Vertex a, Vertex b, Vertex c, unsigned clut, bool textured, bool raw, bool blend, bool dither);
+    void gpu_triangle_precise(const Vertex* v, const PreciseVertex* p, unsigned clut, bool textured, bool raw, bool blend, bool dither);
     // a/b/c: logical positions after the draw offset; precise: optional
     // per-vertex reciprocal depth/UV for perspective-correct texturing.
     void triangle_target(const double* x, const double* y, const Vertex* attributes,

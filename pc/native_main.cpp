@@ -109,7 +109,7 @@ void report_fatal(const char* message) {
 }
 int main(int argc, char** argv) {
     try {
-        std::filesystem::path data, assets, capture, save_file,negcon_config;
+        std::filesystem::path data, assets, capture, save_file,negcon_config,options_file;
         bool boot_test = false, smoke_test = false, arcade_smoke = false;
         bool list_controllers=false;
         std::optional<unsigned> license_test;
@@ -219,7 +219,21 @@ int main(int argc, char** argv) {
             }
             try{load_game_save(save_file,result.state);}
             catch(const std::exception& e){SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR,"Load Game",e.what(),nullptr);}
+            options_file=save_file.parent_path()/"options.dat";
         }
+        // Options and controller remaps live in options.dat (PC extension):
+        // reapplied over any loaded game save, rewritten on every change.
+        auto apply_options_file=[&]{
+            if(options_file.empty())return;
+            try{load_options_file(options_file,result.state);}
+            catch(const std::exception& e){SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR,"Options",e.what(),nullptr);}
+        };
+        auto save_options_file=[&]{
+            if(options_file.empty())return;
+            try{write_options_file(options_file,result.state);}
+            catch(const std::exception& e){SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR,"Options",e.what(),nullptr);}
+        };
+        apply_options_file();
         if(!license_test){
             OpeningMovieOptions movie;movie.fast=smoke_test || arcade_smoke;movie.max_ticks=movie.fast?4:0;
             if(run_opening_movie(platform,data,movie)==MovieAction::Closed)return 0;
@@ -311,6 +325,7 @@ int main(int argc, char** argv) {
                             if(!load_game_save(save_file,loaded))throw std::runtime_error("No saved game was found.");
                             SimulationState restored(loaded);restored.enter();
                             std::copy(loaded.begin(),loaded.end(),result.state.begin());
+                            apply_options_file();
                         }
                         platform.set_effect_volume(GameOptions(result.state).effect_volume());platform.set_music_volume(GameOptions(result.state).music_volume());
                         SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION,saving?"Save Game":"Load Game",saving?"Game saved.":"Game loaded.",nullptr);
@@ -324,8 +339,8 @@ int main(int argc, char** argv) {
             if(action==TitleAction::Options){
                 GameOptions settings(result.state);OptionsScreenOptions screen;screen.audio=&menu_audio;
                 screen.language=title_options.language;
-                screen.changed=[&](const GameOptions& updated){updated.commit(result.state);platform.set_effect_volume(updated.effect_volume());platform.set_music_volume(updated.music_volume());};
-                auto result_action=run_options_screen(platform,data,settings,screen);settings.commit(result.state);
+                screen.changed=[&](const GameOptions& updated){updated.commit(result.state);platform.set_effect_volume(updated.effect_volume());platform.set_music_volume(updated.music_volume());save_options_file();};
+                auto result_action=run_options_screen(platform,data,settings,screen);settings.commit(result.state);save_options_file();
                 if(result_action==OptionsAction::Closed)return 0;
                 action=run_title(platform,title_assets,title_options);continue;
             }
@@ -423,6 +438,7 @@ int main(int argc, char** argv) {
                     bool saving=arcade_action==ArcadeAction::SaveGame;
                     if(saving)write_game_save(save_file,result.state);
                     else if(!load_game_save(save_file,result.state))throw std::runtime_error("No saved game was found.");
+                    if(!saving)apply_options_file();
                     platform.set_effect_volume(GameOptions(result.state).effect_volume());platform.set_music_volume(GameOptions(result.state).music_volume());
                     SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION,saving?"Save Game":"Load Game",
                         saving?"Game saved.":"Game loaded.",nullptr);

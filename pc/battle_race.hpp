@@ -21,6 +21,13 @@ public:
     void step(const std::array<PadState,2>&);
     void step_recorded(const std::array<PlayerPad,2>&,const std::array<PadState,2>& camera_inputs={});
     Image render(const RacePause* pause=nullptr,unsigned blink=0);
+    // Same frame, left in the first renderer's 320x240 display area.
+    // alpha (unlocked frame rate): position between the previous tick (0)
+    // and the current one (1) for cars and cameras; 1 = the tick itself.
+    PrimitiveRenderer& render_frame(const RacePause* pause=nullptr,unsigned blink=0,double alpha=1.0);
+    // Unlocked frame rate: call once per game tick, before stepping, so
+    // frames drawn until the next tick blend from this state.
+    void begin_tick();
     const CarSpecification& specification(unsigned player)const{return specifications_.at(player);}
     const std::array<CarSlot,2>& cars()const{return cars_;}
     const std::array<RaceRequest,2>& requests()const{return requests_;}
@@ -58,5 +65,10 @@ private:
     bool replay_;
     std::array<ReplayCamera,2> replay_cameras_;
     std::array<ReplayViewControls,2> replay_views_{ReplayViewControls(true),ReplayViewControls(true)};
+    std::array<RaceCarPose,2> previous_poses_{};
+    std::array<CarPhys,2> previous_phys_{};
+    std::array<CourseView,2> previous_views_{};
+    std::array<std::optional<RaceHud::DrawState>,2> hud_states_{};
+    bool have_previous_=false;
 };
 }

@@ -516,13 +516,13 @@ SimulationScreenAction run_simulation_screen(Platform& platform,const std::files
             std::uint32_t(std::uint16_t(nav.x()))|(std::uint32_t(std::uint16_t(nav.y()))<<16),
             96u|(128u<<8)|((40u|(480u<<6))<<16),32u|(32u<<16)};
         if(!garage || !garage->active()){renderer.submit(std::span(cursor).first(1));renderer.submit(std::span(cursor).subspan(1));shade+=pulse*40;if(shade>=256){shade=255;pulse=-1;}if(shade<0){shade=0;pulse=1;}}
-        auto image=renderer.read_display(0,0,640,480);platform.present(image);
+        platform.present_display(renderer,0,0,640,480);Image image;auto shown=[&]()->const Image&{if(image.pixels.empty())image=renderer.read_display(0,0,640,480);return image;};
         auto pcm=audio.frame();if(platform.queued_audio_frames()>4410)platform.clear_effects();platform.queue_audio(pcm);
         if(options.observe_audio)options.observe_audio(frame,pcm);
         auto song=music.player().render(unsigned(pcm.size()/2));
         if(options.observe_music)options.observe_music(frame,music.current(),song);
         if(platform.queued_music_frames()>4410)platform.clear_music();platform.queue_music(song);
-        if(options.observe)options.observe(frame,name,nav,image);
+        if(options.observe)options.observe(frame,name,nav,shown());
         if(garage && options.observe_garage)options.observe_garage(frame,*garage);
         if(options.max_frames && frame>=options.max_frames)return SimulationScreenAction::FrameLimit;
         if(!options.fast){deadline+=16683333;auto now=SDL_GetTicksNS();if(deadline>now)SDL_DelayNS(deadline-now);else deadline=now;}

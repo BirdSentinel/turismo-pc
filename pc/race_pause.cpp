@@ -1,4 +1,5 @@
 #include "race_pause.hpp"
+#include <algorithm>
 extern "C" {
 #include "../include/player_pad.h"
 char native_pause_pause_selected_idx=0,native_pause_pause_item_count=2,native_pause_pause_active=0;
@@ -47,8 +48,21 @@ std::vector<unsigned> RacePause::update_pads(const std::array<PadState,2>& input
     native_pause_pause_item_count=ghost_menu_ || qualifying_?3:2;
     if(practice_==PracticePauseMode::BeforeQualifying){native_pause_pause_active_list_ptr=native_pause_practice_qualifying_items;native_pause_pause_item_count=5;}
     if(practice_==PracticePauseMode::BeforeFinal){native_pause_pause_active_list_ptr=native_pause_practice_final_items;native_pause_pause_item_count=4;}
+    if(options_menu_){
+        // Same list with Options inserted before its last entry.
+        unsigned count=static_cast<unsigned char>(native_pause_pause_item_count);
+        std::copy_n(native_pause_pause_active_list_ptr,count,list_.begin());
+        list_[count]=list_[count-1];list_[count-1]=options_item;list_[count+1]=0;
+        native_pause_pause_active_list_ptr=list_.data();native_pause_pause_item_count=static_cast<char>(count+1);
+    }
     native_pause_ghost_visibility_flag=!ghost_visible_;
+    // The original update has no Options row: an unknown row only plays
+    // the confirm sound, so detect its confirmation the same way it does.
+    auto& p1=native_pause_p1_pad_state.raw;auto& p2=reinterpret_cast<PlayerPad*>(native_pause_p2_pad_state)->raw;
+    std::uint16_t trig=p1.trig|(battle?p2.trig:0),moves=(p1.trig|p1.rep|(battle?p2.trig|p2.rep:0))&0x50;
+    bool confirm=active_ && !(trig&Start) && !moves && (trig&0x6000);
     sounds=&result;native_update_pause_menu();sounds=nullptr;
+    opening_options_=options_menu_ && confirm && native_pause_pause_active_list_ptr[static_cast<unsigned char>(native_pause_pause_selected_idx)]==options_item;
     active_=native_pause_pause_active!=0;selected_=static_cast<unsigned char>(native_pause_pause_selected_idx);
     ghost_visible_=native_pause_ghost_visibility_flag==0;
     exiting_=native_pause_session_exit_code==4;skipping_qualifying_=native_pause_session_exit_code==7;

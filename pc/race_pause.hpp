@@ -18,6 +18,13 @@ public:
     bool ghost_menu() const{return ghost_menu_;}
     bool ghost_visible() const{return ghost_visible_;}
     bool pause_for_disconnect();
+    // PC extension: an Options entry (graphics settings) just before the
+    // list's last item (Exit). opening_options() is true for the tick its
+    // row was confirmed; the pause stays active.
+    void set_options_menu(bool enabled){options_menu_=enabled;}
+    bool options_menu() const{return options_menu_;}
+    bool opening_options() const{return opening_options_;}
+    static constexpr unsigned char options_item=8;
 private:
     bool active_=false,exiting_=false;
     bool ghost_menu_=false,ghost_visible_=true;
@@ -25,6 +32,8 @@ private:
     PracticePauseMode practice_=PracticePauseMode::None;
     bool returning_to_pit_=false,starting_stage_=false;
     unsigned selected_=0;
+    bool options_menu_=false,opening_options_=false;
+    std::array<unsigned char,8> list_{};
     std::vector<unsigned> update_pads(const std::array<PadState,2>&,bool enabled,bool battle);
     std::array<std::uint16_t,2> previous_{};
     std::array<std::array<unsigned,16>,2> repeat_{};

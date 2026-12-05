@@ -43,9 +43,9 @@ PitScreenResult run_pit_screen(Platform& platform,const std::filesystem::path& d
         auto pcm=audio.frame();if(platform.queued_audio_frames()>4410)platform.clear_effects();platform.queue_audio(pcm);
         pump_menu_music(platform,music,static_cast<unsigned>(pcm.size()/2),frame,options.observe_music);
         if(options.observe_audio)options.observe_audio(frame,pcm);
-        auto image=renderer.read_display(0,0,320,240);platform.present(image);
-        if(options.observe)options.observe(frame,menu,image);
-        if(entry_screen && options.observe_entries)options.observe_entries(frame,image);
+        platform.present_display(renderer,0,0,320,240);Image image;auto shown=[&]()->const Image&{if(image.pixels.empty())image=renderer.read_display(0,0,320,240);return image;};
+        if(options.observe)options.observe(frame,menu,shown());
+        if(entry_screen && options.observe_entries)options.observe_entries(frame,shown());
         if(step.action!=PitAction::None)return {PitScreenStatus::Command,step.action};
         if(options.max_frames && frame>=options.max_frames)return {PitScreenStatus::FrameLimit};
         if(!options.fast){deadline+=16683333;auto now=SDL_GetTicksNS();if(deadline>now)SDL_DelayNS(deadline-now);else deadline=now;}

@@ -1,6 +1,8 @@
-#include "game_options.hpp"
+﻿#include "game_options.hpp"
 #include "save_game.hpp"
 #include <algorithm>
+#include <filesystem>
+#include <fstream>
 #include <iostream>
 #include <stdexcept>
 using namespace turismo;
@@ -38,6 +40,22 @@ int main(){try{
     check(std::equal(restored.bytes().begin(),restored.bytes().end(),options.bytes().begin()),"Options did not survive original game-save envelope");
     check(!restored.vibration_enabled(),"Disabled vibration did not survive save");
     restored.edit_general(5,0x80);check(restored.vibration_enabled(),"Re-enabling vibration failed");
+    {   // options.dat: remaps and options survive a restart and override a loaded game save.
+        auto file=std::filesystem::temp_directory_path()/"turismo-options-test.dat";std::filesystem::remove(file);
+        Bytes fresh(46048,0);GameOptions remapped(fresh);
+        check(remapped.controllers.edit(0,true,3,12),"Analog accelerator remap");remapped.edit_view(3,0x80);remapped.commit(fresh);
+        Bytes empty(46048,0);check(!load_options_file(file,empty),"Missing options file must report absence");
+        write_options_file(file,fresh);
+        Bytes later(46048,0);GameOptions(later).commit(later);check(load_options_file(file,later),"Options file did not load");
+        GameOptions reloaded(later);
+        check(reloaded.controllers.profile(0)[26+3]==12 && reloaded.view_focal()==remapped.view_focal(),"Remap/options lost across restart");
+        turismo::PadState pad;pad.analog_steering=true;pad.buttons=Triangle;
+        check(reloaded.controllers.map(0,pad).buttons&4,"Remapped accelerator not applied to race input");
+        std::ofstream(file,std::ios::binary|std::ios::trunc)<<"bad";auto untouched=later;bool thrown=false;
+        try{load_options_file(file,later);}catch(const std::runtime_error&){thrown=true;}
+        check(thrown && later==untouched,"Malformed options file accepted or changed state");
+        std::filesystem::remove(file);
+    }
     GameOptions independent(initial);independent.edit_view(3,0x80);check(options.view_focal()==154 && independent.view_focal()==244,"Options instances share state");
     bool rejected=false;try{options.edit_general(6,0x20);}catch(const std::invalid_argument&){rejected=true;}check(rejected,"Invalid option row accepted");
     std::cout<<"PASS: original general/view edits, repeat and clamp rules, mirrored battle settings, volume/FOV values, reserved-byte preservation and save roundtrip\n";return 0;

@@ -17,8 +17,8 @@ PartsMenuResult run_parts_menu(Platform& platform,const std::filesystem::path& d
         auto pcm=audio.frame();if(platform.queued_audio_frames()>4410)platform.clear_effects();platform.queue_audio(pcm);
         if(options.observe_audio)options.observe_audio(frame,pcm);
         pump_menu_music(platform,options.shared_music,static_cast<unsigned>(pcm.size()/2),frame,options.observe_music);
-        auto image=renderer.read_display(0,0,320,240);platform.present(image);
-        if(options.observe)options.observe(frame,navigation,image);
+        platform.present_display(renderer,0,0,320,240);Image image;auto shown=[&]()->const Image&{if(image.pixels.empty())image=renderer.read_display(0,0,320,240);return image;};
+        if(options.observe)options.observe(frame,navigation,shown());
         if(step.action==PartsNavigationAction::Back)return PartsMenuResult::Back;
         if(step.action==PartsNavigationAction::Setup)return PartsMenuResult::Setup;
         if(step.action==PartsNavigationAction::Open){

@@ -1,0 +1,214 @@
+#version 460
+#extension GL_GOOGLE_include_directive : require
+// Tile rasterizer. One invocation owns one destination pixel and replays,
+// in submission order, every command binned to its 32x32 tile. Ordering,
+// blending and mask tests therefore match serial drawing exactly.
+#include "common.glsl"
+layout(local_size_x = 16, local_size_y = 16) in;
+
+layout(push_constant) uniform Push {
+    uint64_t commands;
+    uint64_t bins;
+    uint64_t offsets;
+    uint64_t dst;
+    uint64_t vram;
+    uint64_t bounds; // ivec4 x0, y0, x1, y1 per command
+    int dst_width, dst_height;
+    int origin_x, origin_y, region_w, region_h;
+    int bins_x, pad;
+} pc;
+
+Words W;
+Words64 Q;
+Pixels V;
+
+int clamp_int(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }
+uint rgb(int r, int g, int b) { return uint(clamp_int(r, 0, 31) | (clamp_int(g, 0, 31) << 5) | (clamp_int(b, 0, 31) << 10)); }
+uint modulate(uint t, int r, int g, int b) {
+    return (t & 0x8000u) | rgb((int(t & 31u) * r) >> 7, (int((t >> 5) & 31u) * g) >> 7, (int((t >> 10) & 31u) * b) >> 7);
+}
+const int dither_matrix[16] = int[16](-4, 0, -3, 1, 2, -2, 3, -1, -3, 1, -4, 0, 3, -1, 2, -2);
+uint quantize(int r, int g, int b, int x, int y, bool dither) {
+    int offset = dither ? dither_matrix[(y & 3) * 4 + (x & 3)] : 0;
+    return uint((clamp_int(r + offset, 0, 255) >> 3) | ((clamp_int(g + offset, 0, 255) >> 3) << 5) | ((clamp_int(b + offset, 0, 255) >> 3) << 10));
+}
+uint blend_color(uint dst, uint color, uint page) {
+    int br = int(dst & 31u), bg = int((dst >> 5) & 31u), bb = int((dst >> 10) & 31u);
+    int fr = int(color & 31u), fg = int((color >> 5) & 31u), fb = int((color >> 10) & 31u);
+    int r, g, b;
+    uint mode = (page >> 5) & 3u;
+    if (mode == 0u) { r = (br + fr) / 2; g = (bg + fg) / 2; b = (bb + fb) / 2; }
+    else if (mode == 1u) { r = min(31, br + fr); g = min(31, bg + fg); b = min(31, bb + fb); }
+    else if (mode == 2u) { r = max(0, br - fr); g = max(0, bg - fg); b = max(0, bb - fb); }
+    else { r = min(31, br + fr / 4); g = min(31, bg + fg / 4); b = min(31, bb + fb / 4); }
+    return (color & 0x8000u) | uint(r) | (uint(g) << 5) | (uint(b) << 10);
+}
+void store(inout uint dst, uint flags, uint page, uint color, bool blend) {
+    if ((flags & F_CHECK_MASK) != 0u && (dst & 0x8000u) != 0u) return;
+    if (blend) color = blend_color(dst, color, page);
+    dst = (color | ((flags & F_FORCE_MASK) != 0u ? 0x8000u : 0u)) & 0xffffu;
+}
+uint vram_at(int x, int y) { return uint(V.p[((y & 511) << 10) | (x & 1023)]); }
+uint sample_texture(int u, int v, uint page, uint window, uint clut) {
+    int mask_x = int(window & 31u) * 8, mask_y = int((window >> 5) & 31u) * 8;
+    u = (u & (255 & ~mask_x)) | (int((window >> 10) & 31u) * 8 & mask_x);
+    v = (v & (255 & ~mask_y)) | (int((window >> 15) & 31u) * 8 & mask_y);
+    int base_x = int(page & 15u) * 64, base_y = int(page & 16u) * 16;
+    uint depth = (page >> 7) & 3u;
+    int clut_x = int(clut & 63u) * 16, clut_y = int((clut >> 6) & 511u);
+    if (depth == 0u) {
+        uint texel = vram_at(base_x + (u >> 2), base_y + v);
+        return vram_at(clut_x + int((texel >> uint((u & 3) * 4)) & 15u), clut_y);
+    }
+    if (depth == 1u) {
+        uint texel = vram_at(base_x + (u >> 1), base_y + v);
+        return vram_at(clut_x + int((texel >> uint((u & 1) * 8)) & 255u), clut_y);
+    }
+    if (depth == 2u) return vram_at(base_x + u, base_y + v);
+    return 0u;
+}
+float wf(uint base, uint index) { return uintBitsToFloat(W.w[base + index]); }
+int wi(uint base, uint index) { return int(W.w[base + index]); }
+
+void shade(inout uint pixel, uint base, uint flags, int x, int y, int ir, int ig, int ib, int tu, int tv) {
+    uint page = W.w[base + W_PAGE];
+    bool dither = (flags & F_DITHER) != 0u, blend = (flags & F_BLEND) != 0u;
+    if ((flags & F_TEXTURED) != 0u) {
+        uint color = sample_texture(tu, tv, page, W.w[base + W_WINDOW], W.w[base + W_CLUT]);
+        if (color == 0u) return;
+        uint shaded = (flags & F_RAW) != 0u ? color :
+            ((color & 0x8000u) | quantize((int(color & 31u) * ir) >> 4, (int((color >> 5) & 31u) * ig) >> 4, (int((color >> 10) & 31u) * ib) >> 4, x, y, dither));
+        store(pixel, flags, page, shaded, blend && (color & 0x8000u) != 0u);
+    } else store(pixel, flags, page, quantize(ir, ig, ib, x, y, dither), blend);
+}
+
+bool inside_triangle(uint c, uint flags, int x, int y) {
+    uint q = c * (CMD_WORDS / 2u) + Q_EDGES;
+    int64_t X = int64_t(x), Y = int64_t(y);
+    int64_t e0 = Q.q[q + 0u] + Q.q[q + 3u] * X + Q.q[q + 6u] * Y;
+    int64_t e1 = Q.q[q + 1u] + Q.q[q + 4u] * X + Q.q[q + 7u] * Y;
+    int64_t e2 = Q.q[q + 2u] + Q.q[q + 5u] * X + Q.q[q + 8u] * Y;
+    return e0 >= ((flags & F_INC_BC) != 0u ? 0l : 1l) && e1 >= ((flags & F_INC_CA) != 0u ? 0l : 1l) && e2 >= ((flags & F_INC_AB) != 0u ? 0l : 1l);
+}
+
+void triangle_float(inout uint pixel, uint c, uint base, uint flags, int x, int y) {
+    if (!inside_triangle(c, flags, x, y)) return;
+    float fx = float(x - wi(base, W_X0)), fy = float(y - wi(base, W_Y0));
+    uint d = base + W_DATA;
+    int ir = wi(base, W_R), ig = wi(base, W_G), ib = wi(base, W_B);
+    if ((flags & F_CONSTANT) == 0u) {
+        ir = clamp_int(int(floor(uintBitsToFloat(W.w[d + 2u]) + fx * uintBitsToFloat(W.w[d + 0u]) + fy * uintBitsToFloat(W.w[d + 1u]) + 0.5)), 0, 255);
+        ig = clamp_int(int(floor(uintBitsToFloat(W.w[d + 5u]) + fx * uintBitsToFloat(W.w[d + 3u]) + fy * uintBitsToFloat(W.w[d + 4u]) + 0.5)), 0, 255);
+        ib = clamp_int(int(floor(uintBitsToFloat(W.w[d + 8u]) + fx * uintBitsToFloat(W.w[d + 6u]) + fy * uintBitsToFloat(W.w[d + 7u]) + 0.5)), 0, 255);
+    }
+    int tu = 0, tv = 0;
+    if ((flags & F_TEXTURED) != 0u) {
+        float u = uintBitsToFloat(W.w[d + 11u]) + fx * uintBitsToFloat(W.w[d + 9u]) + fy * uintBitsToFloat(W.w[d + 10u]);
+        float v = uintBitsToFloat(W.w[d + 14u]) + fx * uintBitsToFloat(W.w[d + 12u]) + fy * uintBitsToFloat(W.w[d + 13u]);
+        if ((flags & F_PERSPECTIVE) != 0u) {
+            float w = uintBitsToFloat(W.w[d + 17u]) + fx * uintBitsToFloat(W.w[d + 15u]) + fy * uintBitsToFloat(W.w[d + 16u]);
+            if (w > 0.0) { float inv = 1.0 / w; u *= inv; v *= inv; }
+        }
+        tu = clamp_int(int(floor(u + 0.5)), wi(base, W_A0), wi(base, W_A1));
+        tv = clamp_int(int(floor(v + 0.5)), wi(base, W_A2), wi(base, W_A3));
+    }
+    shade(pixel, base, flags, x, y, ir, ig, ib, tu, tv);
+}
+
+int q12(uint c, uint attr, int x, int y) {
+    uint q = c * (CMD_WORDS / 2u) + W_DATA / 2u + attr * 3u;
+    return int((Q.q[q + 2u] + int64_t(x) * Q.q[q + 0u] + int64_t(y) * Q.q[q + 1u]) >> 12);
+}
+void triangle_q12(inout uint pixel, uint c, uint base, uint flags, int x, int y) {
+    if (!inside_triangle(c, flags, x, y)) return;
+    int ir = wi(base, W_R), ig = wi(base, W_G), ib = wi(base, W_B);
+    if ((flags & F_CONSTANT) == 0u) { ir = q12(c, 0u, x, y); ig = q12(c, 1u, x, y); ib = q12(c, 2u, x, y); }
+    int tu = 0, tv = 0;
+    if ((flags & F_TEXTURED) != 0u) { tu = q12(c, 3u, x, y); tv = q12(c, 4u, x, y); }
+    shade(pixel, base, flags, x, y, ir, ig, ib, tu, tv);
+}
+
+void rectangle(inout uint pixel, uint base, uint flags, int x, int y) {
+    uint d = base + W_DATA;
+    int width = wi(base, W_A2), height = wi(base, W_A3);
+    int col = clamp_int(int(floor(float(x - wi(base, W_X0)) * wf(d, 0u) + wf(d, 1u))), 0, width - 1);
+    int row = clamp_int(int(floor(float(y - wi(base, W_Y0)) * wf(d, 2u) + wf(d, 3u))), 0, height - 1);
+    uint page = W.w[base + W_PAGE];
+    bool textured = (flags & F_TEXTURED) != 0u;
+    int r = wi(base, W_R), g = wi(base, W_G), b = wi(base, W_B);
+    uint color = textured
+        ? sample_texture(wi(base, W_A0) + ((page & 0x1000u) != 0u ? -col : col), wi(base, W_A1) + ((page & 0x2000u) != 0u ? -row : row), page, W.w[base + W_WINDOW], W.w[base + W_CLUT])
+        : rgb(r >> 3, g >> 3, b >> 3);
+    if (textured && color == 0u) return;
+    bool semi = (flags & F_BLEND) != 0u && (!textured || (color & 0x8000u) != 0u);
+    if (textured && (flags & F_RAW) == 0u) color = modulate(color, r, g, b);
+    store(pixel, flags, page, color, semi);
+}
+
+void line_color(inout uint pixel, uint base, uint flags, int x, int y) {
+    uint color = W.w[base + W_COLOR];
+    store(pixel, flags, W.w[base + W_PAGE], quantize(int(color & 255u), int((color >> 8) & 255u), int((color >> 16) & 255u), x, y, (flags & F_DITHER) != 0u), (flags & F_BLEND) != 0u);
+}
+// Output-target line: the union of thickness x thickness boxes stepped
+// along the segment (gpu.cpp raster_line).
+void line_target(inout uint pixel, uint base, uint flags, int x, int y) {
+    uint d = base + W_DATA;
+    float lx0 = wf(d, 0u), ly0 = wf(d, 1u), lx1 = wf(d, 2u), ly1 = wf(d, 3u);
+    int thickness = wi(d, 4u), steps = wi(d, 5u);
+    float half_t = float(thickness) * 0.5;
+    bool x_major = abs(lx1 - lx0) >= abs(ly1 - ly0);
+    float start = x_major ? lx0 : ly0, delta = (x_major ? lx1 - lx0 : ly1 - ly0) / float(steps);
+    float p = float(x_major ? x : y);
+    int lo = 0, hi = steps;
+    if (abs(delta) > 1e-6) {
+        float a = (p - float(thickness) + 0.5 - start + half_t - 0.5) / delta, b = (p + 1.0 - start + half_t - 0.5) / delta;
+        lo = max(0, int(floor(min(a, b))) - 2); hi = min(steps, int(ceil(max(a, b))) + 2);
+    }
+    if (hi - lo > 256) hi = lo + 256;
+    for (int i = lo; i <= hi; ++i) {
+        float t = float(i) / float(steps);
+        int cx = int(floor(lx0 + (lx1 - lx0) * t - half_t + 0.5));
+        int cy = int(floor(ly0 + (ly1 - ly0) * t - half_t + 0.5));
+        if (x >= cx && x < cx + thickness && y >= cy && y < cy + thickness) { line_color(pixel, base, flags, x, y); return; }
+    }
+}
+// d > 0. GLSL leaves % (and division rounding) of negative operands undefined.
+int floor_div(int n, int d) { return n >= 0 ? n / d : -((d - 1 - n) / d); }
+// VRAM line: the hardware octant rule (gpu.cpp submit, ops 0x40/0x42).
+void line_vram(inout uint pixel, uint base, uint flags, int x, int y) {
+    uint d = base + W_DATA;
+    int x0 = wi(d, 0u), y0 = wi(d, 1u), x1 = wi(d, 2u), y1 = wi(d, 3u), steps = wi(d, 4u);
+    if (steps == 0) { if (x == x0 && y == y0) line_color(pixel, base, flags, x, y); return; }
+    bool x_major = abs(x1 - x0) >= abs(y1 - y0);
+    int guess = x_major ? abs(x - x0) * steps / max(1, abs(x1 - x0)) : abs(y - y0) * steps / max(1, abs(y1 - y0));
+    for (int i = max(0, guess - 2); i <= min(steps, guess + 2); ++i) {
+        int px = floor_div(2 * (x0 * steps + (x1 - x0) * i) + steps - 1, 2 * steps);
+        int py = floor_div(2 * (y0 * steps + (y1 - y0) * i) + steps - (y1 < y0 ? 1 : 0), 2 * steps);
+        if (px == x && py == y) { line_color(pixel, base, flags, x, y); return; }
+    }
+}
+
+void main() {
+    int x = pc.origin_x + int(gl_GlobalInvocationID.x), y = pc.origin_y + int(gl_GlobalInvocationID.y);
+    if (x >= pc.origin_x + pc.region_w || y >= pc.origin_y + pc.region_h || x >= pc.dst_width || y >= pc.dst_height) return;
+    W = Words(pc.commands); Q = Words64(pc.commands); V = Pixels(pc.vram);
+    Uints offsets = Uints(pc.offsets), bins = Uints(pc.bins);
+    Bounds B = Bounds(pc.bounds);
+    Pixels dst = Pixels(pc.dst);
+    uint bin = uint(((y - pc.origin_y) >> 5) * pc.bins_x + ((x - pc.origin_x) >> 5));
+    uint begin = offsets.v[bin], end = offsets.v[bin + 1u];
+    uint index = uint(y) * uint(pc.dst_width) + uint(x);
+    uint pixel = uint(dst.p[index]), original = pixel;
+    for (uint i = begin; i < end; ++i) {
+        uint c = bins.v[i], base = c * CMD_WORDS;
+        ivec4 b = B.b[c];
+        if (x < b.x || y < b.y || x > b.z || y > b.w) continue;
+        uint flags = W.w[base + W_FLAGS], kind = flags & 15u;
+        if (kind == KIND_TRI_FLOAT) triangle_float(pixel, c, base, flags, x, y);
+        else if (kind == KIND_TRI_Q12) triangle_q12(pixel, c, base, flags, x, y);
+        else if (kind == KIND_RECT) rectangle(pixel, base, flags, x, y);
+        else if (kind == KIND_LINE_TARGET) line_target(pixel, base, flags, x, y);
+        else line_vram(pixel, base, flags, x, y);
+    }
+    if (pixel != original) dst.p[index] = uint16_t(pixel);
+}

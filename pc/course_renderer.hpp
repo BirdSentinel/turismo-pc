@@ -35,7 +35,18 @@ struct CourseView {
     // viewport but keeps 320 here, so detail does not drop with the FOV.
     int lod_width=0;
     int detail_width() const {return lod_width?lod_width:viewport_width;}
+    // PC draw-distance extension (race_draw_distance() > 1, never at the PS1
+    // resolution): the road far-texture switch happens draw_distance times
+    // closer in screen size, the original 64-block visibility batches are
+    // lifted, and depth sorting keeps order past the 4096-bucket OT.
+    int draw_distance=1;
+    unsigned ordering_bucket_limit=4095;
 };
+// PC draw-distance extension for a factor > 1 (see race_draw_distance):
+// every LOD and cut-off distance (scene objects, car bodies, wheels,
+// reflections) grows by the factor, far course blocks draw their geometry
+// instead of light flares only, and the PS1 list/OT caps are lifted.
+void apply_race_draw_distance(CourseView&,int factor);
 enum class CourseBlockVisibility {Inside,Clipped,Outside};
 std::array<ShortVector,4> course_clip_planes(const CourseView&);
 CourseBlockVisibility classify_course_block(const RaceCourseAssets&,unsigned block,const CourseView&);

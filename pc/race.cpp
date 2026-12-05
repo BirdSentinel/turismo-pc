@@ -14,6 +14,7 @@
 #include "driver_camera.hpp"
 #include "race_rules.hpp"
 #include "race_pause.hpp"
+#include "options_screen.hpp"
 #include "race_music.hpp"
 #include "music_shuffle.hpp"
 #include "replay_controls.hpp"
@@ -22,7 +23,10 @@
 #include "simulation_courses.hpp"
 #include "license_control.hpp"
 #include "render_settings.hpp"
+#include "frame_interpolation.hpp"
+#include "frame_profile.hpp"
 #include <algorithm>
+#include <execution>
 #include <cstring>
 extern "C" void car_set_transmission_mode(CarPhys*,int);
 namespace turismo {
@@ -165,6 +169,7 @@ RaceAction run_race(Platform& platform,const std::filesystem::path& data,const R
     auto practice_menu=!replay && championship && championship->phase==ChampionshipPhase::Pit?
         (options.practice_before_final?PracticePauseMode::BeforeFinal:PracticePauseMode::BeforeQualifying):PracticePauseMode::None;
     RacePause pause(request.selection.mode==1 && !replay,options.ghost_visible,!replay && championship && championship->phase==ChampionshipPhase::Qualifying,practice_menu);unsigned pause_blink=0;
+    pause.set_options_menu(!replay);
     platform.clear_audio();
     struct AudioCleanup {Platform& platform;~AudioCleanup(){platform.clear_audio();platform.stop_rumble();}} audio_cleanup{platform};
     RaceMusic music(data);unsigned music_revision=0;
@@ -235,7 +240,128 @@ RaceAction run_race(Platform& platform,const std::filesystem::path& data,const R
     ReplayCamera replay_camera;unsigned followed_car=0;ReplayViewControls replay_view;
     DriverCamera replay_driver(options.camera_preset,options.camera_focal,false);
     Image target_frame; // native-resolution frames reuse one pixel buffer
-    for(unsigned frame=1;;++frame){
+    // Frame rate. Locked: one tick of game logic, then one picture (the
+    // original pacing). Unlocked (PC extension): the logic still runs on its
+    // fixed 30/60 Hz tick, so physics, AI, timers, audio and input sampling
+    // are unchanged, while pictures are drawn as fast as the display takes
+    // them, blending cars and camera between the previous and current tick.
+    FixedTickClock clock(rate);bool was_unlocked=false,have_previous=false;
+    std::array<RaceCarPose,6> previous_poses{},drawn_poses{};std::array<CarPhys,6> previous_phys{},drawn_phys{};
+    RaceCarPose previous_ghost_pose,drawn_ghost_pose;CarPhys previous_ghost_phys{},drawn_ghost_phys{};
+    CourseView view,previous_view;LongVector view_target{},previous_view_target{};
+    bool in_car=false,orbit=false,draw_ghost=false;unsigned shown_pause_blink=0,frame=0;
+    std::optional<RaceHud::DrawState> hud_state;
+    // Draw queues reused by every frame (their buffers keep their capacity).
+    std::array<ModelDrawQueue,8> parts;ModelDrawQueue queue;
+    auto draw_frame=[&](double alpha){
+        ProfileScope frame_scope(ProfileSection::Frame);
+        std::optional<ProfileScope> section(std::in_place,ProfileSection::Setup);
+        // Interpolated render state; the game state itself is never touched.
+        const bool blend=have_previous && alpha<1.0;
+        auto shown=blend?interpolate_view(previous_view,view,previous_view_target,view_target,alpha):view;
+        for(unsigned i=0;i<count;++i){
+            drawn_poses[i]=blend?interpolate_pose(previous_poses[i],poses[i],alpha):poses[i];
+            drawn_phys[i]=blend?interpolate_wheels(previous_phys[i],cars[i].phys,alpha):cars[i].phys;
+        }
+        if(draw_ghost){
+            drawn_ghost_pose=blend?interpolate_pose(previous_ghost_pose,ghost_pose,alpha):ghost_pose;
+            drawn_ghost_phys=blend?interpolate_wheels(previous_ghost_phys,ghost_car.phys,alpha):ghost_car.phys;
+        }
+        // The HUD advances blink counters as it draws: every redraw of the
+        // same tick starts from the state the tick's first draw saw.
+        if(hud_state)hud.restore_draw_state(*hud_state);else hud_state=hud.draw_state();
+        // PC display layout: original 320x240 VRAM frame, or a native-
+        // resolution / widescreen output target. Hor+ widens the viewport
+        // around the same focal length; culling follows the wider viewport,
+        // while LOD distances keep the original 320-column scale.
+        const auto [output_width,output_height]=platform.output_size();
+        const auto layout=race_frame_layout(output_width,output_height);
+        if(layout.target)renderer.set_output_target(layout.width,layout.height,layout.logical_width,layout.logical_height);
+        else if(renderer.has_output_target())renderer.clear_output_target();
+        renderer.set_anchor(ScreenAnchor::Left);renderer.set_vertical_anchor(VerticalAnchor::Top);
+        {const std::uint32_t area[]={0xe3000000u,0xe4000000u|unsigned(layout.logical_width-1)|(unsigned(layout.logical_height-1)<<10)};renderer.submit(area);}
+        if(layout.extension){shown.center_x+=layout.extension;shown.viewport_width=layout.logical_width;shown.lod_width=320;}
+        // Vert+ (portrait): same focal length, rows added above and below.
+        if(layout.extension_y){shown.center_y+=layout.extension_y;shown.viewport_height=layout.logical_height;shown.lod_width=320;}
+        // Above the PS1 resolution: draw distance / LOD multiplier (1 at PS1
+        // resolution = original behaviour, bit for bit).
+        const int draw_distance=layout.target?race_draw_distance(layout.height):1;
+        if(draw_distance>1)apply_race_draw_distance(shown,draw_distance);
+        section.emplace(ProfileSection::Sky);
+        ModelView sky_view;sky_view.rotation=shown.rotation;sky_view.focal=shown.focal;sky_view.center_x=shown.center_x;sky_view.center_y=shown.center_y;
+        sky_view.clip_planes=course_clip_planes(shown);draw_sky(renderer,sky,sky_view,layout.logical_width,layout.logical_height);
+        section.emplace(ProfileSection::Road);
+        // The road and every car build their packets independently on worker
+        // threads; the queues are joined in the serial order (road, cars,
+        // ghost), so ordering-table ties resolve exactly as before.
+        // US race_cars_draw hides the ghost during countdown and draws it on
+        // alternating display frames; it does not use a translucent material.
+        const bool ghost_drawn=draw_ghost && pause.ghost_visible();
+        for(auto& part:parts)part.clear();std::array<unsigned,8> tasks{};unsigned task_count=0;
+        tasks[task_count++]=0;
+        for(unsigned i=0;i<count;++i)if(!(i==followed_car && in_car))tasks[task_count++]=1+i;
+        if(ghost_drawn)tasks[task_count++]=7;
+        auto build_part=[&](unsigned task){
+            auto& part=parts[task];
+            if(task==0)append_road(part,course,shown);
+            else if(task==7)append_race_car(part,ghost_asset->model,drawn_ghost_phys,drawn_ghost_pose,shown,false,ghost_texture);
+            else {const unsigned i=task-1;append_race_car(part,assets[i].model,drawn_phys[i],drawn_poses[i],shown,i==followed_car && !orbit,textures[i]);}
+        };
+        if(PrimitiveRenderer::parallel_draw())std::for_each(std::execution::par,tasks.begin(),tasks.begin()+task_count,build_part);
+        else std::for_each(tasks.begin(),tasks.begin()+task_count,build_part);
+        section.emplace(ProfileSection::Cars);
+        queue.clear();
+        for(unsigned t=0;t<task_count;++t)queue.append_queue(std::move(parts[tasks[t]]));
+        section.emplace(ProfileSection::QueueDraw);
+        queue.draw(renderer);
+        section.emplace(ProfileSection::Mirror);
+        const bool mirror_visible=finish.mirror_enabled() &&
+            (replay?(replay_view.car_view() && replay_driver.forward_bumper()):(!orbit && camera.forward_bumper()));
+        if(mirror_visible)draw_rear_mirror(renderer,sky,course,shown,[&](ModelDrawQueue& mirror_queue,const CourseView& mirror_view){
+            for(unsigned i=0;i<count;++i){
+                if(i==followed_car)continue;
+                std::array<std::int64_t,3> distance;
+                for(unsigned j=0;j<3;++j)distance[j]=std::abs(std::int64_t(drawn_poses[i].position[j])-shown.position[j]);
+                std::sort(distance.begin(),distance.end(),std::greater<>());
+                if(distance[0]+(distance[1]>>1)+(distance[2]>>2)>0x95ffff*std::int64_t(draw_distance))continue;
+                append_race_car(mirror_queue,assets[i].model,drawn_phys[i],drawn_poses[i],mirror_view,false,textures[i]);
+            }
+        });
+        section.emplace(ProfileSection::Hud);
+        if(replay && !replay_view.show_hud())hud.draw_replay_start(timing); // Unobstructed course camera plus replay_start_captions.
+        else if(briefing)hud.draw_license_briefing(*exam,*license_description,*briefing);
+        else if(license)hud.draw_license(player,timing,*exam,license_result?license_result->outcome:0,license_result?license_result->time_ms:0,license_finish_frames>unsigned(rate),lap_limit);
+        else if(speed_test)hud.draw_speed_test(player,timing,*speed_test,max_speed,speed_best,finish.phase(),rate);
+        else if(!finish.results_visible()){hud.draw(cars[followed_car],timing,lap_limit,count>1,finish.phase(),championship && championship->series>=19 && championship->series<22,replay!=nullptr);if(options.show_map)hud.draw_map(cars);}
+        if(finish.active() && !speed_test)hud.draw_finish(finish,cars,system);
+        if(paused)hud.draw_pause(pause.selected(),shown_pause_blink,pause.ghost_menu(),pause.ghost_visible(),pause.qualifying_menu(),pause.practice_menu(),pause.options_menu());
+        renderer.set_anchor(ScreenAnchor::Left);renderer.set_vertical_anchor(VerticalAnchor::Top);
+        section.emplace(ProfileSection::Present);
+        // Without an observer the frame goes straight from the renderer to
+        // the screen (on the graphics card with Vulkan: no read-back).
+        Image display_frame;
+        if(options.observe){
+            if(layout.target)renderer.read_target(target_frame);else display_frame=renderer.read_display(0,0,320,240);
+            platform.present(layout.target?target_frame:display_frame,layout.display_aspect);
+        }else if(layout.target)platform.present_target(renderer,layout.display_aspect);
+        else platform.present_display(renderer,0,0,320,240);
+        if(options.observe)options.observe(frame,player,layout.target?target_frame:display_frame);
+    };
+    for(;;){
+      const bool unlocked=frame_rate_mode()==FrameRateMode::Unlocked && !options.fast;
+      if(unlocked!=was_unlocked){clock.reset();deadline=SDL_GetTicksNS();was_unlocked=unlocked;}
+      const unsigned ticks=unlocked?clock.due():1;
+      if(!ticks){
+          // Between two ticks: only events and a new interpolated picture.
+          if(!platform.poll())return leave(RaceAction::Closed);
+          draw_frame(clock.alpha());if(options.observe_cars)options.observe_cars(frame,cars);
+          clock.wait_frame(frame_rate_limit());continue;
+      }
+      for(unsigned tick=0;tick<ticks;++tick){
+        ++frame;have_previous=frame>1;hud_state.reset();
+        previous_poses=poses;previous_view=view;previous_view_target=view_target;
+        for(unsigned i=0;i<count;++i)previous_phys[i]=cars[i].phys;
+        if(options.ghost){previous_ghost_pose=ghost_pose;previous_ghost_phys=ghost_car.phys;}
         if(options.before_frame)options.before_frame(frame);
         if(!platform.poll())return leave(RaceAction::Closed);
         auto pad=platform.pad();auto pressed=pad.buttons&~previous;previous=pad.buttons;
@@ -252,6 +378,14 @@ RaceAction run_race(Platform& platform,const std::filesystem::path& data,const R
         if(ghost_was_visible!=pause.ghost_visible() && options.ghost_visibility_changed)options.ghost_visibility_changed(pause.ghost_visible());
         if(paused!=was_paused){platform.clear_effects();platform.clear_music();music.set_paused(paused);if(paused)engine_audio.stop_cars();}
         for(auto id:sounds)engine_audio.play_menu(id);
+        if(pause.opening_options()){
+            // Pause > Options: the Configuration 3 graphics page. Changes apply
+            // to the next race frame; the race stays paused underneath.
+            OptionsScreenOptions graphics;graphics.fast=options.fast;
+            if(run_graphics_options_screen(platform,data,graphics)==OptionsAction::Closed)return leave(RaceAction::Closed);
+            previous=platform.pad().buttons;previous_camera_buttons=camera_input(platform.pad()).buttons;
+            deadline=SDL_GetTicksNS();clock.reset();
+        }
         if(pause.exiting())return leave(practice_menu==PracticePauseMode::None?RaceAction::Back:RaceAction::ExitEvent);
         if(pause.skipping_qualifying())return leave(RaceAction::SkipQualifying);
         if(pause.returning_to_pit())return leave(RaceAction::Pit);
@@ -371,58 +505,19 @@ RaceAction run_race(Platform& platform,const std::filesystem::path& data,const R
             if(replay_view.car_view())replay_driver.update(target.position,target.angles,followed.f28,0,0,rate,(camera_pad.buttons&L2)!=0,(camera_pressed&R2)!=0);
         }
         if(replay && options.observe_replay_target)options.observe_replay_target(frame,followed_car);
-        bool orbit=license && !replay && (briefing || (license_result && license_finish_frames>unsigned(rate)));
+        orbit=license && !replay && (briefing || (license_result && license_finish_frames>unsigned(rate)));
         if(orbit)license_orbit.update(pose.position);
-        auto view=replay?(replay_view.car_view()?replay_driver.view():replay_camera.view()):orbit?license_orbit.view():camera.view();
+        view=replay?(replay_view.car_view()?replay_driver.view():replay_camera.view()):orbit?license_orbit.view():camera.view();
         if(replay && replay_view.car_view())view.sector=cars[followed_car].phys.course_sector;
         if(!replay)view.sector=player.phys.course_sector;
         view.detailed_far_blocks=replay && view.focal>=387;
-        bool in_car=replay?(replay_view.car_view()?replay_driver.in_car():replay_camera.in_car()):!orbit && camera.in_car();
+        in_car=replay?(replay_view.car_view()?replay_driver.in_car():replay_camera.in_car()):!orbit && camera.in_car();
+        view_target=poses[replay?followed_car:0].position;
         if(options.observe_camera)options.observe_camera(frame,view,replay && replay_view.car_view()?replay_driver.selected():camera.selected(),in_car);
-        // PC display layout: original 320x240 VRAM frame, or a native-
-        // resolution / widescreen output target. Hor+ widens the viewport
-        // around the same focal length; culling follows the wider viewport,
-        // while LOD distances keep the original 320-column scale.
-        const auto [output_width,output_height]=platform.output_size();
-        const auto layout=race_frame_layout(output_width,output_height);
-        if(layout.target)renderer.set_output_target(layout.width,layout.height,layout.logical_width,layout.logical_height);
-        else if(renderer.has_output_target())renderer.clear_output_target();
-        renderer.set_anchor(ScreenAnchor::Left);renderer.set_vertical_anchor(VerticalAnchor::Top);
-        {const std::uint32_t area[]={0xe3000000u,0xe4000000u|unsigned(layout.logical_width-1)|(unsigned(layout.logical_height-1)<<10)};renderer.submit(area);}
-        if(layout.extension){view.center_x+=layout.extension;view.viewport_width=layout.logical_width;view.lod_width=320;}
-        // Vert+ (portrait): same focal length, rows added above and below.
-        if(layout.extension_y){view.center_y+=layout.extension_y;view.viewport_height=layout.logical_height;view.lod_width=320;}
-        ModelView sky_view;sky_view.rotation=view.rotation;sky_view.focal=view.focal;sky_view.center_x=view.center_x;sky_view.center_y=view.center_y;
-        sky_view.clip_planes=course_clip_planes(view);draw_sky(renderer,sky,sky_view,layout.logical_width,layout.logical_height);
-        ModelDrawQueue queue;append_road(queue,course,view);
-        for(unsigned i=0;i<count;++i){if(i==followed_car && in_car)continue;
-            append_race_car(queue,assets[i].model,cars[i].phys,poses[i],view,i==followed_car && !orbit,textures[i]);}
         // US race_cars_draw hides the ghost during countdown and draws it on
-        // alternating display frames; it does not use a translucent material.
-        bool draw_ghost=ghost_active && timing.countdown_seconds()==0 && (ghost_display_frame++&1);
-        if(draw_ghost && pause.ghost_visible()){
-            append_race_car(queue,ghost_asset->model,ghost_car.phys,ghost_pose,view,false,ghost_texture);
-        }
-        queue.draw(renderer);
-        const bool mirror_visible=finish.mirror_enabled() &&
-            (replay?(replay_view.car_view() && replay_driver.forward_bumper()):(!orbit && camera.forward_bumper()));
-        if(mirror_visible)draw_rear_mirror(renderer,sky,course,view,[&](ModelDrawQueue& mirror_queue,const CourseView& mirror_view){
-            for(unsigned i=0;i<count;++i){
-                if(i==followed_car)continue;
-                std::array<std::int64_t,3> distance;
-                for(unsigned j=0;j<3;++j)distance[j]=std::abs(std::int64_t(poses[i].position[j])-view.position[j]);
-                std::sort(distance.begin(),distance.end(),std::greater<>());
-                if(distance[0]+(distance[1]>>1)+(distance[2]>>2)>0x95ffff)continue;
-                append_race_car(mirror_queue,assets[i].model,cars[i].phys,poses[i],mirror_view,false,textures[i]);
-            }
-        });
-        if(replay && !replay_view.show_hud())hud.draw_replay_start(timing); // Unobstructed course camera plus replay_start_captions.
-        else if(briefing)hud.draw_license_briefing(*exam,*license_description,*briefing);
-        else if(license)hud.draw_license(player,timing,*exam,license_result?license_result->outcome:0,license_result?license_result->time_ms:0,license_finish_frames>unsigned(rate),lap_limit);
-        else if(speed_test)hud.draw_speed_test(player,timing,*speed_test,max_speed,speed_best,finish.phase(),rate);
-        else if(!finish.results_visible()){hud.draw(cars[followed_car],timing,lap_limit,count>1,finish.phase(),championship && championship->series>=19 && championship->series<22,replay!=nullptr);if(options.show_map)hud.draw_map(cars);}
-        if(finish.active() && !speed_test)hud.draw_finish(finish,cars,system);
-        if(paused)hud.draw_pause(pause.selected(),pause_blink++,pause.ghost_menu(),pause.ghost_visible(),pause.qualifying_menu(),pause.practice_menu());
+        // alternating display frames (one per tick here, at any frame rate).
+        draw_ghost=ghost_active && timing.countdown_seconds()==0 && (ghost_display_frame++&1);
+        if(paused)shown_pause_blink=pause_blink++;
         AudioCamera audio_camera{view.position,{},view.rotation};
         if(frame>1)for(unsigned j=0;j<3;++j)audio_camera.delta[j]=view.position[j]-previous_camera[j];
         previous_camera=view.position;
@@ -447,14 +542,13 @@ RaceAction run_race(Platform& platform,const std::filesystem::path& data,const R
         auto music_pcm=music.render(44100/rate);platform.queue_music(music_pcm);
         if(options.observe_music)options.observe_music(frame,music_pcm);
         if(options.observe_audio)options.observe_audio(frame,pcm);
-        renderer.set_anchor(ScreenAnchor::Left);renderer.set_vertical_anchor(VerticalAnchor::Top);
-        Image display_frame;if(layout.target)renderer.read_target(target_frame);else display_frame=renderer.read_display(0,0,320,240);
-        const Image& image=layout.target?target_frame:display_frame;platform.present(image,layout.display_aspect);
         if(options.practice_timing)options.practice_timing->countdown_frames=timing.countdown_frames();
-        if(options.observe)options.observe(frame,player,image);
-        if(options.observe_cars)options.observe_cars(frame,cars);
-        if(options.max_frames && frame>=options.max_frames)return leave(RaceAction::FrameLimit);
-        if(!options.fast){deadline+=1000000000ull/rate;auto now=SDL_GetTicksNS();if(deadline>now)SDL_DelayNS(deadline-now);else deadline=now;}
+      }
+      draw_frame(unlocked?clock.alpha():1.0);
+      if(options.observe_cars)options.observe_cars(frame,cars);
+      if(options.max_frames && frame>=options.max_frames)return leave(RaceAction::FrameLimit);
+      if(unlocked)clock.wait_frame(frame_rate_limit());
+      else if(!options.fast){deadline+=1000000000ull/rate;auto now=SDL_GetTicksNS();if(deadline>now)SDL_DelayNS(deadline-now);else deadline=now;}
     }
 }
 }

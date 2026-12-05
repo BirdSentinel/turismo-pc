@@ -20,6 +20,17 @@ int main(){try{
     input.left_y=255;pause.update(input);check(pause.selected()==1,"Analog menu navigation");
     input.left_y=128;pause.update(input);input.buttons=Circle;
     check(pause.update(input)==std::vector<unsigned>{4} && pause.exiting(),"Exit confirmation");
+    {   // PC Options row: inserted before Exit, confirm keeps the pause open.
+        RacePause menu;menu.set_options_menu(true);PadState pad{};pad.buttons=Start;menu.update(pad);
+        pad.buttons=Down;menu.update(pad);check(menu.selected()==1,"Options row position");
+        pad.buttons=Cross;check(menu.update(pad)==std::vector<unsigned>{4} && menu.opening_options() && menu.active() && !menu.exiting(),"Options confirmation");
+        pad.buttons=0;menu.update(pad);check(!menu.opening_options(),"Options request lasts one tick");
+        pad.buttons=Up;menu.update(pad);pad.buttons=0;menu.update(pad);pad.buttons=Up;menu.update(pad);check(menu.selected()==2,"Exit moved below Options");
+        pad.buttons=Circle;menu.update(pad);check(menu.exiting() && !menu.opening_options(),"Exit after Options row");
+        RacePause ghost(true);ghost.set_options_menu(true);pad.buttons=Start;ghost.update(pad);pad.buttons=Up;ghost.update(pad);
+        check(ghost.selected()==3,"Time Attack list gains Options");pad.buttons=0;ghost.update(pad);pad.buttons=Up;ghost.update(pad);
+        pad.buttons=Cross;ghost.update(pad);check(ghost.opening_options(),"Time Attack Options row");
+    }
     RacePause qualifying(false,true,true);input={};input.buttons=Start;qualifying.update(input);
     input.buttons=Down;qualifying.update(input);check(qualifying.selected()==1 && qualifying.qualifying_menu(),"Missing qualifying skip row");
     input.buttons=Cross;check(qualifying.update(input)==std::vector<unsigned>{4} && qualifying.skipping_qualifying() && !qualifying.exiting(),"Skip qualifying must differ from event exit");

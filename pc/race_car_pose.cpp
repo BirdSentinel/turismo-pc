@@ -121,6 +121,7 @@ static ModelView race_model_view(const RaceCarPose& pose,const CourseView& camer
     view.near_z=camera.focal/2+1;
     view.focal=camera.focal;view.center_x=camera.center_x;view.center_y=camera.center_y;
     view.flip_cull=camera.mirrored;view.clip_planes=course_clip_planes(camera);
+    view.ordering_bucket_limit=camera.ordering_bucket_limit;
     return view;
 }
 ModelView race_body_model_view(const RaceCarPose& pose,const CourseView& camera,int mesh_shift){
@@ -165,6 +166,7 @@ ModelDrawStats append_race_car_wheels(ModelDrawQueue& queue,const CarPhys& car,c
         auto view=wheel_camera_view(camera.rotation,matrix_multiply(pose.rotation,rotation),delta,radius);
         view.texture_page=texture.page;view.clut=texture.clut;view.flip_cull=camera.mirrored;
         view.focal=camera.focal;view.center_x=camera.center_x;view.center_y=camera.center_y;
+        view.ordering_bucket_limit=camera.ordering_bucket_limit;
         auto stats=queue.append(mesh,view);total.primitives+=stats.primitives;total.triangles+=stats.triangles;total.near_clipped+=stats.near_clipped;total.culled+=stats.culled;
     }
     return total;
