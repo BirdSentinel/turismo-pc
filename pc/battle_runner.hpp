@@ -7,6 +7,7 @@ struct BattleReplay {
     unsigned laps=2;
     std::array<Bytes,2> inputs;
     unsigned handicap=0,tire_damage=0;
+    bool original_course=false; // disc demo recorded on the original "2p_" course
 };
 struct BattleOptions {
     std::span<std::uint8_t> music_state;

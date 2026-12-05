@@ -35,7 +35,8 @@ int main(int argc,char** argv){try{
         check(configured.handicap==handicap && configured.tire_damage==tires && configured.inputs==replay.inputs,"Current global Battle options not retained");}
     if(argc>=3 && std::string(argv[2])=="physics"){
         std::cout<<"Battle handicap "<<replay.handicap<<" tires "<<replay.tire_damage<<std::endl;
-        BattleRace race(argv[1],replay.players,replay.laps,true,0,214,1,replay.handicap,replay.tire_damage);
+        check(replay.original_course,"Original Battle demos keep their recorded 2p_ course");
+        BattleRace race(argv[1],replay.players,replay.laps,true,0,214,1,replay.handicap,replay.tire_damage,replay.original_course);
         std::array<ReplayInput,2> streams{ReplayInput(replay.inputs[0]),ReplayInput(replay.inputs[1])};
         std::array<PlayerPad,2> pads{};unsigned frame=0;
         while(streams[0].play(pads[0])){

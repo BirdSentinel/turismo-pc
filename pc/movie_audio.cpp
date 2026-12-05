@@ -1,9 +1,10 @@
 #include "movie_audio.hpp"
+#include "formats.hpp"
 #include <algorithm>
 #include <stdexcept>
 namespace turismo {
 MovieAudio::MovieAudio(const std::filesystem::path& path,SystemData::MovieClip clip)
-    :input_(path,std::ios::binary|std::ios::ate),remaining_(clip.sectors){
+    :input_(resolve_data_path(path),std::ios::binary|std::ios::ate),remaining_(clip.sectors){
     if(!input_)throw std::runtime_error("Cannot open complete movie audio: "+path.string());
     auto size=input_.tellg();
     if(size<0 || std::uint64_t(size)%2336 || (std::uint64_t(clip.offset)+clip.sectors)*2336>std::uint64_t(size))

@@ -1,3 +1,4 @@
+#include <algorithm>
 #include "sequence_instruments.hpp"
 #include "simulation_resources.hpp"
 #include "generated/native/sequence_velocity.h"

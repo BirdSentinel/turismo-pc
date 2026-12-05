@@ -1,4 +1,5 @@
 #include "formats.hpp"
+#include <cctype>
 #include <cstring>
 #include <fstream>
 #include <stdexcept>
@@ -26,7 +27,30 @@ std::uint32_t rgb555(std::uint16_t color, bool preserve_ps1_alpha) {
            (expand((color >> 5) & 31) << 8) | expand((color >> 10) & 31);
 }
 }
-Bytes read_file(const std::filesystem::path& path) {
+std::filesystem::path resolve_data_path(const std::filesystem::path& path) {
+#ifdef _WIN32
+    return path;
+#else
+    std::error_code error;
+    if (path.empty() || std::filesystem::exists(path, error)) return path;
+    auto name = path.filename();
+    if (name.empty() || name == "." || name == "..") return path;
+    auto parent = path.parent_path();
+    if (parent != path) parent = resolve_data_path(parent);
+    auto same = [](const std::string& a, const std::string& b) {
+        if (a.size() != b.size()) return false;
+        for (std::size_t i = 0; i < a.size(); ++i)
+            if (std::tolower(static_cast<unsigned char>(a[i])) != std::tolower(static_cast<unsigned char>(b[i]))) return false;
+        return true;
+    };
+    const auto wanted = name.string();
+    for (std::filesystem::directory_iterator it(parent.empty() ? std::filesystem::path(".") : parent, error), end; !error && it != end; it.increment(error))
+        if (same(it->path().filename().string(), wanted)) return parent.empty() ? it->path().filename() : parent / it->path().filename();
+    return parent / name;
+#endif
+}
+Bytes read_file(const std::filesystem::path& requested) {
+    const auto path = resolve_data_path(requested);
     std::ifstream stream(path, std::ios::binary | std::ios::ate);
     if (!stream) throw std::runtime_error("Cannot open " + path.string());
     auto size = stream.tellg();

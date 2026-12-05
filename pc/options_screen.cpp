@@ -33,7 +33,7 @@ namespace {
 // Configuration 3 (PC extension): the graphics settings that used to sit on
 // F6..F11 (plus fullscreen), laid out like the original Configuration pages (heading rows,
 // LEFT/RIGHT choice rows, sound 0 on every change press).
-constexpr unsigned graphics_rows=7;
+constexpr unsigned graphics_rows=8;
 constexpr unsigned graphics_page=3;
 constexpr unsigned page_order[]={0,1,graphics_page,2}; // LEFT/RIGHT carousel order
 std::vector<int> resolution_choices(){
@@ -60,7 +60,8 @@ std::string graphics_value(const Platform& platform,unsigned row){
     case 3:return aspect_mode()==AspectMode::Wide?"Wide":"4:3";
     case 4:return fullscreen_enabled()?"On":"Off";
     case 5:return frame_rate_mode()==FrameRateMode::Unlocked?"Unlocked":"Locked";
-    default:return vsync_enabled()?"On":"Off";
+    case 6:return vsync_enabled()?"On":"Off";
+    default:return split_mode()==SplitMode::Vertical?"Vertical":"Horizontal";
     }
 }
 // LEFT picks the previous choice, RIGHT the next one, clamped like the
@@ -79,7 +80,9 @@ void change_graphics(Platform& platform,unsigned row,int step){
     case 4:{auto on=pick(fullscreen_enabled());if(on!=fullscreen_enabled())platform.set_fullscreen(on);break;}
     case 5:{auto mode=pick(frame_rate_mode()==FrameRateMode::Unlocked)?FrameRateMode::Unlocked:FrameRateMode::Locked;
         if(mode!=frame_rate_mode()){set_frame_rate_mode(mode);platform.graphics_settings_changed();}break;}
-    default:{auto on=pick(vsync_enabled());if(on!=vsync_enabled())platform.set_vsync(on);break;}
+    case 6:{auto on=pick(vsync_enabled());if(on!=vsync_enabled())platform.set_vsync(on);break;}
+    default:{auto mode=pick(split_mode()==SplitMode::Vertical)?SplitMode::Vertical:SplitMode::Horizontal;
+        if(mode!=split_mode()){set_split_mode(mode);platform.graphics_settings_changed();}break;}
     }
 }
 // Same drawing calls as option_draw_general_page: font 2 headings at x-141,
@@ -115,8 +118,8 @@ OptionsAction run_options_screen(Platform& platform,const std::filesystem::path&
     controller[11]={1,0,const_cast<char*>("Calibration")};
     std::array<ScrollMenuItem,graphics_rows> graphics{{{1,0,const_cast<char*>("Renderer")},{1,0,const_cast<char*>("Geometry")},{1,0,const_cast<char*>("Resolution")},
         {1,0,const_cast<char*>("Aspect Ratio")},{5,0,const_cast<char*>("Fullscreen")},{1,0,const_cast<char*>("Frame Rate")},
-        {1,0,const_cast<char*>("VSync")}}};
-    std::array<ScrollMenu,4> menus{{{6,0,6,16,general.data(),1,12,4,1,0},{4,0,4,16,view.data(),1,12,4,1,0},{11,0,11,0,controller.data(),1,10,2,1,0},{graphics_rows,0,graphics_rows,16,graphics.data(),1,12,4,1,0}}};
+        {1,0,const_cast<char*>("VSync")},{1,0,const_cast<char*>("2P Split")}}};
+    std::array<ScrollMenu,4> menus{{{6,0,6,16,general.data(),1,12,4,1,0},{4,0,4,16,view.data(),1,12,4,1,0},{11,0,11,0,controller.data(),1,10,2,1,0},{graphics_rows,0,graphics_rows,16,graphics.data(),1,12,2,1,0}}};
     // Open on the profile player 1 is actually driving with, so a remap hits
     // the live bindings: any SDL gamepad reads the analog (DualShock) profile.
     unsigned profile=live_controller_profile(platform);bool capture=false;

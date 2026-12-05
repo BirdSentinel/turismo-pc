@@ -1,6 +1,9 @@
 /build/
 /build-prof/
+/build-audio/
 /generated/
 /vendor/
 /test-output/
 __pycache__/
+/build-linux/
+/dist/

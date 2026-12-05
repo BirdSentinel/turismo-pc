@@ -1,3 +1,4 @@
+#include <algorithm>
 #include "sequence_timeline.hpp"
 #include "generated/native/sequence_velocity.h"
 #include <iostream>

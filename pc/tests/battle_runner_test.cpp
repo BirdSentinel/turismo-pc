@@ -1,7 +1,9 @@
 #include "battle_runner.hpp"
 #include "race_music.hpp"
+#include <chrono>
 #include <iostream>
 #include <stdexcept>
+#include <thread>
 using namespace turismo;
 void check(bool good,const char* why){if(!good)throw std::runtime_error(why);}
 void key(SDL_Scancode code,bool down){SDL_Event event{};event.type=down?SDL_EVENT_KEY_DOWN:SDL_EVENT_KEY_UP;event.key.scancode=code;event.key.down=down;check(SDL_PushEvent(&event),"Keyboard input");}
@@ -52,10 +54,25 @@ int main(int argc,char** argv){try{
     key(SDL_SCANCODE_X,false);button(1,SDL_GAMEPAD_BUTTON_SOUTH,false);
     options.observe={};options.before_frame=[&](unsigned f){
         if(f==2 || f==3)button(1,SDL_GAMEPAD_BUTTON_START,f==2);
-        if(f==4 || f==5)button(1,SDL_GAMEPAD_BUTTON_DPAD_DOWN,f==4);
-        if(f==6)button(1,SDL_GAMEPAD_BUTTON_SOUTH,true);
+        if(f==4 || f==5 || f==6 || f==7)button(1,SDL_GAMEPAD_BUTTON_DPAD_DOWN,f==4 || f==6); // past Options to Exit
+        if(f==8)button(1,SDL_GAMEPAD_BUTTON_SOUTH,true);
     };
     check(run_battle_race(platform,argv[1],selections,options)==RaceAction::Back,"P2 pause exit");
+    {   // Pause > Options (PC extension): the second row opens the graphics
+        // page, which holds the race; closing the window there leaves both.
+        button(1,SDL_GAMEPAD_BUTTON_SOUTH,false);platform.poll();
+        unsigned last=0;std::thread quit;
+        options.before_frame=[&](unsigned f){last=f;
+            if(f==2 || f==3)button(1,SDL_GAMEPAD_BUTTON_START,f==2);
+            if(f==4 || f==5)button(1,SDL_GAMEPAD_BUTTON_DPAD_DOWN,f==4);
+            if(f==6){button(1,SDL_GAMEPAD_BUTTON_SOUTH,true);
+                quit=std::thread([]{std::this_thread::sleep_for(std::chrono::milliseconds(500));SDL_Event event{};event.type=SDL_EVENT_QUIT;SDL_PushEvent(&event);});}
+        };
+        auto action=run_battle_race(platform,argv[1],selections,options);if(quit.joinable())quit.join();
+        button(1,SDL_GAMEPAD_BUTTON_SOUTH,false);platform.poll();
+        if(!(action==RaceAction::Closed && last==6))std::cerr<<"action "<<int(action)<<" last "<<last<<'\n';
+        check(action==RaceAction::Closed && last==6,"P2 pause Options did not open the graphics page");
+    }
     options.before_frame=[](unsigned f){if(f==2){SDL_Event event{};event.type=SDL_EVENT_QUIT;SDL_PushEvent(&event);}};
     check(run_battle_race(platform,argv[1],selections,options)==RaceAction::Closed && platform.queued_audio_frames()==0,"Window close/cleanup");
     for(unsigned i=0;i<2;++i){SDL_CloseJoystick(sticks[i]);SDL_DetachVirtualJoystick(ids[i]);}

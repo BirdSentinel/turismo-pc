@@ -24,6 +24,9 @@
 #include "record_name.hpp"
 #include "quick_screen.hpp"
 #include "replay_browser.hpp"
+#include "user_paths.hpp"
+#include "windows_console.hpp"
+#include "memory_card.hpp"
 #include <optional>
 #include <iostream>
 #include <set>
@@ -98,9 +101,9 @@ void verify_state(const BootResult& boot) {
 }
 }
 namespace {
-// turismo.exe is a console-subsystem program. Launched from Explorer, its
-// console closes together with the process, so a startup error printed only
-// to stderr is never seen. Interactive runs also show it in a message box.
+// turismo.exe has no console window (Windows GUI subsystem), so a startup
+// error printed only to stderr ends up in turismo.log or the launching
+// terminal. Interactive runs also show it in a message box.
 bool interactive_run = true;
 void report_fatal(const char* message) {
     std::cerr << "Error: " << message << '\n';
@@ -108,6 +111,7 @@ void report_fatal(const char* message) {
 }
 }
 int main(int argc, char** argv) {
+    setup_console_output();
     try {
         std::filesystem::path data, assets, capture, save_file,negcon_config,options_file;
         bool boot_test = false, smoke_test = false, arcade_smoke = false;
@@ -134,17 +138,18 @@ int main(int argc, char** argv) {
         if(!executable_directory)throw std::runtime_error(SDL_GetError());
         const auto executable_root=std::filesystem::u8path(executable_directory);
         auto game_root=executable_root;
-        if(!std::filesystem::exists(game_root/"data"/"SYSTEM.DAT")){
+        if(!std::filesystem::exists(resolve_data_path(game_root/"data"/"SYSTEM.DAT"))){
             // CMake development binaries live under pc/build[/Release].
             // Only recognize that repository layout, never the caller's cwd.
             for(const auto& relative:{"../../..","../.."}){
                 auto candidate=(executable_root/relative).lexically_normal();
                 if(std::filesystem::exists(candidate/"pc"/"CMakeLists.txt") &&
-                   std::filesystem::exists(candidate/"data"/"SYSTEM.DAT")){
+                   std::filesystem::exists(resolve_data_path(candidate/"data"/"SYSTEM.DAT"))){
                     game_root=candidate;break;
                 }
             }
         }
+        if(data.empty() && !std::filesystem::exists(resolve_data_path(game_root/"data"/"SYSTEM.DAT")))data=fallback_data_directory();
         if(data.empty())data=game_root/"data";
         if(assets.empty())assets=game_root/"pc"/"generated"/"assets";
         std::cout << "Turismo native development build: incomplete PC port; see pc/README.md for implemented features and remaining work.\n";
@@ -159,10 +164,28 @@ int main(int argc, char** argv) {
         // must not change its menu selection while the user is playing.
         if(boot_test || smoke_test || arcade_smoke)
             for(auto hint:{SDL_HINT_JOYSTICK_HIDAPI,SDL_HINT_XINPUT_ENABLED,SDL_HINT_JOYSTICK_RAWINPUT,SDL_HINT_JOYSTICK_DIRECTINPUT,SDL_HINT_JOYSTICK_WGI})SDL_SetHint(hint,"0");
-        // graphics.cfg beside the executable; --geometry overrides it for this run.
-        load_render_settings(executable_root/"graphics.cfg");
+        // --geometry overrides graphics.cfg for this run.
+        // All user files live in <game root>/saves (beside data/). Interactive
+        // runs first copy anything still in the older places: graphics.cfg and
+        // controllers.cfg beside the executable or game root, and the SDL
+        // preference folder (us-game.sav, options.dat, replays/).
+        const auto config_root=saves_directory(game_root);
+        if(interactive_run){
+            std::filesystem::path preference_root;
+            if(char* preference=SDL_GetPrefPath("Turismo","Turismo")){preference_root=std::filesystem::u8path(preference);SDL_free(preference);}
+            if(auto copied=migrate_user_files(config_root,{executable_root,game_root,preference_root}))
+                std::cout<<"Copied "<<copied<<" user files into "<<config_root.string()<<'\n';
+        }
+        const auto graphics_config=config_root/"graphics.cfg";
+        if(!std::filesystem::exists(graphics_config) && running_on_steam_deck()){
+            // First run on a Steam Deck: fill the 1280x800 (16:10) panel.
+            // Fullscreen, Vulkan and vsync are already the defaults.
+            set_aspect_mode(AspectMode::Wide);
+            set_race_resolution(0); // native: races render at the panel's 800 lines
+        }
+        load_render_settings(graphics_config);
         if(geometry_override)set_geometry_mode(*geometry_override);
-        Platform platform("Turismo - native development build");
+        Platform platform("Gran Turismo");
         if(list_controllers){
             int count=0;auto ids=SDL_GetJoysticks(&count);
             for(int i=0;i<count;++i){auto joystick=SDL_OpenJoystick(ids[i]);if(!joystick)continue;
@@ -177,7 +200,7 @@ int main(int argc, char** argv) {
             }SDL_free(ids);return 0;
         }
         if(!negcon_config.empty())platform.configure_negcon(read_negcon_adapters(negcon_config));
-        else {auto config=std::filesystem::path(SDL_GetBasePath())/"controllers.cfg";if(std::filesystem::exists(config))platform.configure_negcon(read_negcon_adapters(config));}
+        else {auto config=config_root/"controllers.cfg";if(std::filesystem::exists(config))platform.configure_negcon(read_negcon_adapters(config));}
         if(license_test){SystemData system(data);CarDatabase db(data);unsigned group=*license_test/8,test=*license_test%8;RaceOptions options;options.license=LicenseRace{group,test};
             options.license_completed=[](const LicenseRaceResult& result){std::cout<<"License outcome "<<result.outcome<<", medal "<<result.medal<<", time "<<result.time_ms<<" ms\n";};
             run_race(platform,data,resolve_license_race(system,db,group,test),options);return 0;}
@@ -211,15 +234,14 @@ int main(int argc, char** argv) {
             std::cout << "PASS: original BOOT C lifecycle, all 183 frames match independent compositing, default records, shuffled playlists, checksum, native GTOS handoff and GTOS fade_to_black.\n";
             return 0;
         }
+        std::optional<MemoryCardSlots> memory_cards;
         if(!smoke_test && !arcade_smoke){
-            if(save_file.empty()){
-                char* preference=SDL_GetPrefPath("Turismo", "Turismo");
-                if(!preference)throw std::runtime_error(SDL_GetError());
-                save_file=std::filesystem::u8path(preference)/"us-game.sav";SDL_free(preference);
-            }
+            if(save_file.empty())save_file=config_root/"us-game.sav";
             try{load_game_save(save_file,result.state);}
             catch(const std::exception& e){SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR,"Load Game",e.what(),nullptr);}
             options_file=save_file.parent_path()/"options.dat";
+            // The two virtual memory cards sit beside the save; slot 1 mirrors it.
+            memory_cards.emplace(save_file.parent_path(),save_file);
         }
         // Options and controller remaps live in options.dat (PC extension):
         // reapplied over any loaded game save, rewritten on every change.
@@ -285,6 +307,18 @@ int main(int argc, char** argv) {
                 menu_audio.clear();SimulationState simulation(result.state);simulation.enter();
                 SimulationScreenOptions screen;
                 screen.game=&simulation;
+                if(memory_cards){
+                    // SAVE/LOAD open the original GTMENU card pages; a checked
+                    // record read from a card replaces the game as the SDL path did.
+                    screen.memory_cards=&*memory_cards;
+                    screen.game_loaded=[&](std::span<const std::uint8_t> save){
+                        auto loaded=result.state;unpack_game_save(loaded,save);
+                        SimulationState restored(loaded);restored.enter();
+                        std::copy(loaded.begin(),loaded.end(),result.state.begin());
+                        apply_options_file();
+                        platform.set_effect_volume(GameOptions(result.state).effect_volume());platform.set_music_volume(GameOptions(result.state).music_volume());
+                    };
+                }
                 bool championship_ending_finished=false;
                 screen.event_returns_to_title=[&]{return championship_ending_finished;};
                 screen.license=[&](const SimulationLicenseRequest& exam){
@@ -373,6 +407,7 @@ int main(int argc, char** argv) {
             // Original US shared-state layout: 64-byte header + 25084-byte
             // save-game block precedes the Arcade record and unlock block.
             arcade_options.records=std::span<const std::uint8_t>(result.state).subspan(25148,2332);
+            if(memory_cards){arcade_options.memory_cards=&*memory_cards;arcade_options.state=result.state;}
             arcade_options.fast=arcade_smoke;
             arcade_options.max_frames=arcade_smoke?80:0;
             if(arcade_smoke) arcade_options.before_frame=[&](unsigned frame) {
@@ -433,6 +468,13 @@ int main(int argc, char** argv) {
                 continue;
             }
             if(arcade_action==ArcadeAction::SaveGame || arcade_action==ArcadeAction::LoadGame){
+                if(memory_cards){
+                    // The original memory-card screen already saved or loaded;
+                    // a load reapplies the PC options over the loaded record.
+                    if(arcade_action==ArcadeAction::LoadGame)apply_options_file();
+                    platform.set_effect_volume(GameOptions(result.state).effect_volume());platform.set_music_volume(GameOptions(result.state).music_volume());
+                    continue;
+                }
                 platform.clear_audio();
                 try{
                     bool saving=arcade_action==ArcadeAction::SaveGame;

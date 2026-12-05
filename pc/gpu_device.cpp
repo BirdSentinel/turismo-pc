@@ -387,6 +387,27 @@ void PrimitiveRenderer::copy_vram(const PrimitiveRenderer& source, int sx, int s
     for (int y = 0; y < height; ++y) for (int x = 0; x < width; ++x) block[std::size_t(y) * width + x] = source.pixel(sx + x, sy + y);
     upload(dx, dy, width, height, block);
 }
+void PrimitiveRenderer::copy_target(const PrimitiveRenderer& source, int x, int y) {
+    auto& src = const_cast<PrimitiveRenderer&>(source);
+    if (!has_output_target() || !src.has_output_target() || &src == this) throw std::invalid_argument("copy_target needs two output targets");
+    const int width = std::min(src.target_width_, target_width_ - x), height = std::min(src.target_height_, target_height_ - y);
+    if (x < 0 || y < 0 || width <= 0 || height <= 0) return;
+    src.flush_target();
+    flush_target();
+    const bool src_gpu = src.gpu_.backend && src.gpu_.alive() && src.gpu_.target;
+    const bool dst_gpu = gpu_.backend && gpu_.alive() && gpu_.target;
+    if (src_gpu && dst_gpu && src.gpu_.backend == gpu_.backend) {
+        gpu_.backend->copy_rect(src.gpu_.target, 0, 0, gpu_.target, x, y, width, height);
+        return;
+    }
+    std::vector<std::uint16_t> block(std::size_t(width) * height);
+    if (src_gpu) src.gpu_.backend->read(src.gpu_.target, 0, 0, width, height, block.data());
+    else for (int row = 0; row < height; ++row)
+        std::copy_n(src.target_.data() + std::size_t(row) * src.target_width_, width, block.data() + std::size_t(row) * width);
+    if (dst_gpu) { gpu_.backend->write(gpu_.target, x, y, width, height, block.data()); return; }
+    for (int row = 0; row < height; ++row)
+        std::copy_n(block.data() + std::size_t(row) * width, width, target_.data() + std::size_t(y + row) * target_width_ + x);
+}
 // Output-target frame as ARGB8888 from the GPU target surface.
 void read_gpu_target(GpuBackend& backend, GpuBackend::Surface surface, int width, int height, Image& image) {
     static const auto palette = palette_table();

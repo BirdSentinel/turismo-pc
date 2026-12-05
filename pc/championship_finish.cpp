@@ -28,7 +28,7 @@ ChampionshipFinishPage ChampionshipFinishSequence::page()const{
     return phase_==11?ChampionshipFinishPage::Points:ChampionshipFinishPage::Totals;
 }
 ChampionshipFinishSequence ChampionshipFinishSequence::after_race_result(unsigned rate){
-    ChampionshipFinishSequence result(rate,false,false);result.phase_=11;result.timer_=0;result.mirror_=0;result.selection_=1;return result;
+    ChampionshipFinishSequence result(rate,false,false);result.phase_=11;result.timer_=0;result.mirror_=0;return result;
 }
 ChampionshipFinishStep ChampionshipFinishSequence::update(std::uint16_t pressed){
     ChampionshipFinishStep step;if(exit_){step.action=action(exit_);return step;}

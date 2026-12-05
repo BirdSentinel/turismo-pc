@@ -1,4 +1,5 @@
 #pragma once
+#include <cstdint>
 #include <filesystem>
 #include <string>
 #include <string_view>
@@ -46,6 +47,35 @@ struct RaceFrameLayout {
     double display_aspect=4.0/3.0;
 };
 RaceFrameLayout race_frame_layout(int window_width,int window_height) noexcept;
+// Two-player split screen direction (PC extension). Horizontal: the
+// original top/bottom viewports. Vertical: side by side (left P1, right P2).
+enum class SplitMode {Horizontal,Vertical};
+SplitMode split_mode() noexcept;
+void set_split_mode(SplitMode) noexcept;
+SplitMode toggle_split_mode() noexcept;
+const char* split_mode_name(SplitMode) noexcept;
+bool parse_split_mode(std::string_view,SplitMode&) noexcept;
+// Two-player race layout. Each viewport has its own logical frame around
+// the original 320x120 split viewport: wider viewports add columns on both
+// sides (Hor+), taller ones add rows above and below (Vert+), so both keep
+// square logical pixels at any window shape. target=false is the untouched
+// PS1 path (two 320x120 viewports stacked in the 320x240 VRAM frame).
+struct SplitFrameLayout {
+    bool target=false;
+    bool vertical=false;
+    int width=320,height=240;                       // whole output image, pixels
+    int viewport_width=320,viewport_height=120;     // each viewport, pixels
+    int logical_width=320,logical_height=120;       // each viewport's logical frame
+    int extension=0,extension_y=0;                  // per viewport (Hor+ / Vert+)
+    int frame_logical_width=320,frame_logical_height=240; // both viewports together
+    double display_aspect=4.0/3.0;
+    int second_x() const noexcept {return vertical?viewport_width:0;}   // P2 viewport origin, pixels
+    int second_y() const noexcept {return vertical?0:viewport_height;}
+    // Output height a single-player frame of the same pixel density would
+    // have (picks the automatic draw distance).
+    int equivalent_height() const noexcept {return int((std::int64_t(viewport_height)*240+logical_height/2)/logical_height);}
+};
+SplitFrameLayout split_frame_layout(int window_width,int window_height) noexcept;
 // Graphics renderer. Vulkan: every draw runs on the graphics card (compute
 // rasterizer with the software rules) and frames are presented through a
 // Vulkan swapchain. Software: the CPU rasterizer and SDL's presenter, the
@@ -103,6 +133,7 @@ int race_draw_distance(int output_height) noexcept; // effective factor
 //   fullscreen = on | off
 //   fps_limit = 0 | <frames per second>
 //   draw_distance = auto | 1..8
+//   split = horizontal | vertical
 // Loading a missing file keeps the current settings. The path is remembered
 // so in-game changes (Options > Configuration 3) can write the choice back.
 void load_render_settings(const std::filesystem::path&);

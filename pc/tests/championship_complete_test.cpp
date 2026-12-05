@@ -44,7 +44,7 @@ int main(int argc,char** argv){try{
     options.pit.menu.fast=true;options.pit.menu.max_frames=50;options.race.fast=true;options.race.max_frames=endurance?400000:14000;options.race.opponent_seed=12345;
     options.menu.fast=true;options.menu.max_frames=40;options.credits.fast=true;options.credits.max_frames=400;
     options.result.fast=true;options.result.max_frames=endurance?1200:220;unsigned names=0;
-    options.points.fast=true;options.points.max_frames=120;unsigned point_screens=0;
+    unsigned point_screens=0;bool player_finished=false;
     const bool test_replay=argc==3;unsigned replay_menu_visits=0,replayed_frames=0;Bytes before_replay;
     std::vector<std::vector<int>> recorded_frames;
     auto snapshot=[](std::span<const CarSlot> cars){std::vector<int> values;for(const auto& slot:cars){const auto& c=slot.phys;
@@ -54,7 +54,6 @@ int main(int argc,char** argv){try{
         options.playback.observe_cars=[&](unsigned,std::span<const CarSlot> cars){check(state==before_replay,"Replay changed championship save/progression");check(replayed_frames<recorded_frames.size() && snapshot(cars)==recorded_frames[replayed_frames],"Completed championship replay diverged");++replayed_frames;};
         options.browser.fast=true;options.browser.max_frames=20;options.browser.before_frame=[&](unsigned f){release();if(f==3)button(SDL_GAMEPAD_BUTTON_SOUTH,true);SDL_UpdateJoysticks();};
     }
-    options.points.before_frame=[&](unsigned f){release();if(f==1)++point_screens;if(f==50 || f==100 || f==102)button(SDL_GAMEPAD_BUTTON_SOUTH,true);SDL_UpdateJoysticks();};
     const std::string record_name="SDLDRIVER";std::copy(record_name.begin(),record_name.end(),state.begin()+free_run_name_offset);
     // The original result screen reveals one row per lap before accepting
     // confirm, so a 30-lap endurance list needs a repeated confirm press.
@@ -65,7 +64,7 @@ int main(int argc,char** argv){try{
     options.prize_seed=7;options.paint_seed=11;
     options.observe_stage=[&](const ChampionshipProgress& p){step=p.step();round=p.round();stages.push_back(step);
         for(unsigned slot=0;slot<6;++slot)check(p.points()[slot]==entrant_points[p.entrants()[slot]],"Entrant points lost between live stages");
-        if(step==ChampionshipStep::Final || step==ChampionshipStep::Qualifying){entrants=p.entrants();completed.reset();recovery=0;next_axis=0;accelerate=true;brake=reverse=false;
+        if(step==ChampionshipStep::Final || step==ChampionshipStep::Qualifying){entrants=p.entrants();completed.reset();player_finished=false;recovery=0;next_axis=0;accelerate=true;brake=reverse=false;
             lines.reset();course=std::make_unique<RaceCourseAssets>(argv[1],definition.rounds[round].course_id);lines=std::make_unique<DrivingLines>(*course);}
         if(step==ChampionshipStep::Final){final_grid=p.race().player_grid;check(final_grid==(qualify?qualifiers.at(round).rank:5u),"Qualifying rank lost before final");}
         if(step==ChampionshipStep::Complete)overall_rank=p.standings().player_rank;
@@ -74,7 +73,12 @@ int main(int argc,char** argv){try{
         if(f==3)button(step==ChampionshipStep::QualifyingPit && !qualify?SDL_GAMEPAD_BUTTON_NORTH:SDL_GAMEPAD_BUTTON_SOUTH,true);
         if(f==18){button(SDL_GAMEPAD_BUTTON_DPAD_LEFT,true);button(SDL_GAMEPAD_BUTTON_SOUTH,true);}
         if(f==33)button(SDL_GAMEPAD_BUTTON_SOUTH,true);SDL_UpdateJoysticks();};
-    options.race.before_frame=[&](unsigned){button(SDL_GAMEPAD_BUTTON_SOUTH,accelerate);button(SDL_GAMEPAD_BUTTON_WEST,brake);button(SDL_GAMEPAD_BUTTON_NORTH,reverse);if(reverse)++reverse_frames;axis(next_axis);SDL_UpdateJoysticks();};
+    // After a final, the original standings pages (phases 11..13) run inside
+    // the race: confirm each page, then move the footer from REPLAY to NEXT
+    // (Right always follows the confirm that opens phase 13) and confirm.
+    options.race.before_frame=[&](unsigned f){
+        if(player_finished && step==ChampionshipStep::Final){button(SDL_GAMEPAD_BUTTON_SOUTH,f%4==0);button(SDL_GAMEPAD_BUTTON_DPAD_RIGHT,f%4==2);SDL_UpdateJoysticks();return;}
+        button(SDL_GAMEPAD_BUTTON_SOUTH,accelerate);button(SDL_GAMEPAD_BUTTON_WEST,brake);button(SDL_GAMEPAD_BUTTON_NORTH,reverse);if(reverse)++reverse_frames;axis(next_axis);SDL_UpdateJoysticks();};
     options.race.observe_cars=[&](unsigned f,std::span<const CarSlot> cars){check(cars.size()==(step==ChampionshipStep::Qualifying?1:6),"Wrong championship field size");
         if(test_replay && step==ChampionshipStep::Final)recorded_frames.push_back(snapshot(cars));
         if(step==ChampionshipStep::Final && f==1)check(cars[0].phys.rank==final_grid+1,"Live final grid differs from qualifying result");};
@@ -89,7 +93,7 @@ int main(int argc,char** argv){try{
                 for(const auto& wheel:live.w)if(wheel.temperature>=g_gtmain_tire_temp_warn_thresh)want_pit=true;
             if(!live.finished && live.drive_mode!=0){accelerate=brake=reverse=false;next_axis=0;return;}
         }
-        if(slot.phys.finished){accelerate=brake=reverse=false;next_axis=0;return;}
+        if(slot.phys.finished){player_finished=true;accelerate=brake=reverse=false;next_axis=0;return;}
         check(slot.phys.state==0,"Live player bypassed input");auto untouched=slot.phys;auto pilot=slot.phys;pilot.state=2;pilot.ai_recovery_state=static_cast<unsigned char>(recovery);
         // A private pilot copy follows the pit approach line; the live car
         // only receives controller input.
@@ -104,7 +108,7 @@ int main(int argc,char** argv){try{
         check(std::memcmp(&untouched,&slot.phys,sizeof(untouched))==0,"Driver changed live physics");};
     options.race.championship_completed=[&](const ChampionshipRaceResult& result){check(!completed,"Duplicate championship result");completed=result;
         if(step==ChampionshipStep::Qualifying){check(qualify && result.qualifying && result.lap_times.size()==1 && result.lap_times[0]==result.total_ms,"Incomplete qualifying result");qualifiers.push_back(result);}
-        else{results.push_back(result);constexpr unsigned points[]={9,6,4,3,2,1};for(unsigned place=0;place<6;++place)entrant_points[entrants[result.finish_order[place]]]+=points[place];}release();};
+        else{check(!result.replay,"Standings footer chose REPLAY");if(definition.rounds.size()>1)++point_screens;results.push_back(result);constexpr unsigned points[]={9,6,4,3,2,1};for(unsigned place=0;place<6;++place)entrant_points[entrants[result.finish_order[place]]]+=points[place];}release();};
     options.credits.before_frame=[&](unsigned f){if(f==1){release();prize_phase=0;++credit_screens;}
         button(SDL_GAMEPAD_BUTTON_NORTH,prize_phase==130 && f%2==0);button(SDL_GAMEPAD_BUTTON_SOUTH,prize_phase==170 && f%2==0);SDL_UpdateJoysticks();};
     options.credits.observe=[&](unsigned,const PrizeState& prize,const Image&){prize_phase=prize.phase;};

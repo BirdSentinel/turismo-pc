@@ -38,7 +38,7 @@ public:
     void draw(const CarSlot&,const RaceTiming&,unsigned lap_limit,bool show_position=false,int finish_phase=0,bool show_tires=false,bool replay=false);
     void draw_speed_test(const CarSlot&,const RaceTiming&,unsigned kind,unsigned max_speed,unsigned best_time,int finish_phase,int rate=30);
     void draw_split(const CarSlot&,const RaceTiming&,unsigned lap_limit,unsigned player,int finish_phase=0);
-    void draw_finish(const RaceFinish&,std::span<const CarSlot>,const SystemData&);
+    void draw_finish(const RaceFinish&); // phases 6/7 caption only
     void draw_pause(unsigned selected,unsigned blink_frame,bool ghost_menu=false,bool ghost_visible=true,bool qualifying=false,PracticePauseMode practice=PracticePauseMode::None,bool options_item=false);
     // State the draw calls advance (per-drawn-frame blink, speed-test split).
     // Unlocked frame rate redraws one game tick several times: restoring the

@@ -1,4 +1,5 @@
 #include "opening_movie.hpp"
+#include "formats.hpp"
 #include "movie_stream.hpp"
 #include "movie_audio.hpp"
 #include "mdec.hpp"
@@ -10,7 +11,7 @@ MovieAction run_opening_movie(Platform& platform,const std::filesystem::path& da
     SystemData system(data);MovieClipReader reader(data/"STREAM.DAT",system.movie_clips.at(10));
     platform.clear_audio();
     std::unique_ptr<MovieAudio> audio;
-    if(std::filesystem::exists(data/"STREAM.XA"))audio=std::make_unique<MovieAudio>(data/"STREAM.XA",system.movie_clips.at(10));
+    if(std::filesystem::exists(resolve_data_path(data/"STREAM.XA")))audio=std::make_unique<MovieAudio>(data/"STREAM.XA",system.movie_clips.at(10));
     unsigned audio_remainder=0;
     struct Cleanup {Platform& p;~Cleanup(){p.clear_audio();}} cleanup{platform};
     // US play_opening_movie decodes 320x192 RGB24 at y=24 into a 320x240

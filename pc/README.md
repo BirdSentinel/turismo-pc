@@ -550,6 +550,12 @@ Performance (software renderer, `renderer = software`): the target rasterizer ru
 
 
 
+## Game files (setup)
+
+The game files are not included. Run `turismo-setup.exe` (shipped beside `turismo.exe` in the Windows release), pick an image of your own US disc (SCUS-94194: `.cue` recommended, or `.bin`, `.iso`, `.img`), and it fills `data\` next to it. It reads plain 2048-byte ISO images, raw 2352-byte Mode 1/Mode 2 images, 2336-byte Mode 2 images and cue sheets (data track 1, one or several FILE entries), checks the PVD volume ID (`GRAN_TURISMO`) and the `SYSTEM.CNF` boot file (`SCUS_941.94`), and copies every file of the disc root. From a raw image it also writes `MUSIC.XA` and `STREAM.XA` with complete 2336-byte Mode 2 sectors for music and movie sound; a 2048-byte ISO cannot provide them, so the game then runs silent there.
+
+The source is `pc/tools/disc_extract/` (CMake target `turismo-setup`: plain Win32, static CRT, system DLLs only). `turismo-setup.exe --extract IMAGE OUTDIR` runs without dialogs for testing (exit code 0 success, 2 wrong or unreadable image, 3 no XA audio in a 2048-byte image). `python pc/tools/package_windows.py` packages an existing Release build into `pc/dist/turismo-windows-x86-YYYYMMDD.zip` (turismo.exe, turismo-setup.exe, SDL3.dll, README.txt from `pc/windows/`, SDL3-LICENSE.txt, empty `data/`).
+
 ## Build
 
 

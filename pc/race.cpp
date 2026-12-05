@@ -20,6 +20,7 @@
 #include "replay_controls.hpp"
 #include "replay_camera.hpp"
 #include "championship.hpp"
+#include "championship_table.hpp"
 #include "simulation_courses.hpp"
 #include "license_control.hpp"
 #include "render_settings.hpp"
@@ -208,6 +209,10 @@ RaceAction run_race(Platform& platform,const std::filesystem::path& data,const R
     struct SavePracticeTiming {RaceTiming& timing;PracticeTiming* state;
         ~SavePracticeTiming(){if(state)state->countdown_frames=timing.countdown_frames();}} save_practice_timing{timing,options.practice_timing};
     RaceFinish finish(rate,count==1,false,speed_test?(*speed_test==2?2:1):0);unsigned max_speed=0;
+    // Championship final standings pages (finish phases 11..13), see championship_points.
+    std::optional<ChampionshipTable> championship_table;std::optional<ChampionshipResultText> championship_text;
+    std::optional<MenuRenderer> championship_drawing;std::optional<ChampionshipFinishSequence> championship_pages;
+    std::optional<ChampionshipRaceResult> pending_championship;
     RaceStandings standings(cars);
     // Ghosts run an independent one-car physics field, so neither contacts nor
     // slipstream, standings and lap records can affect the live player.
@@ -333,7 +338,11 @@ RaceAction run_race(Platform& platform,const std::filesystem::path& data,const R
         else if(license)hud.draw_license(player,timing,*exam,license_result?license_result->outcome:0,license_result?license_result->time_ms:0,license_finish_frames>unsigned(rate),lap_limit);
         else if(speed_test)hud.draw_speed_test(player,timing,*speed_test,max_speed,speed_best,finish.phase(),rate);
         else if(!finish.results_visible()){hud.draw(cars[followed_car],timing,lap_limit,count>1,finish.phase(),championship && championship->series>=19 && championship->series<22,replay!=nullptr);if(options.show_map)hud.draw_map(cars);}
-        if(finish.active() && !speed_test)hud.draw_finish(finish,cars,system);
+        if(championship_pages){renderer.set_anchor(ScreenAnchor::Left);renderer.set_vertical_anchor(VerticalAnchor::Top);
+            championship_table->draw_result(*championship_drawing,*championship_pages,*championship_text);}
+        else if(finish.results_visible() && !speed_test && championship_drawing){renderer.set_anchor(ScreenAnchor::Left);renderer.set_vertical_anchor(VerticalAnchor::Top);
+            draw_race_result_page(*championship_drawing,cars,finish.order(),system,*championship_text,finish.phase(),finish.timer());}
+        else if(finish.active() && !speed_test)hud.draw_finish(finish);
         if(paused)hud.draw_pause(pause.selected(),shown_pause_blink,pause.ghost_menu(),pause.ghost_visible(),pause.qualifying_menu(),pause.practice_menu(),pause.options_menu());
         renderer.set_anchor(ScreenAnchor::Left);renderer.set_vertical_anchor(VerticalAnchor::Top);
         section.emplace(ProfileSection::Present);
@@ -368,7 +377,7 @@ RaceAction run_race(Platform& platform,const std::filesystem::path& data,const R
         auto camera_pad=camera_input(pad);auto camera_pressed=camera_pad.buttons&~previous_camera_buttons;previous_camera_buttons=camera_pad.buttons;
         // Original pause_menu_update exits replay playback on Start.
         if(replay && (pressed&Start))return leave(RaceAction::Back);
-        if((pressed&Select) && !pause.ghost_menu() && !license_result)return leave(RaceAction::Back);
+        if((pressed&Select) && !pause.ghost_menu() && !license_result && !championship_pages)return leave(RaceAction::Back);
         bool was_paused=paused;
         bool ghost_was_visible=pause.ghost_visible();
         auto sounds=pause.update(pad,!finish.active() && !license_result && !briefing);
@@ -395,9 +404,27 @@ RaceAction run_race(Platform& platform,const std::filesystem::path& data,const R
         bool advance=!paused && !was_paused;
         if(briefing){advance=false;bool start=briefing->input(pressed,pad.buttons);for(auto sound:briefing->sounds())engine_audio.play_menu(sound);
             if(start){recorded_request.selection.gear=briefing->choice();car_set_transmission_mode(&player.phys,briefing->choice());briefing.reset();}}
-        if(license_result){++license_finish_frames;advance=false;}
-        if(advance){finish.update(cars,(pressed&(Cross|Start))!=0);
-            if(finish.complete()){
+        if(license_result){
+            // license_result_eval: phase 3 with timer = frame_rate. race_finish_update
+            // counts it to -1 (frame_rate+1 more ticks of race cars, timers and
+            // car audio), then sets phase 4. The next race_update calls
+            // update_license_screen, which sets pause_active: update_race_audio
+            // runs stop_car_sounds and the field stops updating.
+            ++license_finish_frames;
+            if(license_finish_frames>unsigned(rate)+1)advance=false;
+            if(license_finish_frames==unsigned(rate)+2)engine_audio.stop_cars();
+        }
+        if(advance && championship_pages){
+            // championship_finish_update phases 11..13 (points, totals, footer).
+            auto step=championship_pages->update(pressed);for(auto sound:step.sounds)engine_audio.play_race_sfx(sound);
+            if(step.action==ChampionshipFinishAction::Next || step.action==ChampionshipFinishAction::Replay){
+                pending_championship->replay=step.action==ChampionshipFinishAction::Replay;
+                options.championship_completed(*pending_championship);return leave(RaceAction::Back);}
+        }
+        // championship_finish_update does not pause race_update: the field
+        // keeps driving (and sounding) under the standings pages.
+        if(advance){if(!championship_pages)finish.update(cars,(pressed&(Cross|Start))!=0);
+            if(!championship_pages && finish.complete()){
                 completed_time=player.finish_time;
                 if(!replay && speed_test && options.speed_test_completed)options.speed_test_completed({*speed_test,completed_time,max_speed,timing.distance_times()});
                 unsigned best_lap=0;
@@ -410,8 +437,18 @@ RaceAction run_race(Platform& platform,const std::filesystem::path& data,const R
                     if(qualifying){result.qualifying=championship_qualifying(qualifying_target,player.finish_time,seed);result.rank=result.qualifying->player_rank;
                         std::copy(result.qualifying->order.begin(),result.qualifying->order.end(),result.finish_order.begin());}
                     for(const auto& lap:timing.laps())if(lap.car==0)result.lap_times.push_back(lap.lap_ms);
-                    options.championship_completed(result);
+                    if(!qualifying && options.championship_points){
+                        // Multi-round final: the original continues with the
+                        // standings pages over the live race (championship_draw).
+                        std::array<unsigned,6> ids{},finish_order{};
+                        for(unsigned i=0;i<6;++i){ids[i]=cars[i].car_index;finish_order[i]=order[i];}
+                        championship_table.emplace(system,ids,*options.championship_points,finish_order);
+                        championship_text.emplace(data);championship_drawing.emplace(renderer,read_file(data/"GAMEFONT.DAT"));
+                        championship_pages.emplace(ChampionshipFinishSequence::after_race_result(rate));
+                        pending_championship=std::move(result);
+                    }else options.championship_completed(result);
                 }
+                if(championship_pages)continue;
                 if(!replay && count==6 && options.arcade_completed){
                     ArcadeRaceResult result{static_cast<unsigned>(request.selection.course),static_cast<unsigned>(request.selection.difficulty),car_class,request.car_id};
                     auto order=finish.order();
@@ -435,7 +472,7 @@ RaceAction run_race(Platform& platform,const std::filesystem::path& data,const R
             if(previous_countdown!=timing.countdown_seconds() && timing.countdown_seconds()<4)engine_audio.play_race_sfx(timing.countdown_seconds()?8:10);
             if(previous_countdown!=0 && timing.countdown_seconds()==0){platform.clear_music();music.request(race_song,true);}
             if(playback){if(!playback->play(recorded_pad))return leave(RaceAction::Back);}
-            else {recorded_pad=options.controllers?options.controllers->map(0,pad):replay_pad(pad);if(options.recorded)recording.record(recorded_pad);}
+            else {recorded_pad=options.controllers?options.controllers->map(0,pad):replay_pad(pad);if(options.recorded && !championship_pages)recording.record(recorded_pad);}
             prepare_car_forces(cars,countdown);std::array<PhysicsControls,6> controls{};
             controls[0]=apply_player_race_input(player.phys,decode_replay_pad(recorded_pad),lines,0,timing.countdown_frames(),timing.elapsed_ms()*3,lap_limit);
             for(unsigned i=1;i<count;++i)controls[i]=apply_ai_input(cars[i].phys,lines,i,timing.countdown_frames(),timing.elapsed_ms()*3,lap_limit);
@@ -458,7 +495,8 @@ RaceAction run_race(Platform& platform,const std::filesystem::path& data,const R
             hud.update(replay!=nullptr);
             if(!timing.countdown_seconds())for(unsigned i=0;i<count;++i)
                 lines.update_pit_state(cars[i].phys,previous_distances[i],lap_limit,rate,practice);
-            if(license_control && !countdown){int outcome=license_control->update(player.phys,timing.clock_ticks(),rate);
+            // license_result_eval runs once (car f60 < 2); phase 3 keeps the field running.
+            if(license_control && !countdown && !license_result){int outcome=license_control->update(player.phys,timing.clock_ticks(),rate);
                 if(outcome){auto time=license_control->state().time;auto targets=license->targets.value_or(exam->default_targets);auto medal=targets.medal(time);
                     if(time>targets.pass_ms)outcome=-1;
                     license_result=LicenseRaceResult{license->group,license->test,time,outcome==1?medal:0,outcome};
@@ -469,6 +507,9 @@ RaceAction run_race(Platform& platform,const std::filesystem::path& data,const R
             if(speed_test && !player.phys.finished && !finish.active())max_speed=std::max(max_speed,unsigned(std::max<int>(0,player.phys.speedometer)));
             rules->update(cars,standings.order(),course.lap_length);
             if(!license && player.phys.finished && !finish.active())finish.start(cars);
+            // arcade_draw results page (phases 8/9) draws with the original font/text adapter.
+            if(finish.active() && count>1 && !speed_test && !championship_drawing){
+                championship_text.emplace(data);championship_drawing.emplace(renderer,read_file(data/"GAMEFONT.DAT"));}
             if(finish.active())finish.sort(cars);
             if(ghost_active){PlayerPad input{};
                 if(!ghost_input->play(input) || ghost_car.phys.finished)ghost_active=false;
@@ -523,7 +564,7 @@ RaceAction run_race(Platform& platform,const std::filesystem::path& data,const R
         previous_camera=view.position;
         update_race_vibration(platform,cars,options.vibration,replay!=nullptr,finish.active() || license_result.has_value(),paused || briefing.has_value());
         std::vector<std::int16_t> pcm;
-        if(!paused){std::array<RivalAudio,5> rival_audio{};
+        if(!paused && !(license_result && license_finish_frames>unsigned(rate)+1)){std::array<RivalAudio,5> rival_audio{};
             for(unsigned i=1;i<count;++i)rival_audio[i-1]={poses[i].position,frame>1?poses[i].delta:LongVector{},static_cast<unsigned>(std::max<int>(0,cars[i].phys.rpm))};
             std::array<CarAudioEffects,6> effects{};
             for(unsigned i=0;i<count;++i){std::uint16_t turbo_peak;

@@ -1,3 +1,4 @@
+#include <algorithm>
 #include "original_replay.hpp"
 #include "replay_input.hpp"
 #include <iostream>

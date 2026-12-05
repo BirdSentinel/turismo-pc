@@ -1,5 +1,6 @@
 #include "race_finish.hpp"
 #include "race_hud.hpp"
+#include "championship_table.hpp"
 #include "race_car_setup.hpp"
 #include "race_car_assets.hpp"
 #include "ai_controls.hpp"
@@ -30,9 +31,16 @@ int main(int argc,char** argv){try{
         cars[2].finish_time=119000;finish.sort(cars);check(finish.order()[1]==2 && cars[0].race_place==2,"Late finisher order");
         for(int i=0;i<55;++i){finish.update(cars,true);check(!finish.complete(),"Reveal accepted confirmation too early");}
         finish.update(cars);check(finish.phase()==9,"Original 56-frame reveal");
-        if(argc>2 && rate==30){PrimitiveRenderer renderer;RaceHud hud(renderer,argv[1]);
-            hud.draw_finish(finish,cars,system);Platform platform;platform.present(renderer.read_display(0,0,320,240));
-            std::filesystem::create_directories(argv[2]);platform.save_frame(std::filesystem::path(argv[2])/"results.bmp");}
+        {   // arcade_draw phase 9: generated standings, banner and footer bar.
+            PrimitiveRenderer renderer;MenuRenderer drawing(renderer,read_file(std::filesystem::path(argv[1])/"GAMEFONT.DAT"));ChampionshipResultText text(argv[1]);
+            const std::uint32_t clip=0xe4000000u|319|(239<<10);renderer.submit({&clip,1});
+            const std::uint32_t backdrop[]={0x60404040,0,320|(240<<16)};renderer.submit(backdrop);
+            draw_race_result_page(drawing,cars,finish.order(),system,text,finish.phase(),finish.timer());
+            auto image=renderer.read_display(0,0,320,240);auto pixel=[&](int x,int y){return image.pixels.at(std::size_t(y)*image.width+x)&0xffffffu;};
+            check(pixel(2,30)==0 && pixel(2,230)==0 && pixel(2,216)==0 && pixel(2,215)==pixel(2,100) && pixel(2,2)!=pixel(2,100) && pixel(2,2)!=0,"Result banner/footer bar layout");
+            if(argc>2 && rate==30){Platform platform;platform.present(image);
+                std::filesystem::create_directories(argv[2]);platform.save_frame(std::filesystem::path(argv[2])/"results.bmp");}
+        }
         finish.update(cars,true);check(finish.complete(),"Confirm does not exit results");
         RaceFinish timeout(rate);timeout.start(cars);
         for(int i=0;i<8*rate+56+15*rate-1;++i)timeout.update(cars);

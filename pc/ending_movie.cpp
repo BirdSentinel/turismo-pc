@@ -1,4 +1,5 @@
 #include "ending_movie.hpp"
+#include "formats.hpp"
 #include "movie_stream.hpp"
 #include "movie_audio.hpp"
 #include "mdec.hpp"
@@ -18,7 +19,7 @@ MovieAction run_ending_movie(Platform& platform,const std::filesystem::path& dat
     } cleanup{platform,platform.music_volume()};
     platform.set_music_volume(255);
     std::unique_ptr<MovieAudio> audio;
-    if(std::filesystem::exists(data/"STREAM.XA"))audio=std::make_unique<MovieAudio>(data/"STREAM.XA",system.movie_clips.at(9));
+    if(std::filesystem::exists(resolve_data_path(data/"STREAM.XA")))audio=std::make_unique<MovieAudio>(data/"STREAM.XA",system.movie_clips.at(9));
     unsigned audio_remainder=0;
     auto next=reader.next();unsigned number=0,previous=0,show_delay=2;bool skipped=false;
     auto deadline=SDL_GetTicksNS();

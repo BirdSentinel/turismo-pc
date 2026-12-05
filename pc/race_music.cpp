@@ -1,10 +1,11 @@
 #include "race_music.hpp"
+#include "formats.hpp"
 #include <algorithm>
 #include <stdexcept>
 namespace turismo {
 RaceMusic::RaceMusic(const std::filesystem::path& data){
     SystemData system(data);codes_=system.music_codes;
-    if(std::filesystem::exists(data/"MUSIC.XA"))player_=std::make_unique<XaMusicPlayer>(data/"MUSIC.XA",system.music_tracks);
+    if(std::filesystem::exists(resolve_data_path(data/"MUSIC.XA")))player_=std::make_unique<XaMusicPlayer>(data/"MUSIC.XA",system.music_tracks);
 }
 void RaceMusic::request(int song,bool loop){
     static constexpr const char* names[]={"gar","ash","gar","high","aut","oxy","oxy","skel","aut","ind","sq","sr","eq","er","ret","wr","los","ran","gc","gold","silv","bro","info","ma","qm","good"};

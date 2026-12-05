@@ -106,6 +106,12 @@ void* add_rect_f4(int ot,const short* rect,unsigned color) {
 void* add_poly_f3(int ot,const short* p,unsigned color) {
     turismo::packet(ot,{0x20000000u|(color&0x00ffffff),turismo::xy(p[0],p[1]),turismo::xy(p[2],p[3]),turismo::xy(p[4],p[5])}); return nullptr;
 }
+// draw_gradient_rect.c add_poly_g4: POLY_G4 (code 0x38), one colour per corner.
+void* native_add_poly_g4(int ot,const short* p,const void* rgb) {
+    const auto* c=static_cast<const std::uint32_t*>(rgb);
+    turismo::packet(ot,{0x38000000u|(c[0]&0xffffff),turismo::xy(p[0],p[1]),c[1]&0xffffff,turismo::xy(p[2],p[3]),
+        c[2]&0xffffff,turismo::xy(p[4],p[5]),c[3]&0xffffff,turismo::xy(p[6],p[7])}); return nullptr;
+}
 void draw_sprite_scaled(TextureSprite* s,int ot,int x,int y,unsigned char shade,int scale) {
     int w=(scale*s->w)>>7,h=(scale*s->h)>>7;
     unsigned u=s->uvclut&255,v=(s->uvclut>>8)&255;

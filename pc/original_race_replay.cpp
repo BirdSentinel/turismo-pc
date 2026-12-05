@@ -11,7 +11,7 @@ RaceRequest arcade_request(const SystemData& system,const OriginalReplaySession&
     for(unsigned maker=0;maker<10;++maker)for(unsigned model=0;model<native_car_counts[maker];++model)
         for(unsigned course=0;course<8;++course){
             selection.maker=maker;selection.model=model;selection.course=course;
-            auto request=battle?resolve_battle_race(system,{selection,selection})[0]:resolve_race(system,selection);
+            auto request=battle?resolve_battle_race(system,{selection,selection},true)[0]:resolve_race(system,selection);
             if(request.car_id==s.player_ids[player] && request.course_id==s.course)return request;
         }
     throw std::invalid_argument("Original Arcade assets have no native selection");
@@ -58,7 +58,7 @@ BattleReplay resolve_original_battle_replay(const SystemData& system,const CarDa
        s.stage_phase!=0 || s.lap_limit!=2 || !source.second_input || handicap>2 || tire_damage>2 ||
        source.car_id!=s.player_ids[0] || source.course!=s.course || source.exec_mode!=s.exec_mode || source.run_mode!=s.event_kind || source.time_ms!=s.total_ms)
         throw std::invalid_argument("Unsupported or inconsistent original Battle recording");
-    BattleReplay replay;replay.laps=s.lap_limit;replay.handicap=handicap;replay.tire_damage=tire_damage;
+    BattleReplay replay;replay.laps=s.lap_limit;replay.handicap=handicap;replay.tire_damage=tire_damage;replay.original_course=true;
     replay.inputs={source.input,*source.second_input};
     if(ReplayInput(replay.inputs[0]).frames()!=ReplayInput(replay.inputs[1]).frames())throw std::invalid_argument("Original Battle streams have different durations");
     for(unsigned player=0;player<2;++player){

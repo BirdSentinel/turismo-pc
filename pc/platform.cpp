@@ -1,5 +1,6 @@
 #include "platform.hpp"
 #include "render_settings.hpp"
+#include "window_icon.hpp"
 #include <algorithm>
 #include <stdexcept>
 #include <string>
@@ -15,6 +16,37 @@ std::uint8_t axis(SDL_Gamepad* pad, SDL_GamepadAxis which) {
     if (value > -4096 && value < 4096) return 128;
     return static_cast<std::uint8_t>((value + 32768) >> 8);
 }
+// Trigger axes run 0..32767; a small dead zone hides resting noise.
+std::uint8_t trigger(SDL_Gamepad* pad, SDL_GamepadAxis which) {
+    auto value = static_cast<int>(SDL_GetGamepadAxis(pad, which));
+    if (value < 1024) return 0;
+    return static_cast<std::uint8_t>(std::min(255, (value - 1024) * 256 / (32767 - 1024)));
+}
+}
+namespace {
+// Steam Deck Gaming Mode runs games inside gamescope, which has no window
+// manager to honor a fullscreen request: a window created at 640x480 stays
+// 640x480 and gamescope scales it into the 1280x800 screen with black bars.
+bool under_gamescope() {
+    const char* desktop = SDL_getenv("XDG_CURRENT_DESKTOP");
+    return SDL_getenv("GAMESCOPE_WAYLAND_DISPLAY") || (desktop && SDL_strcasecmp(desktop, "gamescope") == 0);
+}
+std::pair<int,int> desktop_size(SDL_Window* window) {
+    SDL_DisplayID display = window ? SDL_GetDisplayForWindow(window) : SDL_GetPrimaryDisplay();
+    if (!display) display = SDL_GetPrimaryDisplay();
+    const SDL_DisplayMode* mode = display ? SDL_GetDesktopDisplayMode(display) : nullptr;
+    if (!mode || mode->w <= 0 || mode->h <= 0) return {minimum_window_width, minimum_window_height};
+    return {std::max(mode->w, minimum_window_width), std::max(mode->h, minimum_window_height)};
+}
+// Borderless desktop fullscreen. The window is also sized to the display
+// explicitly, so it fills the screen where fullscreen is not honored (gamescope).
+void enter_fullscreen(SDL_Window* window) {
+    auto [w, h] = desktop_size(window);
+    SDL_SetWindowFullscreenMode(window, nullptr);
+    SDL_SetWindowSize(window, w, h);
+    SDL_SetWindowFullscreen(window, true);
+    SDL_SyncWindow(window);
+}
 }
 Platform::Platform(const char* title) {
     // Audio is initialized separately in open_audio() so a machine without a
@@ -28,11 +60,18 @@ Platform::Platform(const char* title) {
         const char* forced = SDL_getenv("TURISMO_RENDERER");
         bool vulkan = renderer_kind() == RendererKind::Vulkan && !headless;
         if (forced) vulkan = SDL_strcasecmp(forced, "software") != 0 && !headless;
-        create_window(vulkan);
         // The game (graphics.cfg in use) starts borderless fullscreen at the
         // display resolution unless fullscreen = off; tests keep a window.
-        if (!headless && render_settings_file_active() && fullscreen_enabled()) SDL_SetWindowFullscreen(window_, true);
-        update_title();
+        const bool fullscreen = !headless && render_settings_file_active() && fullscreen_enabled();
+        create_window(vulkan, fullscreen);
+        if (fullscreen) enter_fullscreen(window_);
+        else if (!headless && under_gamescope()) {
+            // gamescope shows exactly one window, so a windowed game would
+            // only be scaled with bars; size it to the screen anyway.
+            auto [w, h] = desktop_size(window_);
+            SDL_SetWindowSize(window_, w, h);
+            SDL_SetWindowPosition(window_, 0, 0);
+        }
         open_audio();
         int count = 0;
         SDL_JoystickID* ids = SDL_GetGamepads(&count);
@@ -72,15 +111,35 @@ void Platform::open_audio() {
     audio_silent_ = true;
 }
 Platform::~Platform() { release(); }
-void Platform::create_window(bool vulkan) {
+namespace {
+// Title bar / taskbar icon: the save icon (generated/icon/window_icon.hpp).
+void set_window_icon(SDL_Window* window) {
+    if (!window) return;
+    SDL_Surface* icon = SDL_CreateSurfaceFrom(window_icon_size, window_icon_size, SDL_PIXELFORMAT_RGBA32,
+                                              const_cast<unsigned char*>(window_icon_rgba), window_icon_size * 4);
+    if (!icon) return;
+    SDL_SetWindowIcon(window, icon);
+    SDL_DestroySurface(icon);
+}
+}
+void Platform::create_window(bool vulkan, bool fullscreen) {
+    // Starting fullscreen creates the window at the display size with the
+    // fullscreen flag set, instead of resizing a 640x480 window afterwards.
+    SDL_WindowFlags mode_flags = 0;
+    int initial_w = minimum_window_width, initial_h = minimum_window_height;
+    if (fullscreen) {
+        std::tie(initial_w, initial_h) = desktop_size(nullptr);
+        mode_flags = SDL_WINDOW_FULLSCREEN;
+    }
     // The window is user-resizable but never smaller than 640x480 (2x the
     // native 320x240 framebuffer). Frames are letterboxed to the window,
     // keeping their aspect ratio.
     if (vulkan) {
         try {
-            window_ = SDL_CreateWindow(title_.c_str(), minimum_window_width, minimum_window_height, SDL_WINDOW_RESIZABLE | SDL_WINDOW_VULKAN);
+            window_ = SDL_CreateWindow(title_.c_str(), initial_w, initial_h, SDL_WINDOW_RESIZABLE | SDL_WINDOW_VULKAN | mode_flags);
             checked(window_ != nullptr);
             checked(SDL_SetWindowMinimumSize(window_, minimum_window_width, minimum_window_height));
+            set_window_icon(window_);
             vulkan_ = std::make_unique<VulkanRenderer>(window_);
             set_gpu_backend(vulkan_.get());
             set_gpu_raster_enabled(true);
@@ -94,9 +153,10 @@ void Platform::create_window(bool vulkan) {
         }
     }
     set_gpu_backend(nullptr);
-    checked(SDL_CreateWindowAndRenderer(title_.c_str(), minimum_window_width, minimum_window_height,
-                                        SDL_WINDOW_RESIZABLE, &window_, &renderer_));
+    checked(SDL_CreateWindowAndRenderer(title_.c_str(), initial_w, initial_h,
+                                        SDL_WINDOW_RESIZABLE | mode_flags, &window_, &renderer_));
     checked(SDL_SetWindowMinimumSize(window_, minimum_window_width, minimum_window_height));
+    set_window_icon(window_);
     SDL_SetRenderVSync(renderer_, vsync_enabled() ? 1 : 0);
     SDL_Log("Renderer: software");
 }
@@ -125,26 +185,18 @@ void Platform::switch_renderer() {
         const auto flags = SDL_GetWindowFlags(window_);
         auto frame = frame_; const int frame_width = width_, frame_height = height_;
         destroy_window();
-        create_window(true);
-        SDL_SetWindowSize(window_, w, h);
-        SDL_SetWindowPosition(window_, x, y);
-        if (flags & SDL_WINDOW_MAXIMIZED) SDL_MaximizeWindow(window_);
-        if (flags & SDL_WINDOW_FULLSCREEN) SDL_SetWindowFullscreen(window_, true);
+        create_window(true, (flags & SDL_WINDOW_FULLSCREEN) != 0);
+        if (flags & SDL_WINDOW_FULLSCREEN) enter_fullscreen(window_);
+        else {
+            SDL_SetWindowSize(window_, w, h);
+            SDL_SetWindowPosition(window_, x, y);
+            if (flags & SDL_WINDOW_MAXIMIZED) SDL_MaximizeWindow(window_);
+        }
         if (!vulkan_) set_renderer_kind(RendererKind::Software), save_render_settings();
         if (!frame.empty()) present(Image{frame_width, frame_height, std::move(frame)}, display_aspect_);
     }
     SDL_Log("Renderer: %s%s", renderer_kind_name(renderer_kind()),
             vulkan_ && kind == RendererKind::Software ? " (CPU rasterizer, Vulkan presentation)" : "");
-}
-void Platform::update_title() {
-    if (!window_) return;
-    auto text = title_ + " [renderer: " + renderer_kind_name(vulkan_ || renderer_kind() == RendererKind::Software ? renderer_kind() : RendererKind::Software) + "]" +
-        (geometry_mode() == GeometryMode::Fixed ? " [geometry: fixed]" : " [geometry: PS1]") +
-        " [race resolution: " + race_resolution_name(race_resolution()) + "]" +
-        " [race aspect: " + aspect_mode_name(aspect_mode()) + "]" +
-        " [frame rate: " + frame_rate_mode_name(frame_rate_mode()) + "]" +
-        " [vsync: " + (vsync_enabled() ? "on" : "off") + "]";
-    SDL_SetWindowTitle(window_, text.c_str());
 }
 RendererKind Platform::active_renderer() const {
     return vulkan_ && renderer_kind() == RendererKind::Vulkan ? RendererKind::Vulkan : RendererKind::Software;
@@ -157,7 +209,6 @@ void Platform::set_renderer(RendererKind kind) {
         if (!vulkan_) set_renderer_kind(RendererKind::Software);
         switch_renderer();
     }
-    update_title();
 }
 void Platform::set_vsync(bool on) {
     // Vulkan recreates its swapchain on the next present; the software
@@ -165,23 +216,30 @@ void Platform::set_vsync(bool on) {
     set_vsync_enabled(on);
     if (renderer_) SDL_SetRenderVSync(renderer_, on ? 1 : 0);
     save_render_settings();
-    update_title();
 }
 void Platform::set_fullscreen(bool on) {
     // SDL3 default fullscreen mode = borderless desktop at the display's own
     // resolution; leaving it restores the previous (resizable) window size.
     set_fullscreen_enabled(on);
     if (window_) {
-        SDL_SetWindowFullscreen(window_, on);
-        if (!on) SDL_SetWindowPosition(window_, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
-        SDL_SyncWindow(window_);
+        if (on) enter_fullscreen(window_);
+        else {
+            SDL_SetWindowFullscreen(window_, false);
+            if (under_gamescope()) {
+                auto [w, h] = desktop_size(window_);
+                SDL_SetWindowSize(window_, w, h);
+                SDL_SetWindowPosition(window_, 0, 0);
+            } else {
+                SDL_SetWindowSize(window_, minimum_window_width * 2, minimum_window_height * 2);
+                SDL_SetWindowPosition(window_, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
+            }
+            SDL_SyncWindow(window_);
+        }
     }
     save_render_settings();
-    update_title();
 }
 void Platform::graphics_settings_changed() {
     save_render_settings();
-    update_title();
 }
 void Platform::release() {
     stop_rumble();
@@ -223,6 +281,10 @@ bool Platform::poll() {
             if (event.key.scancode > SDL_SCANCODE_UNKNOWN && event.key.scancode < SDL_SCANCODE_COUNT)
                 keys_[event.key.scancode] = event.key.down;
             if (event.key.down && event.key.scancode == SDL_SCANCODE_ESCAPE) running_ = false;
+            // F11 toggles fullscreen anywhere (same setting as Configuration 3,
+            // saved to graphics.cfg). Ignore key repeat so holding it does not flicker.
+            if (event.key.down && !event.key.repeat && event.key.scancode == SDL_SCANCODE_F11)
+                set_fullscreen(!fullscreen_enabled());
             break;
         case SDL_EVENT_WINDOW_FOCUS_LOST: keys_.fill(false);focused_=false;stop_rumble();break;
         case SDL_EVENT_WINDOW_FOCUS_GAINED: focused_=true;break;
@@ -304,6 +366,7 @@ PadState Platform::pad(unsigned player) const {
         for (auto [button, flag] : bindings) if (SDL_GetGamepadButton(gp, button)) state.buttons |= flag;
         if (SDL_GetGamepadAxis(gp, SDL_GAMEPAD_AXIS_LEFT_TRIGGER) > 8192) state.buttons |= L2;
         if (SDL_GetGamepadAxis(gp, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) > 8192) state.buttons |= R2;
+        state.triggers = std::array<std::uint8_t,2>{trigger(gp, SDL_GAMEPAD_AXIS_LEFT_TRIGGER), trigger(gp, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER)};
         state.left_x = axis(gp, SDL_GAMEPAD_AXIS_LEFTX);
         state.left_y = axis(gp, SDL_GAMEPAD_AXIS_LEFTY);
         state.right_x = axis(gp, SDL_GAMEPAD_AXIS_RIGHTX);

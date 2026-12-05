@@ -1,3 +1,4 @@
+#include <algorithm>
 #include "menu_audio.hpp"
 #include "generated/native/audio_pitch.h"
 #include "generated/native/audio_pan.h"

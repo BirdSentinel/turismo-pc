@@ -407,9 +407,11 @@ void raster_line(const PrimitiveRenderer::TargetCommand& c, const Band& band) {
     }
 }
 }
-void PrimitiveRenderer::set_output_target(int width, int height, int logical_width, int logical_height) {
-    if (width <= 0 || height <= 0 || width > 16384 || height > 16384 || logical_width < 320 || logical_width > 1024 || logical_height < 240 || logical_height > 1024)
+void PrimitiveRenderer::set_output_target(int width, int height, int logical_width, int logical_height, int core_height) {
+    if (width <= 0 || height <= 0 || width > 16384 || height > 16384 || logical_width < 320 || logical_width > 1024 ||
+        core_height < 120 || core_height > 240 || logical_height < core_height || logical_height > 1024)
         throw std::invalid_argument("Invalid output target");
+    view_x_ = view_y_ = 0; view_width_ = width; view_height_ = height; core_height_ = core_height;
     flush_target();
     if (on_gpu()) {
         // The target lives on the graphics card only; same size keeps it.
@@ -429,6 +431,15 @@ void PrimitiveRenderer::set_output_target(int width, int height, int logical_wid
     logical_height_ = logical_height;
     scale_x_ = double(width) / logical_width; scale_y_ = double(height) / logical_height;
 }
+void PrimitiveRenderer::set_output_viewport(int x, int y, int width, int height, int logical_width, int logical_height, int core_height) {
+    if (!has_output_target() || x < 0 || y < 0 || width <= 0 || height <= 0 || x + width > target_width_ || y + height > target_height_ ||
+        logical_width < 320 || logical_width > 1024 || core_height < 120 || core_height > 240 || logical_height < core_height || logical_height > 1024)
+        throw std::invalid_argument("Invalid output viewport");
+    // Queued draws already hold target pixel positions: no flush needed.
+    view_x_ = x; view_y_ = y; view_width_ = width; view_height_ = height; core_height_ = core_height;
+    logical_width_ = logical_width; logical_height_ = logical_height;
+    scale_x_ = double(width) / logical_width; scale_y_ = double(height) / logical_height;
+}
 void PrimitiveRenderer::clear_output_target() {
     pending_.clear();
     if (gpu_.target) {
@@ -437,6 +448,7 @@ void PrimitiveRenderer::clear_output_target() {
     }
     target_.clear(); target_.shrink_to_fit();
     target_width_ = target_height_ = 0; logical_width_ = 320; logical_height_ = 240; scale_x_ = scale_y_ = 1;
+    view_x_ = view_y_ = view_width_ = view_height_ = 0; core_height_ = 240;
     anchor_ = ScreenAnchor::Left; vertical_anchor_ = VerticalAnchor::Top;
 }
 PrimitiveRenderer PrimitiveRenderer::without_target() const {
@@ -449,36 +461,40 @@ PrimitiveRenderer PrimitiveRenderer::without_target() const {
     copy.force_mask_ = force_mask_; copy.check_mask_ = check_mask_;
     return copy;
 }
+// The viewport origin is 0 except in split screen (x + 0 is exact, so a
+// whole-target frame maps bit for bit as before).
 double PrimitiveRenderer::map_x(double logical) const {
     switch (anchor_) {
-    case ScreenAnchor::Center: return (logical + (logical_width_ - 320) * 0.5) * scale_x_;
-    case ScreenAnchor::Right: return (logical + (logical_width_ - 320)) * scale_x_;
-    case ScreenAnchor::Stretch: return logical * target_width_ / 320.0;
-    default: return logical * scale_x_;
+    case ScreenAnchor::Center: return view_x_ + (logical + (logical_width_ - 320) * 0.5) * scale_x_;
+    case ScreenAnchor::Right: return view_x_ + (logical + (logical_width_ - 320)) * scale_x_;
+    case ScreenAnchor::Stretch: return view_x_ + logical * view_width_ / 320.0;
+    default: return view_x_ + logical * scale_x_;
     }
 }
 double PrimitiveRenderer::unmap_x(double target) const {
+    target -= view_x_;
     switch (anchor_) {
     case ScreenAnchor::Center: return target / scale_x_ - (logical_width_ - 320) * 0.5;
     case ScreenAnchor::Right: return target / scale_x_ - (logical_width_ - 320);
-    case ScreenAnchor::Stretch: return target * 320.0 / target_width_;
+    case ScreenAnchor::Stretch: return target * 320.0 / view_width_;
     default: return target / scale_x_;
     }
 }
 double PrimitiveRenderer::map_y(double logical) const {
-    const double shift = vertical_anchor_ == VerticalAnchor::Middle ? (logical_height_ - 240) * 0.5 : vertical_anchor_ == VerticalAnchor::Bottom ? logical_height_ - 240.0 : 0.0;
-    return (logical + shift) * scale_y_;
+    const double extra = logical_height_ - core_height_;
+    const double shift = vertical_anchor_ == VerticalAnchor::Middle ? extra * 0.5 : vertical_anchor_ == VerticalAnchor::Bottom ? extra : 0.0;
+    return view_y_ + (logical + shift) * scale_y_;
 }
-double PrimitiveRenderer::unmap_y(double target) const { return target / scale_y_ - (map_y(0) / scale_y_); }
+double PrimitiveRenderer::unmap_y(double target) const { return (target - view_y_) / scale_y_ - ((map_y(0) - view_y_) / scale_y_); }
 double PrimitiveRenderer::unit_x() const {
-    return anchor_ == ScreenAnchor::Stretch ? target_width_ / 320.0 : scale_x_;
+    return anchor_ == ScreenAnchor::Stretch ? view_width_ / 320.0 : scale_x_;
 }
 PrimitiveRenderer::TargetBounds PrimitiveRenderer::target_clip() const {
     auto first = [](double edge) { return int(std::ceil(edge - 0.5)); };
     TargetBounds b{first(map_x(clip_left_)), first(map_y(clip_top_)),
                    first(map_x(clip_right_ + 1.0)) - 1, first(map_y(clip_bottom_ + 1.0)) - 1};
-    b.x0 = std::max(b.x0, 0); b.y0 = std::max(b.y0, 0);
-    b.x1 = std::min(b.x1, target_width_ - 1); b.y1 = std::min(b.y1, target_height_ - 1);
+    b.x0 = std::max(b.x0, view_x_); b.y0 = std::max(b.y0, view_y_);
+    b.x1 = std::min(b.x1, view_x_ + view_width_ - 1); b.y1 = std::min(b.y1, view_y_ + view_height_ - 1);
     return b;
 }
 PrimitiveRenderer::TargetCommand PrimitiveRenderer::target_state() const {
@@ -589,6 +605,7 @@ void PrimitiveRenderer::copy_target_setup(const PrimitiveRenderer& s) {
     target_width_ = s.target_width_; target_height_ = s.target_height_;
     logical_width_ = s.logical_width_; logical_height_ = s.logical_height_;
     scale_x_ = s.scale_x_; scale_y_ = s.scale_y_; anchor_ = s.anchor_; vertical_anchor_ = s.vertical_anchor_;
+    view_x_ = s.view_x_; view_y_ = s.view_y_; view_width_ = s.view_width_; view_height_ = s.view_height_; core_height_ = s.core_height_;
     page_ = s.page_; window_ = s.window_;
     clip_left_ = s.clip_left_; clip_top_ = s.clip_top_; clip_right_ = s.clip_right_; clip_bottom_ = s.clip_bottom_;
     offset_x_ = s.offset_x_; offset_y_ = s.offset_y_; force_mask_ = s.force_mask_; check_mask_ = s.check_mask_;

@@ -1,8 +1,9 @@
 #include "movie_stream.hpp"
+#include "formats.hpp"
 #include <array>
 #include <stdexcept>
 namespace turismo {
-MovieClipReader::MovieClipReader(const std::filesystem::path& path,SystemData::MovieClip clip):input_(path,std::ios::binary|std::ios::ate),remaining_(clip.sectors){
+MovieClipReader::MovieClipReader(const std::filesystem::path& path,SystemData::MovieClip clip):input_(resolve_data_path(path),std::ios::binary|std::ios::ate),remaining_(clip.sectors){
     if(!input_)throw std::runtime_error("Cannot open movie stream: "+path.string());
     auto size=input_.tellg();
     if(size<0 || std::uint64_t(size)%2048 || (std::uint64_t(clip.offset)+clip.sectors)*2048>std::uint64_t(size))

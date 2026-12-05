@@ -6,6 +6,11 @@
 
 namespace turismo {
 using Bytes = std::vector<std::uint8_t>;
+// The disc's file names are case-insensitive. On case-sensitive file systems
+// (Linux, SteamOS) this finds an existing file whose name differs only in
+// case, e.g. car.dat for CAR.DAT; it returns the path unchanged when the path
+// exists or nothing matches. On Windows it is the identity.
+std::filesystem::path resolve_data_path(const std::filesystem::path& path);
 Bytes read_file(const std::filesystem::path& path);
 Bytes decompress_lz(std::span<const std::uint8_t> input, std::size_t size);
 Bytes unpack_gtzip(std::span<const std::uint8_t> input);

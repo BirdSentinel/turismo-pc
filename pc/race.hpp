@@ -27,6 +27,7 @@ struct ChampionshipRaceResult {
     std::vector<unsigned> lap_times;
     std::array<signed char,6> finish_order;
     std::optional<ChampionshipQualifying> qualifying;
+    bool replay=false; // REPLAY chosen on the final standings footer (phase 13).
 };
 struct RaceReplay {
     RaceRequest request;
@@ -75,6 +76,10 @@ struct RaceOptions {
     std::function<void(const TimeAttackResult&)> simulation_completed;
     std::optional<ChampionshipRace> championship;
     std::function<void(const ChampionshipRaceResult&)> championship_completed;
+    // Multi-round final: points before this race. The finish then continues
+    // with the original standings pages (phases 11..13) over the live race and
+    // reports championship_completed once NEXT or REPLAY is chosen.
+    std::optional<std::array<std::uint16_t,6>> championship_points;
     PracticeTiming* practice_timing=nullptr;
     bool practice_before_final=false;
     std::optional<LicenseRace> license;

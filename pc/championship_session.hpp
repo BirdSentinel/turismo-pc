@@ -4,7 +4,7 @@
 #include "quick_screen.hpp"
 #include "champion_screen.hpp"
 #include "result_menu.hpp"
-#include "championship_points_screen.hpp"
+#include "championship_table.hpp"
 #include "replay_browser.hpp"
 #include "ending_movie.hpp"
 namespace turismo {
@@ -13,7 +13,6 @@ struct ChampionshipSessionOptions {
     RaceOptions race;
     QuickScreenOptions menu;
     ResultMenuOptions result;
-    ChampionshipPointsOptions points;
     PrizeScreenOptions credits;
     ChampionScreenOptions champion;
     CarAwardScreenOptions car_award;

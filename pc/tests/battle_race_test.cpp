@@ -16,8 +16,12 @@ int main(int argc,char** argv){try{
     std::array<ArcadeRaceSelection,2> selections;for(auto& p:selections)p.mode=2;selections[1].maker=1;selections[1].model=1;
     for(unsigned course=0;course<8;++course){for(auto& p:selections)p.course=course;
         auto requests=resolve_battle_race(system,selections);auto base=system.course_codes[requests[0].menu_course_id];
+        // PC: the full single-player course; the original "2p_" variant only
+        // for the disc's recorded Battle demos (original_course).
+        check(requests[0].course_code==base && requests[0].course_id==requests[1].course_id,"Two-player races use the single-player course");
         auto name="2p_"+base;bool exists=std::find(system.course_codes.begin(),system.course_codes.end(),name)!=system.course_codes.end();
-        check(requests[0].course_code==(exists?name:base) && requests[0].course_id==requests[1].course_id,"Original two-player course variant/fallback");
+        auto original=resolve_battle_race(system,selections,true);
+        check(original[0].course_code==(exists?name:base) && original[0].course_id==original[1].course_id,"Original two-player course variant/fallback");
         BattleRace race(argv[1],selections);check(race.cars()[0].phys.idx==0 && race.cars()[1].phys.idx==1,"Independent physics slots");
         DrivingLines lines(race.course());
         for(unsigned i=0;i<2;++i)check(race.cars()[i].phys.f69f==(lines.size(4)?i+3:0),"Independent player pit stalls missing");

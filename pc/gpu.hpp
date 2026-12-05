@@ -1,6 +1,7 @@
 #pragma once
 #include "formats.hpp"
 #include "gpu_backend.hpp"
+#include <algorithm>
 #include <array>
 #include <span>
 
@@ -68,7 +69,16 @@ public:
     // the VRAM display area. Uploads, texture/CLUT reads and pixel() keep
     // using VRAM. Draw offset and drawing area stay in logical coordinates
     // and follow the current anchor. Without a target nothing changes.
-    void set_output_target(int width, int height, int logical_width, int logical_height = 240);
+    // core_height: lines of the original layout that VerticalAnchor places
+    // inside the logical frame (240 full screen, 120 a split-screen viewport).
+    void set_output_target(int width, int height, int logical_width, int logical_height = 240, int core_height = 240);
+    // Maps the logical frame onto a pixel rectangle of the target instead of
+    // the whole target (split screen); draws are clipped to the rectangle.
+    // set_output_target resets it to the whole target.
+    void set_output_viewport(int x, int y, int width, int height, int logical_width, int logical_height, int core_height = 240);
+    // Copies another renderer's whole output target into this target at
+    // pixel (x, y) (on the graphics card when both run there).
+    void copy_target(const PrimitiveRenderer& source, int x, int y);
     void clear_output_target();
     bool has_output_target() const { return target_width_ > 0; }
     int logical_width() const { return target_width_ > 0 ? logical_width_ : 320; }
@@ -103,6 +113,7 @@ private:
     struct Vertex { int x{}, y{}, u{}, v{}, r{}, g{}, b{}; };
     std::vector<std::uint16_t> target_;
     int target_width_{}, target_height_{}, logical_width_{320}, logical_height_{240};
+    int view_x_{}, view_y_{}, view_width_{}, view_height_{}, core_height_{240};
     double scale_x_{1}, scale_y_{1};
     ScreenAnchor anchor_{ScreenAnchor::Left};
     VerticalAnchor vertical_anchor_{VerticalAnchor::Top};
@@ -112,7 +123,7 @@ private:
     double map_y(double logical) const;
     // Hardware 511-line limit, raised by the extra rows of a taller target
     // frame so a polygon that spans it is judged like one spanning 240 lines.
-    int polygon_height_limit() const { return has_output_target() ? 511 + logical_height_ - 240 : 511; }
+    int polygon_height_limit() const { return has_output_target() ? 511 + std::max(0, logical_height_ - core_height_) : 511; }
     double unmap_y(double target) const;
     struct TargetBounds { int x0, y0, x1, y1; };
     TargetBounds target_clip() const;

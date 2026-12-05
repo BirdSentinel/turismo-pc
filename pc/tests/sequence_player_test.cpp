@@ -1,3 +1,4 @@
+#include <algorithm>
 #include "sequence_player.hpp"
 #include <iostream>
 #include <fstream>

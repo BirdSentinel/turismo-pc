@@ -4,6 +4,8 @@
 #include "simulation_font.hpp"
 #include "simulation_audio.hpp"
 #include "sequence_player.hpp"
+#include "memory_card.hpp"
+#include "save_game.hpp"
 #include <atomic>
 #include <memory>
 #include <algorithm>
@@ -29,6 +31,7 @@ TradeScreenAction run_simulation_trade_screen(Platform& platform,const std::file
     int scroll_y=0;unsigned pulse_level=100;int pulse_direction=-1;
     int bar_level=127,bar_direction=1;
     std::optional<SimulationTradeSource> source;std::shared_ptr<PickResult> picker;
+    unsigned card_read=0; // frames of trade-loading.htm before memory card 2 is read
     std::array<int,4> list_box{32,110,608,390};
     auto open=[&](unsigned next){
         auto content=resources.page(pages[next]);auto image=resources.background(content.background);
@@ -60,8 +63,20 @@ TradeScreenAction run_simulation_trade_screen(Platform& platform,const std::file
             if(picker->error)open(11);else if(picker->path.empty())open(0);else load(std::filesystem::u8path(picker->path));
             picker.reset();keys=trigger=0;
         }
+        if(card_read && !--card_read){
+            // The original reads the other player's game file from memory card 2.
+            auto& card=options.memory_cards->slot(1);auto file=card.formatted()?card.find(MemoryCardSlots::game_file):std::nullopt;
+            std::vector<std::uint8_t> payload(file?file->size:0);
+            if(!card.formatted())open(10);
+            else if(!file || file->size<0x200+save_game_size)open(13);
+            else if(!card.read(file->name,0,payload))open(9);
+            else{selected=0;source.reset();
+                try{source.emplace(db,std::span<const std::uint8_t>(payload).subspan(0x200,save_game_size));open(source->offers().empty()?14:3);}
+                catch(const std::exception&){source.reset();open(12);audio.play(6);}}
+            keys=trigger=0;
+        }
         if(delay)--delay;
-        else if(!picker){
+        else if(!picker && !card_read){
             if(page==3){
                 int step=(keys&Down)?1:(keys&Up)?-1:0;
                 if(step){int next=int(selected)+step;if(next<0 || next>=int(source->offers().size()))audio.play(6);else{selected=unsigned(next);audio.play(0);}}
@@ -74,7 +89,8 @@ TradeScreenAction run_simulation_trade_screen(Platform& platform,const std::file
             }else if(trigger&(Cross|Circle)){
                 audio.play(5);
                 if(page==0){if(choice)return TradeScreenAction::Back;
-                    if(options.choose_save){auto path=options.choose_save();if(path)load(*path);else open(0);}
+                    if(options.memory_cards){open(2);card_read=30;}
+                    else if(options.choose_save){auto path=options.choose_save();if(path)load(*path);else open(0);}
                     else {picker=std::make_shared<PickResult>();static const SDL_DialogFileFilter filter{"Turismo PC save","sav"};
                         SDL_ShowOpenFileDialog(picked,new std::shared_ptr<PickResult>(picker),nullptr,&filter,1,nullptr,false);open(2);}
                 }else if(page==4){if(choice)open(3);else open(unsigned(source->buy(game,db,selected)));}
@@ -85,9 +101,9 @@ TradeScreenAction run_simulation_trade_screen(Platform& platform,const std::file
         gpu.reset();gpu.upload(0,0,640,480,background);unsigned clip=0xe4000000u|639|(479<<10);gpu.submit({&clip,1});
         // PC saves replace the original second memory card, while keeping the
         // original menu layout and confirmation flow.
-        if(page==0){fill(80,228,540,48,0);font.draw(0,108,234,"Choose another Turismo PC save file.");font.draw(0,108,257,"The source save will remain unchanged.");}
-        if(page==3){fill(80,132,445,25,0);font.draw(0,88,137,"Cars in the selected save:");}
-        if(page==4){fill(190,130,320,29,0);font.draw(0,214,137,"Selected save:");}
+        if(!options.memory_cards && page==0){fill(80,228,540,48,0);font.draw(0,108,234,"Choose another Turismo PC save file.");font.draw(0,108,257,"The source save will remain unchanged.");}
+        if(!options.memory_cards && page==3){fill(80,132,445,25,0);font.draw(0,88,137,"Cars in the selected save:");}
+        if(!options.memory_cards && page==4){fill(190,130,320,29,0);font.draw(0,214,137,"Selected save:");}
         if(page==3){
             auto [left,top,right,bottom]=list_box;if(bottom-top<30)throw std::runtime_error("Invalid trade list height");
             // Original scroll_list_draw keeps the pixel offset until the

@@ -5,6 +5,7 @@
 #include "player_engine_audio.hpp"
 #include "race_music.hpp"
 #include "music_shuffle.hpp"
+#include "options_screen.hpp"
 #include <algorithm>
 #include <cstring>
 namespace turismo {
@@ -27,11 +28,11 @@ RaceAction run_battle_race(Platform& platform,const std::filesystem::path& data,
         }return action;
     };
     BattleRace race(data,selections,options.laps,replay!=nullptr,options.camera_preset,options.camera_focal,options.chase_view,
-        replay?replay->handicap:options.handicap,replay?replay->tire_damage:options.tire_damage);
+        replay?replay->handicap:options.handicap,replay?replay->tire_damage:options.tire_damage,replay && replay->original_course);
     AudioMixer mixer;mixer.configure_reverb(4,0x1999,0x1999);
     Archive sound_bank(read_file(data/"SOUND.DAT"));
     std::array<PlayerEngineAudio,2> engines{{{mixer,sound_bank,race.specification(0)},{mixer,sound_bank,race.specification(1)}}};
-    RacePause pause;pause.update_two({platform.pad(0),platform.pad(1)},false);
+    RacePause pause;pause.set_options_menu(!replay);pause.update_two({platform.pad(0),platform.pad(1)},false);
     platform.clear_audio();struct Cleanup{Platform& platform;~Cleanup(){platform.clear_audio();platform.stop_rumble();}} cleanup{platform};
     RaceMusic music(data);unsigned music_revision=0;
     const int race_song=options.music_state.empty()?-1:static_cast<int>(next_race_song(options.music_state,replay!=nullptr,static_cast<std::uint32_t>(SDL_GetTicksNS())));
@@ -42,6 +43,12 @@ RaceAction run_battle_race(Platform& platform,const std::filesystem::path& data,
     std::array<SDL_JoystickID,2> controller_ids{platform.gamepad_id(0),platform.gamepad_id(1)};
     // Unlocked frame rate: the race keeps its 30 Hz tick (logic, audio and
     // input), frames in between are drawn interpolated (see race.cpp).
+    // PS1 path: the 320x240 VRAM frame; otherwise the split-screen output
+    // target (native resolution, widescreen, vertical split).
+    auto present=[&](PrimitiveRenderer& shown){
+        if(race.layout().target)platform.present_target(shown,race.layout().display_aspect);
+        else platform.present_display(shown,0,0,320,240);
+    };
     FixedTickClock clock(30);bool was_unlocked=false;unsigned frame=0;
     for(;;){
       const bool unlocked=frame_rate_mode()==FrameRateMode::Unlocked && !options.fast;
@@ -49,7 +56,8 @@ RaceAction run_battle_race(Platform& platform,const std::filesystem::path& data,
       const unsigned ticks=unlocked?clock.due():1;
       if(!ticks){
           if(!platform.poll())return leave(RaceAction::Closed);
-          platform.present_display(race.render_frame(&pause,frame,clock.alpha()),0,0,320,240);
+          race.set_output_size(platform.output_size().first,platform.output_size().second);
+          present(race.render_frame(&pause,frame,clock.alpha()));
           clock.wait_frame(frame_rate_limit());continue;
       }
       for(unsigned tick=0;tick<ticks;++tick){
@@ -66,6 +74,17 @@ RaceAction run_battle_race(Platform& platform,const std::filesystem::path& data,
         if(was_paused!=pause.active()){platform.clear_effects();platform.clear_music();music.set_paused(pause.active());
             if(pause.active())for(auto& engine:engines)engine.stop_cars();}
         for(auto id:sounds)engines[0].play_menu(id);
+        if(pause.opening_options()){
+            // Pause > Options (PC extension, as in single-player races): the
+            // Configuration 3 graphics page, driven by player 1's controls.
+            // Resolution, aspect, split direction and the rest apply to the
+            // next frame (render_frame rebuilds the split layout each frame);
+            // the race stays paused underneath.
+            OptionsScreenOptions graphics;graphics.fast=options.fast;
+            if(run_graphics_options_screen(platform,data,graphics)==OptionsAction::Closed)return leave(RaceAction::Closed);
+            for(unsigned i=0;i<2;++i)previous[i]=platform.pad(i).buttons;
+            deadline=SDL_GetTicksNS();clock.reset();
+        }
         if(pause.exiting())return leave(RaceAction::Back);
         if(!was_paused && !pause.active()){
             if(replay){for(unsigned i=0;i<2;++i)if(!playback[i]->play(recorded[i]))return leave(RaceAction::Back);}
@@ -106,8 +125,9 @@ RaceAction run_battle_race(Platform& platform,const std::filesystem::path& data,
         if(options.observe_music)options.observe_music(frame,music_pcm);
         if(options.observe_audio)options.observe_audio(frame,pcm);
       }
-      auto& shown=race.render_frame(&pause,frame,unlocked?clock.alpha():1.0);platform.present_display(shown,0,0,320,240);
-      if(options.observe)options.observe(frame,race,shown.read_display(0,0,320,240),pause.active());
+      race.set_output_size(platform.output_size().first,platform.output_size().second);
+      auto& shown=race.render_frame(&pause,frame,unlocked?clock.alpha():1.0);present(shown);
+      if(options.observe)options.observe(frame,race,race.layout().target?shown.read_target():shown.read_display(0,0,320,240),pause.active());
       if(options.max_frames && frame>=options.max_frames)return leave(RaceAction::FrameLimit);
       if(unlocked)clock.wait_frame(frame_rate_limit());
       else if(!options.fast){deadline+=1000000000ull/30;auto now=SDL_GetTicksNS();if(deadline>now)SDL_DelayNS(deadline-now);else deadline=now;}

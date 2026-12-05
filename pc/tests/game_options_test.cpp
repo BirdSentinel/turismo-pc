@@ -51,6 +51,17 @@ int main(){try{
         check(reloaded.controllers.profile(0)[26+3]==12 && reloaded.view_focal()==remapped.view_focal(),"Remap/options lost across restart");
         turismo::PadState pad;pad.analog_steering=true;pad.buttons=Triangle;
         check(reloaded.controllers.map(0,pad).buttons&4,"Remapped accelerator not applied to race input");
+        // Analog triggers: R2 accelerator / L2 brake become proportional pedals.
+        GameOptions triggers(fresh);check(triggers.controllers.edit(0,true,3,9) && triggers.controllers.edit(0,true,4,8),"Trigger pedal remap");
+        turismo::PadState trigger_pad;trigger_pad.analog_steering=true;trigger_pad.triggers=std::array<std::uint8_t,2>{0,128};
+        auto half=triggers.controllers.map(0,trigger_pad);
+        check((half.analog&6)==6 && half.throttle==8 && half.brake==0,"Half R2 must give a half analog throttle");
+        trigger_pad.triggers=std::array<std::uint8_t,2>{255,0};auto braking=triggers.controllers.map(0,trigger_pad);
+        check(braking.brake==15 && braking.throttle==0,"Full L2 brake");
+        trigger_pad.triggers=std::array<std::uint8_t,2>{0,0};trigger_pad.buttons=R2;
+        check(triggers.controllers.map(0,trigger_pad).throttle==15,"Digital R2 (keyboard) must stay a full throttle");
+        trigger_pad.buttons=0;trigger_pad.triggers.reset();
+        check(!(triggers.controllers.map(0,trigger_pad).analog&2),"Pads without analog triggers keep the digital pedal");
         std::ofstream(file,std::ios::binary|std::ios::trunc)<<"bad";auto untouched=later;bool thrown=false;
         try{load_options_file(file,later);}catch(const std::runtime_error&){thrown=true;}
         check(thrown && later==untouched,"Malformed options file accepted or changed state");

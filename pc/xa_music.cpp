@@ -1,10 +1,11 @@
 #include "xa_music.hpp"
+#include "formats.hpp"
 #include <algorithm>
 #include <stdexcept>
 
 namespace turismo {
 XaMusicReader::XaMusicReader(const std::filesystem::path& path,std::span<const SystemData::MusicTrack> tracks)
-    :file_(path,std::ios::binary),tracks_(tracks.begin(),tracks.end()){
+    :file_(resolve_data_path(path),std::ios::binary),tracks_(tracks.begin(),tracks.end()){
     if(!file_)throw std::runtime_error("Cannot open XA music source: "+path.string());
     if(tracks_.empty())throw std::invalid_argument("Empty music directory");
     std::uint64_t end=0;

@@ -13,6 +13,7 @@
 #include "simulation_shop.hpp"
 #include "simulation_courses.hpp"
 #include "simulation_trade_screen.hpp"
+#include "memory_card_simulation.hpp"
 #include "simulation_music.hpp"
 #include <optional>
 #include <cstdio>
@@ -178,6 +179,18 @@ SimulationScreenAction run_simulation_screen(Platform& platform,const std::files
     };
     nav.point(320,154); // Original US init_input pointer position.
     open(options.initial_page);
+    // Original GTMENU SAVE/LOAD pages (save_load_state_machine.c) over the cards.
+    std::optional<SimulationSaveLoad> save_load;
+    if(options.memory_cards && options.game){
+        SimulationSaveLoadHooks hooks;
+        hooks.open_page=[&](std::string_view page){open(page);};
+        hooks.play_sound=[&](int id){audio.play(id);};
+        hooks.text_width=[&](const char* text){return font.width(0,text);};
+        hooks.draw_text=[&](int x,int y,const char* text,unsigned color){font.draw(0,x,y,text,color);};
+        hooks.loaded=options.game_loaded;
+        hooks.checking_text=notice_text(116); // g_gtmenu_us_loc_mc_checking_str
+        save_load.emplace(*options.memory_cards,options.game->save_data(),renderer,std::move(hooks));
+    }
     auto buttons_now=[&]{auto p=platform.pad();auto b=p.buttons;if(p.left_x<64)b|=Left;if(p.left_x>192)b|=Right;if(p.left_y<64)b|=Up;if(p.left_y>192)b|=Down;return b;};
     auto previous=buttons_now();std::array<unsigned,16> repeat{};auto deadline=SDL_GetTicksNS();int shade=127,pulse=1;
     int pulse_level=100,pulse_direction=-1;unsigned badge_blink=0; // US pulse_box default state, event badge timer
@@ -187,7 +200,9 @@ SimulationScreenAction run_simulation_screen(Platform& platform,const std::files
         for(unsigned i=0;i<16;++i){if(!(buttons&(1u<<i)))repeat[i]=0;else if(++repeat[i]==15)keys|=1u<<i;else if(repeat[i]==20){repeat[i]=15;keys|=1u<<i;}}
         nav.tick();std::string target;
         bool list_input=garage && garage->active();
-        if(list_input){
+        bool card_pages=save_load && save_load->active();
+        if(card_pages)save_load->press(trigger);
+        else if(list_input){
             auto event=garage->input(keys);if(event.sound>=0)audio.play(event.sound);
             if(event.action==SimulationListAction::Back)target=page.back;
             if(event.action==SimulationListAction::Confirm){
@@ -347,8 +362,9 @@ SimulationScreenAction run_simulation_screen(Platform& platform,const std::files
                     music.page(event->return_page,true);open(event->return_page);previous=buttons_now();repeat.fill(0);deadline=SDL_GetTicksNS();audio.play(5);
                 }else audio.play(6);
             }
+            else if((target=="SAVE" || target=="LOAD") && save_load){save_load->enter(target=="SAVE");audio.play(5);}
             else if(lower(target)=="trade.htm" && options.game){
-                auto trade=options.trade;trade.fast=options.fast;trade.music=&music.player();trade.audio=&audio;
+                auto trade=options.trade;trade.fast=options.fast;if(!trade.memory_cards)trade.memory_cards=options.memory_cards;trade.music=&music.player();trade.audio=&audio;
                 if(!trade.max_frames)trade.max_frames=options.max_frames;
                 auto result=run_simulation_trade_screen(platform,data,*options.game,trade);
                 if(result==TradeScreenAction::Closed)return SimulationScreenAction::Closed;
@@ -362,7 +378,7 @@ SimulationScreenAction run_simulation_screen(Platform& platform,const std::files
                 if(resources.has_image(next.background)){if(on_detail()){inspected_offer.reset();inspected_car.reset();}open(target);audio.play(5);}else audio.play(6);
             }
             else if(!target.empty())audio.play(6); // Special commands require their native handlers.
-        }else if(!list_input && ((trigger&(Cross|Circle)) || (!purchase_dialog && name!="change.htm" && (trigger&(Triangle|Square)))))audio.play(6);
+        }else if(!card_pages && !list_input && ((trigger&(Cross|Circle)) || (!purchase_dialog && name!="change.htm" && (trigger&(Triangle|Square)))))audio.play(6);
         renderer.upload(0,0,640,480,background);
         if(name=="wash.htm" && options.game){
             auto frame_spin=wash_spin;
@@ -445,7 +461,8 @@ SimulationScreenAction run_simulation_screen(Platform& platform,const std::files
             }
             if(!count){
                 if(notices.size()<1282 || std::string_view(reinterpret_cast<const char*>(notices.data()+1277),5)!=std::string_view("None\0",5))throw std::invalid_argument("Unexpected US empty list label");
-                font.draw(1,box.x+(box.w-font.width(0,"None"))/2,box.y+box.h/2-20,"None");
+                // scroll_list_draw: g_gtmenu_us_loc_nothing_label, measured and drawn with face 1.
+                auto nothing=notice_text(1277);font.draw(1,box.x+(box.w-font.width(1,nothing))/2,box.y+box.h/2-20,nothing);
             }
             top=0xe3000000;renderer.submit({&top,1});renderer.submit({&clip,1});
             fill(box.x,box.y,box.w,2,0x8080);fill(box.x,box.y,2,box.h,0x8080);
@@ -454,8 +471,9 @@ SimulationScreenAction run_simulation_screen(Platform& platform,const std::files
         }
         if(options.game && !purchase_dialog && !part_dialog && sale_origin.empty() && event_notice_origin.empty() && !info_active && !simulation_page_hides_status(name)){
             font.amount(0,310,416,options.game->credits());
-            auto day=std::to_string(options.game->day());if(day.size()<4)day.insert(0,4-day.size(),' ');
-            font.draw(0,24,416,"Day "+day);
+            // draw_game_day_us: g_gtmenu_us_loc_day_fmt ("Day %4d", validated above).
+            char day[48];std::snprintf(day,sizeof(day),notice_text(144).c_str(),int(options.game->day()));
+            font.draw(0,24,416,day);
             if(options.game->current_car()>=0)font.draw(0,400,416,database.model_name(options.game->car(options.game->current_car())));
         }
         // page_widgets_draw tail: page pulse/HiFi boxes, license results, class
@@ -515,7 +533,8 @@ SimulationScreenAction run_simulation_screen(Platform& platform,const std::files
         const std::uint32_t cursor[]={0xe100025f,0x66000080u|(unsigned(shade)<<8),
             std::uint32_t(std::uint16_t(nav.x()))|(std::uint32_t(std::uint16_t(nav.y()))<<16),
             96u|(128u<<8)|((40u|(480u<<6))<<16),32u|(32u<<16)};
-        if(!garage || !garage->active()){renderer.submit(std::span(cursor).first(1));renderer.submit(std::span(cursor).subspan(1));shade+=pulse*40;if(shade>=256){shade=255;pulse=-1;}if(shade<0){shade=0;pulse=1;}}
+        if(save_load)save_load->draw();
+        if((!garage || !garage->active()) && !(save_load && save_load->active())){renderer.submit(std::span(cursor).first(1));renderer.submit(std::span(cursor).subspan(1));shade+=pulse*40;if(shade>=256){shade=255;pulse=-1;}if(shade<0){shade=0;pulse=1;}}
         platform.present_display(renderer,0,0,640,480);Image image;auto shown=[&]()->const Image&{if(image.pixels.empty())image=renderer.read_display(0,0,640,480);return image;};
         auto pcm=audio.frame();if(platform.queued_audio_frames()>4410)platform.clear_effects();platform.queue_audio(pcm);
         if(options.observe_audio)options.observe_audio(frame,pcm);

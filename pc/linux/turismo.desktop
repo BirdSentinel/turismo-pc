@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Turismo
+Comment=Native PC port of the Gran Turismo (1997) decompilation
+Exec=sh -c 'exec "$(dirname "%k")/turismo"'
+Icon=turismo
+Terminal=false
+Categories=Game;

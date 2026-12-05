@@ -40,6 +40,17 @@ PlayerPad ControllerProfiles::map(unsigned player,const PadState& input)const{
     PlayerPad result{};result.connected=1;result.raw.held=input.buttons;
     static_assert(offsetof(PlayerPad,buttons)==0x50 && offsetof(PlayerPad,raw)+offsetof(::PadState,held)==6);
     map_player_pad_inputs(&result,packet,bindings,steering,analog?p.data()+35:pedal,analog?p.data()+37:pedal,analog);
+    // PC extension: accelerator/brake bound to L2 or R2 on a pad with analog
+    // triggers become proportional, using the original 0..15 analog pedal
+    // levels (analog bits 1/2), so replays record them like a stick pedal.
+    // A held digital L2/R2 (keyboard) still counts as fully pressed.
+    if(input.triggers)for(unsigned pedal_slot=0;pedal_slot<2;++pedal_slot){
+        auto code=bindings[3+pedal_slot];if(code!=8 && code!=9)continue;
+        unsigned level=((*input.triggers)[code-8]*15+127)/255;
+        if(!level && (input.buttons&(1u<<code)))level=15;
+        if(pedal_slot==0)result.throttle=static_cast<unsigned char>(level);else result.brake=static_cast<unsigned char>(level);
+        result.analog|=pedal_slot==0?2:4;
+    }
     return result;
 }
 bool ControllerProfiles::edit_negcon(unsigned player,unsigned row,int key){

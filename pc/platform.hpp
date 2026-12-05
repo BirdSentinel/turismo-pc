@@ -22,11 +22,14 @@ struct PadState {
     std::uint8_t right_x{128}, right_y{128}, left_x{128}, left_y{128};
     bool analog_steering=false;
     std::optional<std::array<std::uint8_t,4>> negcon_axes;
+    // PC extension: pressure of a gamepad's analog L2/R2 triggers, 0 released
+    // to 255 fully pressed. Empty for keyboard-only and digital devices.
+    std::optional<std::array<std::uint8_t,2>> triggers; // [0] L2, [1] R2
 };
 inline constexpr int minimum_window_width = 640, minimum_window_height = 480;
 class Platform {
 public:
-    explicit Platform(const char* title = "Turismo - native platform test (not a playable port)");
+    explicit Platform(const char* title = "Gran Turismo");
     ~Platform();
     Platform(const Platform&) = delete;
     Platform& operator=(const Platform&) = delete;
@@ -75,14 +78,12 @@ private:
     void release();
     SDL_FRect display_rect() const;
     void redraw();
-    void create_window(bool vulkan);
+    void create_window(bool vulkan, bool fullscreen = false);
     void destroy_window() noexcept;
     void switch_renderer();
     void present_source(const PresentSource&, double display_aspect);
     std::pair<int,int> window_pixels() const;
 public:
-    // Re-applies the window title with the current graphics settings.
-    void update_title();
     // Graphics settings (Options > Configuration 3, also reachable from the
     // race pause menu). Each applies live and is saved to graphics.cfg.
     // set_renderer falls back to software when Vulkan is unavailable, so
@@ -91,7 +92,7 @@ public:
     void set_renderer(RendererKind);
     void set_vsync(bool);
     void set_fullscreen(bool); // off = resizable window
-    // Saves graphics.cfg and refreshes the title after a geometry,
+    // Saves graphics.cfg after a geometry,
     // resolution, aspect or frame-rate change (those apply on the next frame).
     void graphics_settings_changed();
 private:

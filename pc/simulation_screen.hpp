@@ -9,6 +9,7 @@
 namespace turismo {
 class SimulationState;
 class SimulationList;
+class MemoryCardSlots;
 enum class SimulationScreenAction {Title,Closed,FrameLimit};
 struct SimulationScreenOptions {
     std::string initial_page="map.htm";
@@ -34,6 +35,10 @@ struct SimulationScreenOptions {
     std::function<void(unsigned,std::span<const std::int16_t>)> observe_audio;
     // An event's ending can request the front end after its callback returns.
     std::function<bool()> event_returns_to_title;
+    // The original SAVE/LOAD pages over the virtual memory cards; loaded
+    // receives a checked game record read from a card.
+    MemoryCardSlots* memory_cards=nullptr;
+    std::function<void(std::span<const std::uint8_t>)> game_loaded;
 };
 SimulationScreenAction run_simulation_screen(Platform&,const std::filesystem::path&,const SimulationScreenOptions& = {});
 }

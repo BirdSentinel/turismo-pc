@@ -462,7 +462,9 @@ void award_race_credits(int is_final)
     reference = reference.replace('__builtin_alloca', '_alloca')
     if '__asm__' in reference:
         raise ValueError('Unrecognized assembly in original VLC reference')
-    write_changed(out / 'reference_vlc.c', '#include <malloc.h>\nint native_vlc_clz(unsigned int);\n' + reference)
+    # MSVC spells alloca _alloca (<malloc.h>); glibc has alloca (<alloca.h>).
+    portable_alloca = '#ifdef _MSC_VER\n#include <malloc.h>\n#else\n#include <alloca.h>\n#define _alloca alloca\n#endif\n'
+    write_changed(out / 'reference_vlc.c', portable_alloca + 'int native_vlc_clz(unsigned int);\n' + reference)
     title = (ROOT / 'src/GTOS/title_screen_update.c').read_text()
     marker = '\n#if defined(VERSION_US) || defined(VERSION_EU)\nasm('
     code, aliases = title.split(marker, 1)
@@ -845,6 +847,48 @@ int option_clamp_value(int,int,int),option_view_volume_index(int);
                  'car_name_by_index','font_set_face','font_set_tint','font_string_width','font_print_string','crt_sprintf_gtos_alias']:
         code=re.sub(r'\b'+name+r'\b','native_champ_table_'+name,code)
     write_changed(out/'championship_table_draw.c',code)
+    # championship_result_draw (US): standings page, result banner, REPLAY/NEXT
+    # boxes and footer bar, drawn over the live race by championship_draw.
+    # Fonts and the standings rows reuse the championship_table adapter; the
+    # call sites below go through adapter wrappers that only add the PC
+    # widescreen anchor of each group (championship_table.cpp).
+    result_units={
+        'championship_result_draw':{'draw_championship_standings':'native_champ_result_standings_anchored',
+            'draw_race_standings':'native_champ_result_race_standings_anchored'},
+        'result_banner':{'draw_caption':'native_champ_result_banner_caption','draw_rect_poly':'native_champ_result_banner_rect'},
+        'two_choice_boxes':{'draw_choice_box':'native_champ_result_choice_box_anchored',
+            'k_gtmain_footer_choice_left_rect':'native_champ_finish_k_gtmain_footer_choice_left_rect',
+            'k_gtmain_footer_choice_right_rect':'native_champ_finish_k_gtmain_footer_choice_right_rect'},
+        'choice_box':{'draw_rect_poly':'add_rect_f4','draw_rect_outline':'add_rect_outline'},
+        'choice_box_blink':{},
+        'caption':{},
+        # Page 0 (race standings) and the Arcade results page (arcade_draw
+        # finish phases 8/9: standings, banner, footer bar). arcade_draw's
+        # in-race HUD branch is RaceHud; the adapter only calls it for 8/9.
+        'race_standings_draw':{'car_name_by_index':'native_champ_table_car_name_by_index',
+            'crt_sprintf_gtos_alias':'native_champ_table_crt_sprintf_gtos_alias'},
+        'format_race_time':{'crt_sprintf_gtos_alias':'native_champ_table_crt_sprintf_gtos_alias'},
+        'arcade_draw':{'draw_race_standings':'native_champ_result_race_standings_anchored',
+            **{name:'native_arcade_result_'+name for name in ['arcade_draw','g_gtmain_ot_cur_prio2_hud','g_gtmain_finish_phase',
+                'g_gtmain_finish_phase_timer','g_gtmain_active_stage_phase','draw_lap_time_banner','draw_race_times',
+                'draw_race_hud','draw_championship_start_caption']}},
+    }
+    result_names=['championship_result_draw','draw_race_standings','draw_result_banner','draw_two_choice_boxes',
+        'draw_choice_footer_bar','draw_choice_box','choice_box_blink_color','draw_caption','g_gtmain_finish_phase_timer',
+        'g_gtmain_loc_string_block','g_gtmain_footer_choice_index','g_gtmain_footer_choice_blink',
+        'k_gtmain_result_banner_top_rect','k_gtmain_result_banner_sub_rect','g_gtmain_race_caption_labels',
+        'g_gtmain_race_caption_text_base','g_gtmain_champ_place_points','g_gtmain_race_order_list_head',
+        'g_gtmain_champ_standings_head','g_gtmain_eu_hud_locale_text_bank','font_set_spacing_us','font_draw_mono_string',
+        'format_race_time','crt_strcpy']
+    for unit,redirects in result_units.items():
+        code=(ROOT/f'src/GTMAIN/{unit}.c').read_text()
+        code=code.replace('extern char g_gtmain_loc_string_block[];','extern char *g_gtmain_loc_string_block;')
+        code=code.replace('extern char g_gtmain_eu_hud_locale_text_bank[];','extern char *g_gtmain_eu_hud_locale_text_bank;')
+        for old,new in redirects.items():code=re.sub(r'(?<!native_arcade_result_)\b'+old+r'\b',new,code)
+        for name in ['font_set_face','font_set_tint','font_string_width','font_print_string']:
+            code=re.sub(r'\b'+name+r'\b','native_champ_table_'+name,code)
+        for name in result_names:code=re.sub(r'(?<!native_champ_result_)\b'+name+r'\b','native_champ_result_'+name,code)
+        write_changed(out/f'champ_result_{unit}.c',code)
     finish_names=['g_gtmain_finish_phase_timer','g_gtmain_finish_phase','g_gtmain_session_exit_code',
         'g_gtmain_mirror_render_enable','replay_mode','frame_rate','finish_input_recording','snapshot_race_standings',
         'sort_championship_standings','choice_box_update_input','choice_box_confirm_pressed','championship_finish_update',
@@ -1254,6 +1298,7 @@ int option_clamp_value(int,int,int),option_view_volume_index(int);
 
 
 if __name__ == '__main__':
+    (ROOT/'pc/generated/native').mkdir(parents=True, exist_ok=True)
     wheel_queries=(ROOT/'src/GTMAIN/build_wheel_surface_queries.c').read_text()
     wheel_queries='extern unsigned char reference_wheel_query_storage[];\n'+wheel_queries
     wheel_queries=wheel_queries.replace('build_wheel_surface_queries(', 'reference_build_wheel_surface_queries(')
@@ -1454,3 +1499,6 @@ if __name__ == '__main__':
             source=source.replace('&g_gtmain_ai_rubberband_mode','(g_gtmain_boost_and_tire_tune_bytes+2)')
         source=source.replace(' << 4',' * 16').replace(' << 12',' * 4096')
         write_changed(out/f'gtmain_{unit}.c',source)
+    import prepare_memory_card
+    prepare_memory_card.generate(ROOT,out,write_changed)
+    prepare_memory_card.generate_simulation(ROOT,out,write_changed)

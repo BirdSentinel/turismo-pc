@@ -5,9 +5,20 @@
 #include <fstream>
 #include <iostream>
 #include <cstring>
+#ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
+#else
+#include <unistd.h>
+#endif
+namespace { unsigned long current_process_id(){
+#ifdef _WIN32
+    return GetCurrentProcessId();
+#else
+    return static_cast<unsigned long>(getpid());
+#endif
+} }
 extern "C" {
 char g_gtos_save_game_ram[turismo::save_game_size]{};
 int game_data_unpack(int);
@@ -35,7 +46,7 @@ int main(int argc,char** argv){try{
     check(std::equal(save.begin(),save.end(),restored.begin()+64),"Payload restore mismatch");
     check(std::equal(restored.begin(),restored.begin()+64,before.begin()) &&
           std::equal(restored.begin()+64+save_game_size,restored.end(),before.begin()+64+save_game_size),"Load changed runtime state outside saved region");
-    auto directory=std::filesystem::path(argv[1])/("save-"+std::to_string(GetCurrentProcessId()));
+    auto directory=std::filesystem::path(argv[1])/("save-"+std::to_string(current_process_id()));
     auto path=directory/"us-game.sav";
     check(!load_game_save(path,restored),"Missing save did not return false");
     write_game_save(path,state);restored.fill(0);check(load_game_save(path,restored),"Disk save not found");
@@ -48,10 +59,14 @@ int main(int argc,char** argv){try{
     write_game_save(path,state);restored.fill(0);load_game_save(path,restored);
     check(std::equal(state.begin()+25148,state.begin()+27480,restored.begin()+25148),"Saved Arcade progress lost");
     auto committed=pack_game_save(restored);before=restored;
+    bool rejected=false;
+#ifdef _WIN32
+    // Windows share locks block a replacement; POSIX rename never does.
     HANDLE lock=CreateFileW(path.c_str(),GENERIC_READ,FILE_SHARE_READ,nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);
     check(lock!=INVALID_HANDLE_VALUE,"Cannot lock save fixture");
-    bool rejected=false;try{state[100]^=1;write_game_save(path,state);}catch(const std::exception&){rejected=true;}
+    try{state[100]^=1;write_game_save(path,state);}catch(const std::exception&){rejected=true;}
     CloseHandle(lock);check(rejected,"Locked save replacement unexpectedly succeeded");
+#endif
     load_game_save(path,restored);check(pack_game_save(restored)==committed,"Failed replacement damaged previous save");
     for(unsigned offset:{0u,25084u,save_game_size-5,save_game_size-1}){
         auto broken=committed;broken[offset]^=0x80;raw_write(path,broken);

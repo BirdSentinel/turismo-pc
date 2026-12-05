@@ -170,32 +170,14 @@ void RaceHud::draw_license(const CarSlot& slot,const RaceTiming& timing,const Li
     draw_centered(2,0xd1,message(0x1cb));
     draw_centered(3,0x60,message(outcome==1?0x315:0x306));
 }
-void RaceHud::draw_finish(const RaceFinish& finish,std::span<const CarSlot> cars,const SystemData& system){
-    auto message=[&](unsigned at){auto start=messages_.begin()+std::min<std::size_t>(at,messages_.size());
-        return std::string(start,std::find(start,messages_.end(),0));};
-    auto caption=[&](unsigned at,int y){auto text=message(at);font_.draw(3,(320-font_.width(3,text))/2,y,text);};
+void RaceHud::draw_finish(const RaceFinish& finish){
+    // arcade_draw / time_attack_draw finish phases 6/7: caption 1 (Finish) at
+    // y 0x44. The phase 8/9 results page is the generated arcade_draw path
+    // (draw_race_result_page in championship_table.cpp).
+    if(finish.results_visible())throw std::logic_error("Results page belongs to draw_race_result_page");
+    auto text=message(0x09b);
     place(ScreenAnchor::Center,VerticalAnchor::Middle);
-    if(!finish.results_visible()){caption(0x09b,68);return;}
-    place(ScreenAnchor::Stretch,VerticalAnchor::Top);
-    const std::uint32_t band[]={0x60000070,0,320|(25<<16)};renderer_.submit(band);
-    const std::uint32_t edge[]={0x60000000,24<<16,320|(25<<16)};renderer_.submit(edge);
-    place(ScreenAnchor::Center,VerticalAnchor::Top);
-    caption(0x205,12);
-    place(ScreenAnchor::Center,VerticalAnchor::Middle);
-    auto order=finish.order();if(order.empty())return;
-    auto leader=cars[order[0]].finish_time;
-    for(unsigned place=0;place<std::min<unsigned>(finish.rows(),order.size());++place){
-        const auto& car=cars[order[place]];int y=68+place*18;unsigned tint=car.driver==1?0x808000:0x808080;
-        font_.draw_mono(2,16,y,std::to_string(place+1),tint,10);
-        font_.draw(2,32,y,system.car_names.at(car.car_index),tint);
-        if(place && car.finish_time==0xffffffffu){auto text=message(0x20f);font_.draw(2,304-font_.width(2,text),y,text,tint);}
-        else {std::string text;
-            if(!place)text=race_time_text(leader);
-            else {unsigned gap=std::min(car.finish_time-leader,99999999u);char buffer[32];std::snprintf(buffer,sizeof(buffer),"%+5d'%03u\"",int(gap/1000),gap%1000);text=buffer;}
-            font_.draw_mono(2,204,y,text,tint,10);
-        }
-    }
-    // No original draw prompts during finish phase 9 (championship_finish.c).
+    font_.draw(3,(320-font_.width(3,text))/2,68,text);
 }
 bool RaceHud::draw_status(const CarPhys& car,int y,int finish_phase){
     // Original US race_status_banner and centered track-banner locale labels.
@@ -222,13 +204,19 @@ void RaceHud::draw_tires(const CarPhys& car,int x,int y){
 }
 void RaceHud::draw_split(const CarSlot& slot,const RaceTiming& timing,unsigned limit,unsigned player,int finish_phase){
     // US split_hud places each player's instruments in a 320x120 viewport.
+    // PC output target: each element keeps its offset from its own edge of
+    // the player's viewport (meter right/bottom, lap and position left/top,
+    // tires left/bottom, captions centred); no-op on the PS1 frame.
     int y=player?16:4;
+    place(ScreenAnchor::Right,VerticalAnchor::Bottom);
     if(meter_max_)draw_meter(slot.phys,238,player?42:30);
+    place(ScreenAnchor::Left,VerticalAnchor::Top);
     const std::uint32_t box[]={0x60000000,64u|(unsigned(y)<<16),35|(25<<16)};renderer_.submit(box);
     int rank=std::clamp<int>(slot.phys.rank,1,2);
     font_.draw(3,67,y,std::to_string(rank),0x4080);font_.draw(2,80,y+7,rank==1?"st":"nd",0x4080);
     unsigned total=limit?limit:std::max<int>(slot.phys.lap,1),lap=std::clamp<int>(slot.phys.lap,1,total);
     font_.draw(1,16,y,message(0x11e),0x4080);font_.draw(2,16,y+9,std::to_string(std::min(lap,99u))+"/"+std::to_string(std::min(total,99u)),0x4080);
+    place(ScreenAnchor::Center,VerticalAnchor::Middle);
     if(slot.phys.finished){auto start=messages_.begin()+0x9b;std::string text(start,std::find(start,messages_.end(),0));
         font_.draw(3,(320-font_.width(3,text))/2,48,text);
     }else if(timing.countdown_frames() && timing.countdown_seconds()<4){
@@ -236,6 +224,7 @@ void RaceHud::draw_split(const CarSlot& slot,const RaceTiming& timing,unsigned l
         font_.draw(3,(320-font_.width(3,text))/2,48,text,(blink_++&1)?0x8080:0x80);
     }
     draw_status(slot.phys,player?20:8,finish_phase);
+    place(ScreenAnchor::Left,VerticalAnchor::Bottom);
     draw_tires(slot.phys,16,player?84:72);
 }
 void RaceHud::draw_speed_test(const CarSlot& slot,const RaceTiming& timing,unsigned kind,unsigned maximum,unsigned best,int phase,int rate){

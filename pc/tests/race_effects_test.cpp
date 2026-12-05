@@ -1,3 +1,4 @@
+#include <algorithm>
 #include "race_effects.hpp"
 #include <iostream>
 #include <stdexcept>

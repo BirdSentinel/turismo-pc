@@ -9,7 +9,12 @@ enum class ArcadeAction { Back, Closed, FrameLimit, MachineSelect, CourseSelect,
 struct ArcadeRaceSelection {
     int mode=0,difficulty=0,maker=0,model=0,color=0,handling=0,gear=0,course=0;
 };
+class MemoryCardSlots;
 struct ArcadeOptions {
+    // The virtual cards and the game state the original memory-card screen
+    // saves from and loads into; without them the screen hands off as before.
+    MemoryCardSlots* memory_cards=nullptr;
+    std::span<std::uint8_t> state;
     MenuAudio* audio=nullptr;
     bool fast=false;
     unsigned max_frames=0,language=0;

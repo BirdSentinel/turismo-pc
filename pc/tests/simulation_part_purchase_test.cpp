@@ -16,7 +16,11 @@ int buy_part();void put_on_part(void*);
 void* garage_get_car(int){return reference.data();}int garage_get_current_car(){return 0;}
 int get_racing_mod_color_us(){return 1;}
 int get_player_credits_us(){return money;}void set_player_credits_us(int value){money=value;}
+#ifdef _MSC_VER
 long long __divdi3(long long a,long long b){return a/b;}
+#endif
+// GCC/Clang on i686: libgcc's __divdi3 is the same routine, and a local
+// definition would recurse because `a/b` itself compiles to __divdi3.
 int car_part_slot_ptr(int owned,int type){return owned+inventory_offsets[type-15];}
 void* car_db_get_table(int type){if(type!=25)throw std::runtime_error("Unexpected reference table");return weight_table.data();}
 void* crt_memcpy(void* p,const void* source,unsigned n){return std::memcpy(p,source,n);}

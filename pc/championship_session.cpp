@@ -55,6 +55,9 @@ RaceAction run_championship_session(Platform& platform,const std::filesystem::pa
             const auto before_race=car;
             race.garage_dirt_updated=[&](unsigned dirt){car[90]=std::uint8_t(dirt);car[91]=std::uint8_t(dirt>>8);if(options.race.garage_dirt_updated)options.race.garage_dirt_updated(dirt);};
             auto request=resolve_championship_race(system,db,car,*race.championship);
+            // Multi-round finals continue with the original standings pages
+            // (championship_draw phases 11..13) inside the race.
+            if(final && progress.definition().rounds.size()>1)race.championship_points=progress.points();
             {   // load_gt_event_records: event best lap, then the qualifying/final total.
                 auto best=game.championship_records().event(series,race.championship->round);
                 race.record_lap_ms=best[0].time;race.record_total_ms=best[final?2:1].time;
@@ -64,14 +67,12 @@ RaceAction run_championship_session(Platform& platform,const std::filesystem::pa
             if(action==RaceAction::SkipQualifying && !final){progress.skip_qualifying();break;}
             if(action!=RaceAction::Back)return action;
             if(!completed){progress.exit();return RaceAction::Back;}
-            if(final && progress.definition().rounds.size()>1){
-                auto entries=pit_entries(system,db,car,progress,seed);std::array<unsigned,6> cars{},order{};
-                for(unsigned i=0;i<6;++i){cars[i]=entries[i].entrant.car_id;order[i]=static_cast<unsigned char>(completed->finish_order[i]);}
-                ChampionshipTable table(system,cars,progress.points(),order);
-                switch(run_championship_points_screen(platform,data,table,options.points)){
-                case ChampionshipPointsAction::Closed:return RaceAction::Closed;
-                case ChampionshipPointsAction::FrameLimit:return RaceAction::FrameLimit;
-                case ChampionshipPointsAction::Next:break;}
+            if(completed->replay && recording){
+                // Footer REPLAY: play the final back, then continue as NEXT.
+                auto playback=options.playback;playback.replay=&*recording;
+                playback.controllers=options.race.controllers;playback.camera_preset=options.race.camera_preset;playback.chase_view=options.race.chase_view;playback.camera_focal=options.race.camera_focal;playback.show_map=options.race.show_map;
+                auto replayed=run_race(platform,data,recording->request,playback);
+                if(replayed==RaceAction::Closed || replayed==RaceAction::FrameLimit)return replayed;
             }
             if(final)progress.finish_final(*completed);else progress.finish_qualifying(*completed);
             auto records=game.championship_records();

@@ -19,6 +19,7 @@ std::atomic<bool> vsync{true};
 std::atomic<bool> fullscreen{true};
 std::atomic<int> fps_limit{0};
 std::atomic<int> draw_distance{0};
+std::atomic<SplitMode> split{SplitMode::Horizontal};
 std::filesystem::path settings_path;
 constexpr int minimum_lines=240,maximum_lines=4320;
 std::string trim(std::string text){
@@ -151,6 +152,65 @@ RaceFrameLayout race_frame_layout(int window_width,int window_height) noexcept {
     layout.width=std::clamp(layout.width,320,16384);
     layout.height=std::clamp(layout.height,240,16384);    return layout;
 }
+SplitMode split_mode() noexcept {return split.load(std::memory_order_relaxed);}
+void set_split_mode(SplitMode value) noexcept {split.store(value,std::memory_order_relaxed);}
+SplitMode toggle_split_mode() noexcept {
+    auto next=split_mode()==SplitMode::Horizontal?SplitMode::Vertical:SplitMode::Horizontal;
+    set_split_mode(next);return next;
+}
+const char* split_mode_name(SplitMode value) noexcept {return value==SplitMode::Vertical?"vertical":"horizontal";}
+bool parse_split_mode(std::string_view text,SplitMode& out) noexcept {
+    auto value=lower(trim(std::string(text)));
+    if(value=="horizontal" || value=="top-bottom" || value=="original"){out=SplitMode::Horizontal;return true;}
+    if(value=="vertical" || value=="side-by-side" || value=="left-right"){out=SplitMode::Vertical;return true;}
+    return false;
+}
+SplitFrameLayout split_frame_layout(int window_width,int window_height) noexcept {
+    SplitFrameLayout layout;
+    window_width=std::max(window_width,1);window_height=std::max(window_height,1);
+    const bool wide=aspect_mode()==AspectMode::Wide;
+    const bool vertical=split_mode()==SplitMode::Vertical;
+    const int lines=race_resolution();
+    layout.vertical=vertical;
+    // Whole picture: the window's shape (wide) or 4:3. Each viewport is half
+    // of it; its logical frame grows from the original 320x120 viewport
+    // (8:3) by whole columns (Hor+) or rows (Vert+), at most 1000 logical
+    // units (signed 11-bit GPU vertex range), like race_frame_layout.
+    const double ratio=double(window_width)/window_height;
+    const double frame_aspect=wide?ratio:4.0/3.0;
+    const double viewport_aspect=std::clamp(vertical?frame_aspect/2.0:frame_aspect*2.0,320.0/1000.0,1000.0/120.0);
+    constexpr double core_aspect=320.0/120.0;
+    if(viewport_aspect>=core_aspect)layout.extension=std::max(0,int(std::lround((120.0*viewport_aspect-320.0)/2.0)));
+    else layout.extension_y=std::max(0,int(std::lround((320.0/viewport_aspect-120.0)/2.0)));
+    layout.logical_width=320+2*layout.extension;
+    layout.logical_height=120+2*layout.extension_y;
+    layout.frame_logical_width=vertical?2*layout.logical_width:layout.logical_width;
+    layout.frame_logical_height=vertical?layout.logical_height:2*layout.logical_height;
+    // Original path: top/bottom 320x120 viewports in the 320x240 VRAM frame.
+    if(!vertical && lines==minimum_lines && !layout.extension && !layout.extension_y)return layout;
+    layout.target=true;
+    const double shown_aspect=vertical?viewport_aspect*2.0:viewport_aspect/2.0;
+    if(lines==0){
+        // The largest picture of this shape that fits the window, split in two.
+        int width,height;
+        if(ratio>shown_aspect){height=window_height;width=int(std::lround(window_height*shown_aspect));}
+        else{width=window_width;height=int(std::lround(window_width/shown_aspect));}
+        layout.viewport_width=vertical?width/2:width;
+        layout.viewport_height=vertical?height:height/2;
+    }else{
+        // N lines for the original 240-line picture: one logical unit is
+        // N/240 pixels, the same density as a single-player race.
+        const double scale=lines/240.0;
+        layout.viewport_height=int(std::lround(layout.logical_height*scale));
+        layout.viewport_width=int(std::lround(layout.viewport_height*viewport_aspect));
+    }
+    layout.viewport_width=std::clamp(layout.viewport_width,160,8192);
+    layout.viewport_height=std::clamp(layout.viewport_height,120,8192);
+    layout.width=vertical?2*layout.viewport_width:layout.viewport_width;
+    layout.height=vertical?layout.viewport_height:2*layout.viewport_height;
+    layout.display_aspect=double(layout.width)/layout.height;
+    return layout;
+}
 void load_render_settings(const std::filesystem::path& path){
     settings_path=path;
     std::ifstream file(path);
@@ -205,12 +265,17 @@ void load_render_settings(const std::filesystem::path& path){
                 if(error!=std::errc{} || end!=text.data()+text.size() || parsed<1 || parsed>8)throw std::runtime_error(where()+"draw_distance must be auto or 1..8");
             }
             set_draw_distance_setting(parsed);
+        }else if(key=="split"){
+            SplitMode parsed;
+            if(!parse_split_mode(value,parsed))throw std::runtime_error(where()+"split must be horizontal or vertical");
+            set_split_mode(parsed);
         }else throw std::runtime_error(where()+"unknown setting '"+key+"'");
     }
 }
 void save_render_settings() noexcept {
     if(settings_path.empty())return;
     try{
+        if(settings_path.has_parent_path())std::filesystem::create_directories(settings_path.parent_path());
         std::ofstream file(settings_path,std::ios::trunc);
         file<<"# Turismo graphics settings (written by the game; Options > Configuration 3 changes them in game).\n"
               "# renderer = vulkan   everything is drawn on the graphics card (Vulkan)\n"
@@ -228,6 +293,7 @@ void save_render_settings() noexcept {
               "# vsync = on | off    wait for the display refresh (off: unlocked races may exceed it)\n"
               "# fps_limit = 0       frame cap for unlocked races (0 = none)\n"
               "# draw_distance = auto  race LOD/draw distance multiplier above PS1 resolution (auto or 1..8)\n"
+              "# split = horizontal  two-player split screen: top/bottom (original); vertical = side by side\n"
               "renderer = "<<renderer_kind_name(renderer_kind())<<"\n"
               "geometry = "<<geometry_mode_name(geometry_mode())<<"\n"
               "resolution = "<<race_resolution_name(race_resolution())<<"\n"
@@ -236,7 +302,8 @@ void save_render_settings() noexcept {
               "vsync = "<<(vsync_enabled()?"on":"off")<<"\n"
               "fullscreen = "<<(fullscreen_enabled()?"on":"off")<<"\n"
               "fps_limit = "<<frame_rate_limit()<<"\n"
-              "draw_distance = "<<(draw_distance_setting()?std::to_string(draw_distance_setting()):std::string("auto"))<<"\n";
+              "draw_distance = "<<(draw_distance_setting()?std::to_string(draw_distance_setting()):std::string("auto"))<<"\n"
+              "split = "<<split_mode_name(split_mode())<<"\n";
     }catch(...){}
 }
 }

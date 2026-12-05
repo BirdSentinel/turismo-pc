@@ -45,7 +45,7 @@ int main(){try{
     }
     auto save=pack_game_save(state);std::array<std::uint8_t,46048> restored{};unpack_game_save(restored,save);
     check(std::equal(state.begin()+free_run_records_offset,state.begin()+free_run_records_offset+free_run_records_size,restored.begin()+free_run_records_offset),"Simulation records lost in save roundtrip");
-    bool rejected=false;try{FreeRunRecords truncated(std::span(state).first(free_run_records_offset+free_run_records_size-1));}catch(const std::invalid_argument&){rejected=true;}check(rejected,"Truncated record state accepted");
+    bool rejected=false;try{FreeRunRecords truncated(std::span<std::uint8_t>(state).first(free_run_records_offset+free_run_records_size-1));}catch(const std::invalid_argument&){rejected=true;}check(rejected,"Truncated record state accepted");
     for(unsigned course=0;course<21;++course)for(unsigned mask=0;mask<4;++mask){
         auto expected=state;std::string name="ABCDEFGHIJK";
         auto write=[&](unsigned at){std::copy(name.begin(),name.end(),expected.begin()+at);expected[at+11]=0;};

@@ -11,6 +11,8 @@ public:
     ScrollMenu quick{}, difficulty{}, makers{};
     std::array<TextureSprite,21> logos{};
     const char* text(std::size_t offset) const;
+    // The whole localized block, laid out as g_gtos_loc_strings_buf.
+    std::span<const std::uint8_t> strings() const { return strings_; }
 private:
     Bytes strings_;
     std::array<ScrollMenuItem,6> quick_items_{};

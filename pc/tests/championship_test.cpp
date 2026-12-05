@@ -1,3 +1,4 @@
+#include <algorithm>
 #include "championship.hpp"
 #include <iostream>
 #include <stdexcept>

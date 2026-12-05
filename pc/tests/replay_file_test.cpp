@@ -2,16 +2,27 @@
 #include "replay_input.hpp"
 #include <iostream>
 #include <stdexcept>
+#ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
+#else
+#include <unistd.h>
+#endif
+namespace { unsigned long current_process_id(){
+#ifdef _WIN32
+    return GetCurrentProcessId();
+#else
+    return static_cast<unsigned long>(getpid());
+#endif
+} }
 using namespace turismo;
 extern "C" unsigned calc_edc(const unsigned char*,unsigned);
 void check(bool good,const char* why){if(!good)throw std::runtime_error(why);}
 int main(int argc,char** argv){try{
     check(argc==3,"Need data and output");SystemData system(argv[1]);ReplayInput input;PlayerPad pad{};pad.connected=1;pad.buttons=4;
     for(unsigned i=0;i<100;++i)input.record(pad);input.finish();
-    auto directory=std::filesystem::path(argv[2])/("replay-file-"+std::to_string(GetCurrentProcessId()));auto path=directory/"test.gtr";
+    auto directory=std::filesystem::path(argv[2])/("replay-file-"+std::to_string(current_process_id()));auto path=directory/"test.gtr";
     for(unsigned mode:{0u,1u,6u}){ArcadeRaceSelection selection;selection.mode=mode;selection.course=mode==6?2:7;selection.gear=1;selection.handling=1;selection.difficulty=2;
         RaceReplay replay{resolve_race(system,selection),0xfedcba98,input.bytes(),123456};auto packed=pack_replay_file(replay,system);
         auto restored=unpack_replay_file(packed,system);check(pack_replay_file(restored,system)==packed,"Replay round trip");
@@ -25,10 +36,14 @@ int main(int argc,char** argv){try{
         write_replay_file(path,replay,system);check(pack_replay_file(read_replay_file(path,system),system)==packed,"Disk round trip");
         bool refused=false;try{write_replay_file(path,replay,system,false);}catch(const std::exception&){refused=true;}
         check(refused && pack_replay_file(read_replay_file(path,system),system)==packed,"No-replace write overwrote existing replay");
+        bool rejected=false;
+#ifdef _WIN32
+        // Windows share locks block a replacement; POSIX rename never does.
         HANDLE lock=CreateFileW(path.c_str(),GENERIC_READ,FILE_SHARE_READ,nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);
-        check(lock!=INVALID_HANDLE_VALUE,"Lock replay");bool rejected=false;replay.opponent_seed++;
+        check(lock!=INVALID_HANDLE_VALUE,"Lock replay");replay.opponent_seed++;
         try{write_replay_file(path,replay,system);}catch(const std::exception&){rejected=true;}CloseHandle(lock);
         check(rejected && pack_replay_file(read_replay_file(path,system),system)==packed,"Failed replacement damaged replay");
+#endif
         for(unsigned offset=0;offset<packed.size();++offset){auto corrupt=packed;corrupt[offset]^=0x40;rejected=false;
             try{unpack_replay_file(corrupt,system);}catch(const std::exception&){rejected=true;}check(rejected,"Corrupt replay accepted");}
         for(unsigned size=0;size<packed.size();++size){bool rejected=false;

@@ -5,9 +5,20 @@
 #include <iostream>
 #include <fstream>
 #include <stdexcept>
+#ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
+#else
+#include <unistd.h>
+#endif
+namespace { unsigned long current_process_id(){
+#ifdef _WIN32
+    return GetCurrentProcessId();
+#else
+    return static_cast<unsigned long>(getpid());
+#endif
+} }
 using namespace turismo;
 void check(bool good,const char* why){if(!good)throw std::runtime_error(why);}
 void key(SDL_Scancode code,bool down){SDL_Event event{};event.type=down?SDL_EVENT_KEY_DOWN:SDL_EVENT_KEY_UP;event.key.scancode=code;event.key.down=down;SDL_PushEvent(&event);}
@@ -16,7 +27,7 @@ int main(int argc,char** argv){try{
     for(auto hint:{SDL_HINT_JOYSTICK_HIDAPI,SDL_HINT_XINPUT_ENABLED,SDL_HINT_JOYSTICK_RAWINPUT,SDL_HINT_JOYSTICK_DIRECTINPUT,SDL_HINT_JOYSTICK_WGI})SDL_SetHint(hint,"0");
     SystemData system(argv[1]);Platform platform;ReplayInput stream;PlayerPad pad{};pad.connected=1;pad.buttons=4;
     stream.record(pad);stream.record(pad);stream.finish();RaceReplay recording{resolve_race(system,{}),123,stream.bytes()};
-    auto directory=std::filesystem::path(argv[2])/("browser-"+std::to_string(GetCurrentProcessId()));
+    auto directory=std::filesystem::path(argv[2])/("browser-"+std::to_string(current_process_id()));
     ReplayBrowserOptions options;options.fast=true;options.max_frames=30;
     options.before_frame=[](unsigned f){if(f==2)key(SDL_SCANCODE_X,true);};
     auto saved=run_replay_browser(platform,argv[1],directory,&recording,options);

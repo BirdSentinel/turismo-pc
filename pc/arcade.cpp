@@ -1,4 +1,5 @@
 #include "arcade.hpp"
+#include "formats.hpp"
 #include "arcade_assets.hpp"
 #include "menu_stack.hpp"
 #include "machine.hpp"
@@ -8,6 +9,9 @@
 #include "sequence_player.hpp"
 #include "battle_screen.hpp"
 #include "generated/native/gtos_machine_labels.h"
+#include "memory_card_gtos.hpp"
+#include <optional>
+extern "C" char native_mc_region[];
 extern "C" {
 #include "../src/GTOS/menu_list.h"
 }
@@ -67,6 +71,10 @@ int battle_return() { active->battle_requested=true;active->battle_fresh=false;r
 int battle_idle() {return 0;}
 int bonus_return() { active->music_requested=true;++active->music_revision;return -1; }
 int stop_update() { return 7; }
+int card_handoff() {
+    // g_gtmain_mc_load_mode_flag, as mc_setup_game_data stored it.
+    active->next=native_mc_region[0x3f000+9]?ArcadeAction::LoadGame:ArcadeAction::SaveGame;return 0;
+}
 void render_screen(MenuRenderer& drawing,GTScreenDescriptor& screen,int x,int y) {
     if(!screen.draw) return;
     // Original menu_draw_screen.c bitmap-header path. Native rendering uses
@@ -87,7 +95,7 @@ ArcadeAction run_arcade(Platform& platform,const std::filesystem::path& data,con
     auto& audio=options.audio?*options.audio:*owned_audio;
     std::unique_ptr<XaMusicPlayer> music;
     unsigned music_track=0,music_revision=0;
-    if(std::filesystem::exists(data/"MUSIC.XA")){
+    if(std::filesystem::exists(resolve_data_path(data/"MUSIC.XA"))){
         SystemData system(data);music=std::make_unique<XaMusicPlayer>(data/"MUSIC.XA",system.music_tracks);
         auto found=std::find(system.music_codes.begin(),system.music_codes.end(),"ma");
         if(found==system.music_codes.end())throw std::runtime_error("Missing Arcade music track ma");
@@ -137,7 +145,14 @@ ArcadeAction run_arcade(Platform& platform,const std::filesystem::path& data,con
     k_gtos_jp_bonus_gt_hifi_label=const_cast<char*>(assets.text(OFFSET_k_gtos_jp_bonus_gt_hifi_label));
     k_gtos_clear_info_screen_desc={0x200,const_cast<char*>(assets.text(OFFSET_g_opt_title_str)),clear_information_update,
         reinterpret_cast<int(*)()>(clear_information_draw),clear_information_enter,bonus_return,17};
-    g_gtos_mc_screen_desc={0,nullptr,stop_update,nullptr,nullptr,nullptr,0};
+    // The original memory-card screen (mc_screen_state_west.c descriptor);
+    // mc_screen_enter_us sets its title. Without cards (tests) it hands the
+    // save or load to the caller instead.
+    std::optional<GtosMemoryCardSession> cards;
+    if(options.memory_cards){
+        cards.emplace(*options.memory_cards,options.state,assets.strings());
+        g_gtos_mc_screen_desc={0x200,nullptr,mc_screen_update,reinterpret_cast<int(*)()>(mc_screen_draw),mc_screen_enter_us,mc_screen_enter_us,5};
+    }else g_gtos_mc_screen_desc={0,nullptr,stop_update,nullptr,card_handoff,nullptr,0};
     drawing.invoke([&]{stack.start(top);return 0;},play_sound);
     const std::uint32_t clip=0xe4000000u|319|(239<<10);
     renderer.submit({&clip,1});
@@ -163,6 +178,10 @@ ArcadeAction run_arcade(Platform& platform,const std::filesystem::path& data,con
             }
             return 1;
         });},play_sound);
+        // A game loaded over the state: once its screen is left, the caller
+        // re-enters Arcade so the records and options come from the new data.
+        if(cards && cards->game_loaded() && stack.context.screens[stack.context.depth]!=&g_gtos_mc_screen_desc)
+            return ArcadeAction::LoadGame;
         auto pcm=audio.frame();
         if(platform.queued_audio_frames()>4410)platform.clear_effects();
         platform.queue_audio(pcm);
@@ -243,10 +262,6 @@ void arcade_xa_stop(void) {turismo::active->music_requested=false;}
 void arcade_xa_poll(void) { /* Native streaming advances in the frame audio pump. */ }
 void arcade_midi_start(int sequence) {turismo::active->sequence_requested=sequence;++turismo::active->sequence_revision;}
 void arcade_midi_stop(void) {turismo::active->sequence_requested=-1;++turismo::active->sequence_revision;}
-void arcade_mc_bg_draw(int,int,int,int) {throw std::logic_error("Memory-card screen not yet linked");}
-void mc_setup_game_data(int load,void(*)(),void(*)(int,int,int,int)) {
-    turismo::active->next=load?turismo::ArcadeAction::LoadGame:turismo::ArcadeAction::SaveGame;
-}
 void arcade_set_screen_colors(int index) {
     auto color=k_gtos_arcade_mode_palette_ids[index];
     g_gtos_maker_select_screen.banner_palette=color;
